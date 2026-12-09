@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+  <body style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; color: #1f2937; line-height: 1.5;">
+    <h2 style="margin: 0 0 12px;">Bienvenue dans Opérations &amp; Chantiers</h2>
+    <p>Vous avez été invité(e) à rejoindre l'espace de l'équipe.</p>
+    <p>Cliquez sur le bouton ci-dessous pour choisir votre mot de passe :</p>
+    <p>
+      <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&suite=/auth/nouveau-mot-de-passe"
+         style="display: inline-block; padding: 12px 20px; background: #1d4e89; color: #ffffff; border-radius: 8px; text-decoration: none;">
+        Choisir mon mot de passe
+      </a>
+    </p>
+    <p style="color: #6b7280; font-size: 13px;">Ce lien est valable 24 heures. Si vous n'attendiez pas cette invitation, ignorez cet email.</p>
+  </body>
+</html>

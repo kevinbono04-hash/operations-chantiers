@@ -1,0 +1,111 @@
+// Rôles et navigation. L'affichage suit le rôle ; la sécurité, elle, est dans la RLS.
+export const ROLES = ["direction", "developpement", "execution", "sous_traitant"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const LIBELLES_ROLES: Record<Role, string> = {
+  direction: "Direction",
+  developpement: "Développement",
+  execution: "Exécution",
+  sous_traitant: "Sous-traitant",
+};
+
+export function estRole(valeur: unknown): valeur is Role {
+  return typeof valeur === "string" && (ROLES as readonly string[]).includes(valeur);
+}
+
+export type CleIcone =
+  | "accueil"
+  | "immobilier"
+  | "renovation"
+  | "chantiers"
+  | "taches"
+  | "contacts"
+  | "sous-traitants"
+  | "finances"
+  | "comptes-rendus"
+  | "parametres"
+  | "moi";
+
+export type EntreeMenu = {
+  href: string;
+  libelle: string;
+  icone: CleIcone;
+  roles: readonly Role[];
+};
+
+const TOUS: readonly Role[] = ROLES;
+
+/** Menu principal (barre latérale sur ordinateur, page « Moi » sur téléphone). */
+export const MENU: readonly EntreeMenu[] = [
+  { href: "/", libelle: "Tableau de bord", icone: "accueil", roles: TOUS },
+  { href: "/immobilier", libelle: "Immobilier", icone: "immobilier", roles: ["direction", "developpement"] },
+  { href: "/renovation", libelle: "Rénovation", icone: "renovation", roles: ["direction", "developpement"] },
+  { href: "/chantiers", libelle: "Chantiers", icone: "chantiers", roles: ["direction", "developpement", "execution"] },
+  { href: "/taches", libelle: "Tâches", icone: "taches", roles: ["direction", "execution", "sous_traitant"] },
+  { href: "/contacts", libelle: "Contacts", icone: "contacts", roles: ["direction", "developpement"] },
+  { href: "/sous-traitants", libelle: "Sous-traitants", icone: "sous-traitants", roles: ["direction", "developpement", "execution"] },
+  { href: "/finances", libelle: "Finances", icone: "finances", roles: ["direction"] },
+  { href: "/comptes-rendus", libelle: "Comptes rendus", icone: "comptes-rendus", roles: ["direction", "developpement", "execution"] },
+  { href: "/parametres", libelle: "Paramètres", icone: "parametres", roles: ["direction"] },
+];
+
+/** Barre d'onglets du téléphone : 4 onglets + le bouton central « Ajouter ». */
+const ONGLETS: Record<Role, readonly [EntreeMenu, EntreeMenu, EntreeMenu, EntreeMenu]> = {
+  direction: [
+    { href: "/", libelle: "Accueil", icone: "accueil", roles: TOUS },
+    { href: "/chantiers", libelle: "Chantiers", icone: "chantiers", roles: TOUS },
+    { href: "/taches", libelle: "Tâches", icone: "taches", roles: TOUS },
+    { href: "/moi", libelle: "Moi", icone: "moi", roles: TOUS },
+  ],
+  developpement: [
+    { href: "/", libelle: "Accueil", icone: "accueil", roles: TOUS },
+    { href: "/immobilier", libelle: "Immobilier", icone: "immobilier", roles: TOUS },
+    { href: "/renovation", libelle: "Rénovation", icone: "renovation", roles: TOUS },
+    { href: "/moi", libelle: "Moi", icone: "moi", roles: TOUS },
+  ],
+  execution: [
+    { href: "/", libelle: "Accueil", icone: "accueil", roles: TOUS },
+    { href: "/chantiers", libelle: "Chantiers", icone: "chantiers", roles: TOUS },
+    { href: "/taches", libelle: "Tâches", icone: "taches", roles: TOUS },
+    { href: "/moi", libelle: "Moi", icone: "moi", roles: TOUS },
+  ],
+  sous_traitant: [
+    { href: "/", libelle: "Accueil", icone: "accueil", roles: TOUS },
+    { href: "/taches", libelle: "Mes tâches", icone: "taches", roles: TOUS },
+    { href: "/sous-traitants/moi", libelle: "Ma fiche", icone: "sous-traitants", roles: TOUS },
+    { href: "/moi", libelle: "Moi", icone: "moi", roles: TOUS },
+  ],
+};
+
+export function menuPour(role: Role): EntreeMenu[] {
+  return MENU.filter((e) => e.roles.includes(role));
+}
+
+export function ongletsPour(role: Role) {
+  return ONGLETS[role];
+}
+
+export function peutAcceder(role: Role, chemin: string): boolean {
+  if (chemin === "/" || chemin.startsWith("/moi")) return true;
+  if (role === "sous_traitant" && chemin.startsWith("/sous-traitants/moi")) return true;
+  const entree = MENU.filter((e) => e.href !== "/").find(
+    (e) => chemin === e.href || chemin.startsWith(`${e.href}/`),
+  );
+  return entree ? entree.roles.includes(role) : false;
+}
+
+export type ActionRapide = "photo" | "note" | "probleme" | "depense" | "contact";
+
+export const ACTIONS_RAPIDES: Record<ActionRapide, { libelle: string; description: string; roles: readonly Role[] }> = {
+  photo: { libelle: "Photo", description: "Prendre une photo de chantier", roles: ["direction", "execution", "sous_traitant"] },
+  note: { libelle: "Note", description: "Écrire dans le journal de chantier", roles: ["direction", "execution"] },
+  probleme: { libelle: "Problème", description: "Signaler un problème ou une réserve", roles: ["direction", "execution"] },
+  depense: { libelle: "Dépense", description: "Proposer une dépense", roles: ["direction", "developpement", "execution"] },
+  contact: { libelle: "Appel ou contact", description: "Noter un appel ou créer un contact", roles: ["direction", "developpement"] },
+};
+
+export function actionsRapidesPour(role: Role): ActionRapide[] {
+  return (Object.keys(ACTIONS_RAPIDES) as ActionRapide[]).filter((a) =>
+    ACTIONS_RAPIDES[a].roles.includes(role),
+  );
+}

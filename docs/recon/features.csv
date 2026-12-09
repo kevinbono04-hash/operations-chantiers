@@ -1,12 +1,12 @@
 feature,area,priority,original,clone,notes
-Connexion par lien et identifiant,socle,must,yes,no,source: nous (CLAUDE.md §0) ; phase 1
-4 rôles appliqués en RLS sur toutes les tables,socle,must,yes,no,source: nous ; phase 1
-Barre latérale desktop 9 entrées,socle,must,yes,no,source: MaBrik (reprend) ; phase 1
-Recherche globale Ctrl+K,socle,should,yes,no,source: nous ; phase 1
-Barre d'onglets mobile + bouton + central,socle,must,yes,no,source: nous ; phase 1
-PWA installable,socle,must,yes,no,source: nous (Réa = applis natives) ; phase 1
-Paramètres métier modifiables (table parametres),socle,must,yes,no,source: nous ; phase 1
-Mode clair et sombre,socle,should,yes,no,source: nous ; phase 1
+Connexion par lien et identifiant,socle,must,yes,yes,source: nous (CLAUDE.md §0) ; livré en phase 1 (email + mot de passe ; liens d'invitation et de mot de passe oublié)
+4 rôles appliqués en RLS sur toutes les tables,socle,must,yes,yes,source: nous ; livré en phase 1
+Barre latérale desktop 9 entrées,socle,must,yes,yes,source: MaBrik (reprend) ; livré en phase 1
+Recherche globale Ctrl+K,socle,should,yes,yes,source: nous ; livré en phase 1
+Barre d'onglets mobile + bouton + central,socle,must,yes,yes,source: nous ; livré en phase 1
+PWA installable,socle,must,yes,yes,source: nous (Réa = applis natives) ; livré en phase 1
+Paramètres métier modifiables (table parametres),socle,must,yes,yes,source: nous ; livré en phase 1
+Mode clair et sombre,socle,should,yes,yes,source: nous ; livré en phase 1
 Création d'opération en 5 champs sans blocage,immobilier,must,yes,no,source: MaBrik (améliore) ; phase 2
 Calculateur en direct + pastilles de règles,immobilier,must,yes,no,source: MaBrik (adapte) ; phase 2
 Curseurs offre / revente / durée de portage,immobilier,should,yes,no,source: MaBrik ; phase 2
@@ -20,7 +20,7 @@ Scénarios Prudent / Cible / Optimiste côte à côte,immobilier,must,yes,no,sou
 39 vérifications générées automatiquement,immobilier,must,yes,no,source: nous ; phase 2
 Dates clés + alertes d'échéance,immobilier,should,yes,no,source: MaBrik (améliore) ; phase 2
 Lettre d'offre d'achat PDF,immobilier,should,yes,no,source: MaBrik ; phase 2
-Lots de revente (division),immobilier,could,yes,no,source: MaBrik ; seulement si Q3 = oui (reformulée)
+Lots de revente (division),immobilier,should,yes,partial,source: MaBrik ; validé (Q3 : au choix par opération) ; table en phase 1 et écran en phase 2
 Champ société,hors-perimetre,could,yes,skip,MaBrik ; Q4 : pas besoin
 Agences : fiche + statut + prochaine action,crm,must,yes,no,source: nous ; phase 2
 Contacts : fiche unique avec tout l'historique,crm,must,yes,no,source: MaBrik (annuaire) + nous ; phase 2
@@ -52,7 +52,7 @@ Devis PDF à notre en-tête,renovation,must,yes,no,source: Réa ; phase 4
 Lead Signé crée le chantier,renovation,must,yes,no,source: nous ; phase 4
 Avenants,renovation,could,yes,no,source: Réa ; phase 4
 Dépenses proposées par tous les rôles + validation unique au-dessus du seuil,finances,must,yes,no,source: nous ; Q6 validée ; D-014 ; phase 4
-Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,no,source: Q6 ; phase 1 (socle) puis 4
+Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,partial,source: Q6 ; socle livré en phase 1 (publication Realtime) ; écrans en phase 4
 Factures acompte / situation / solde + encaissements,finances,must,yes,no,source: Réa ; phase 4
 Blocage du démarrage sans acompte,finances,must,yes,no,source: nous ; phase 4
 Sous-traitants notés + alerte assurance,pilotage,must,yes,no,source: nous ; phase 4

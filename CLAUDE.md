@@ -112,7 +112,7 @@ Toutes les tables ont les colonnes `created_at`, `updated_at`, `created_by` et `
 - **interactions** : contact_id, objet relié (polymorphe), type (appel, email, WhatsApp, visite, rendez-vous), date, résumé, résultat
 
 ### Immobilier
-- **operations** : ref, ville, secteur, adresse, type (Appartement, Maison, Villa, Immeuble, Local, Terrain, Division), source, contact_source_id, lien de l'annonce, prix demandé, offre cible, surface en m², frais de notaire, travaux, financement, portage et autres frais, revente FAI, frais de vente, durée en mois, apport, documents complets (booléen), potentiel (Fort / Moyen / Faible), statut, décision, prochaine action, responsable, échéance, motif et notes
+- **operations** : ref, ville, secteur, adresse, type (Appartement, Maison, Villa, Immeuble, Local, Terrain, Division), source, contact_source_id, lien de l'annonce, prix demandé, offre cible, surface en m², frais de notaire, travaux, financement, portage et autres frais, revente FAI, frais de vente, durée en mois, apport, montant emprunté, mode de revente (global ou par lots, au choix par opération), régime de TVA (sur marge ou sur prix total), documents complets (booléen), potentiel (Fort / Moyen / Faible), statut, décision, prochaine action, responsable, échéance, motif et notes
   - **champs calculés** (colonnes générées ou vue) :
     - prix au m² = prix demandé / surface
     - coût total = offre cible (ou prix demandé si l'offre est vide) + notaire + travaux + financement + portage
@@ -120,8 +120,10 @@ Toutes les tables ont les colonnes `created_at`, `updated_at`, `created_by` et `
     - bénéfice = revente nette − coût total
     - marge % = bénéfice / coût total
     - **double lecture sans TVA / avec TVA** (décision du 09/12/2026) : le bénéfice et la marge sont affichés dans les deux cas. Colonne « avec TVA » : régime au choix par opération, TVA sur marge (par défaut) ou TVA sur prix total, au taux `tva_taux` ; la TVA due est retirée du bénéfice. Les formules exactes sont dans `docs/decisions.md` (D-011).
-    - capital nécessaire = apport (ou coût total − financement bancaire, si renseigné)
+    - capital nécessaire = apport (ou coût total − montant emprunté, si renseigné ; vide sinon)
+    - en mode « lots » : revente FAI et frais de vente = somme des lots
   - **statuts** : Nouveau → À chiffrer → Analysé → Visité → Offre faite → Offre acceptée → Compromis → Acheté → En travaux → En vente → Vendu | Abandonné
+- **lots_revente** (divisions, décision du 09/12/2026) : operation_id, nom, surface, revente FAI, frais de vente, statut (À vendre / En vente / Sous compromis / Vendu), acheteur (contact), date de vente, ordre d'affichage
 - **verifications** : operation_id, catégorie, point à vérifier, statut (À vérifier / OK / Problème / Sans objet), responsable, document de preuve (media_id), notes. **Modèle de 39 points** créé automatiquement à la création d'une opération :
   - **Bien** : adresse exacte et références cadastrales ; surface Carrez et surface au sol ; plans cotés disponibles ; occupation et date de libération ; luminosité, vue, bruit et vis-à-vis ; parking, cave et annexes
   - **Copropriété** : règlement de copropriété ; trois derniers procès-verbaux d'assemblée ; charges annuelles ; travaux votés et travaux envisagés ; procédures et impayés
@@ -199,7 +201,7 @@ Toutes les tables ont les colonnes `created_at`, `updated_at`, `created_by` et `
 | `immo_duree_max_mois` | 12 | Alerte au-dessus |
 | `immo_apport_max` | à définir | Alerte au-dessus |
 | `immo_frais_notaire_pct` | 3 % du prix d'achat | Hypothèse par défaut : pré-remplit les frais de notaire, modifiable sur chaque opération |
-| `immo_frais_vente_pct` | 3 % de la revente FAI (à confirmer) | Hypothèse par défaut : pré-remplit les frais de vente, modifiable sur chaque opération |
+| `immo_frais_vente_pct` | 3 % de la revente FAI | Hypothèse par défaut : pré-remplit les frais de vente, modifiable sur chaque opération |
 | `immo_taux_credit_annuel` | à définir | Hypothèse par défaut du mini-calculateur de financement |
 | `tva_taux` | 20 % | Taux utilisé pour la lecture « avec TVA » des opérations |
 | `reno_marge_min` | 20 % | Alerte sur un devis en dessous ; l'envoi du devis exige une confirmation |

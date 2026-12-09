@@ -9,8 +9,48 @@ Les règles du projet sont dans [`CLAUDE.md`](CLAUDE.md).
 | Phase | Contenu | État |
 |---|---|---|
 | 0 | Étude de MaBrik Immo et de Réa, fusion | ✅ Livrée ; questions métier tranchées le 09/12/2026 |
-| 1 | Socle : authentification, rôles, RLS, navigation, paramètres, démo | — |
+| 1 | Socle : authentification, rôles, RLS, navigation, paramètres, démo | ✅ Livrée le 09/12/2026 |
 | 2 à 6 | Immobilier, chantiers, rénovation et finances, pilotage, MCP et déploiement | — |
+
+## Lancer l'application sur ton ordinateur
+
+Il faut [Node.js](https://nodejs.org) 22 ou plus récent, et [Docker](https://www.docker.com) (il fait tourner la base Supabase locale).
+
+```bash
+npm install
+npx supabase start      # démarre la base locale (première fois : quelques minutes)
+npm run db:reset        # crée les tables, les droits et les données de démonstration
+```
+
+Crée ensuite le fichier `.env.local` en copiant `.env.example`. Les valeurs locales s'affichent avec `npx supabase status`, et chaque variable est expliquée dans `.env.example`. Puis lance :
+
+```bash
+npm run dev             # puis ouvre http://localhost:3000
+```
+
+### Comptes de démonstration (base locale uniquement)
+
+Ces données sont **fictives**. Elles n'existent que sur ta base locale : `supabase/seed.sql` n'est jamais chargé en production.
+
+| Rôle | Email | Personne fictive |
+|---|---|---|
+| Direction | direction@example.com | Claire Morel |
+| Développement | developpement@example.com | Hugo Lambert |
+| Exécution | execution@example.com | Karim Benali |
+| Sous-traitant | soustraitant@example.com | Sébastien Roux (Roux Plomberie) |
+
+Le mot de passe de démonstration est `demo-2026`, identique pour les quatre comptes. Il ne sert qu'en local ; en production, chaque personne choisit le sien depuis son email d'invitation.
+
+### Tests
+
+```bash
+npm test                # calculs (formules financières, formats, droits des menus)
+npm run test:rls        # droits dans la base, rôle par rôle (base locale démarrée)
+npm run test:e2e        # parcours dans le navigateur, en téléphone (390 px) et en ordinateur
+npm run test:tout       # tout
+```
+
+Les captures d'écran de chaque phase sont dans `docs/captures/`.
 
 ## Documents
 

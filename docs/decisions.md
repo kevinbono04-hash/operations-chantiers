@@ -64,7 +64,7 @@ On garde les 12 statuts du CLAUDE.md pour le kanban. La barre « avancement par 
 |---|---|---|---|
 | Q1 | TVA à la revente | « Une visibilité avec et sans TVA » | Double lecture sans TVA / avec TVA (D-011) |
 | Q2 | Frais de notaire 3 % | « Oui 3 %, modifiable, et pas seulement pour le notaire » | Hypothèses par défaut réglables dans Paramètres et modifiables sur chaque opération (D-012) |
-| Q3 | Divisions | Question pas claire, reformulée ci-dessous | Défaut maintenu : revente globale en V1 (D-013) |
+| Q3 | Divisions | « Intéressant d'avoir le choix » | Chaque opération choisit : revente globale ou par lot (D-013) |
 | Q4 | Plusieurs sociétés | « Pas besoin » | Pas de champ « Société » |
 | Q5 | Accès client | « L'application ne nous servira qu'à nous » | Pas d'accès client |
 | Q6 | Validation des dépenses | « Une seule personne valide ; chacun propose selon son poste, et les écrans des autres se mettent à jour » | Validation unique et temps réel (D-014) |
@@ -101,17 +101,18 @@ Tout taux qui pré-remplit un champ vient de Paramètres, et **reste modifiable 
 | Paramètre | Valeur | Statut |
 |---|---|---|
 | `immo_frais_notaire_pct` | 3 % du prix d'achat | validée |
-| `immo_frais_vente_pct` | 3 % de la revente FAI | **à confirmer** (j'ai compris que le 3 % pouvait aussi servir ici) |
+| `immo_frais_vente_pct` | 3 % de la revente FAI | par défaut (ta réponse : « je ne sais pas » ; on garde 3 %, modifiable) |
 | `immo_taux_credit_annuel` | à définir | à renseigner dans Paramètres |
 | `tva_taux` | 20 % | standard |
 
 Si d'autres frais doivent être pré-remplis en %, il suffit d'ajouter une ligne dans Paramètres.
 
-### D-013 : divisions (par défaut, question reformulée)
+### D-013 : divisions, revente globale ou par lot au choix (validée le 09/12/2026)
 
-Une **division**, c'est par exemple acheter une maison et la revendre en 3 appartements séparés. La question est : veux-tu suivre **chaque appartement** séparément (son prix de vente, son statut « en vente / sous compromis / vendu », son acheteur), ou bien **un seul montant de revente** pour toute l'opération ?
-- Par défaut (V1) : un seul montant de revente.
-- Si tu veux le suivi par lot, je l'ajoute en phase 2 : c'est une petite table en plus.
+Une **division**, c'est par exemple acheter une maison et la revendre en 3 appartements séparés. Ta réponse : « il est intéressant d'avoir le choix ».
+- Chaque opération porte un **mode de revente** : `global` (un seul montant, par défaut) ou `lots`.
+- En mode `lots`, chaque lot a son nom, sa surface, son prix de revente FAI, ses frais de vente, son statut (À vendre / En vente / Sous compromis / Vendu) et son acheteur. La revente de l'opération est alors la **somme des lots**, calculée par la base (vue `operations_vue`).
+- La table `lots_revente` existe dès la phase 1 ; l'écran de saisie des lots arrive en phase 2. La démo contient une division (IM-015, 3 lots).
 
 ### D-014 : dépenses proposées par tous, une seule validation, temps réel (validée)
 
@@ -119,3 +120,88 @@ Une **division**, c'est par exemple acheter une maison et la revendre en 3 appar
 - **Qui valide** : **une seule** personne de la direction, et seulement au-dessus de `seuil_validation_depense_ht` (1 500 € HT). Mettre ce seuil à 0 € fait passer toutes les dépenses en validation.
 - **Temps réel** : une dépense proposée apparaît aussitôt chez le valideur, avec sa pastille « En attente ». La décision apparaît aussitôt chez la personne qui l'a proposée. Le tout passe par Supabase Realtime, inclus dans l'offre gratuite.
 - **Données de démo** : on garde 4 utilisateurs, un par rôle. Le critère de la phase 4 devient : « Une dépense de 2 000 € HT proposée depuis un téléphone attend la validation de la direction et apparaît aussitôt sur son écran ».
+
+## Phase 1
+
+### D-015 : chaque écran est calculé à la demande (technique)
+Toutes les pages lisent la session de la personne connectée. J'ai donc désactivé la mise en cache des pages de Next.js 16 (`cacheComponents: false`). Ainsi, aucun risque de servir à quelqu'un l'écran préparé pour un autre. L'indicateur de développement de Next est masqué, car il cachait la barre d'onglets sur téléphone.
+
+### D-016 : les droits sont dans la base, pas seulement dans l'écran (technique)
+- **Toutes** les tables ont la Row Level Security. Un visiteur non connecté n'a accès à rien.
+- La **suppression** est interdite à tous : on archive (`archived_at`). Rien ne disparaît, tout reste dans le journal d'activité.
+- Les montants que certains rôles ne doivent pas voir sont **masqués par la base**, via des vues (`chantiers_vue`, `lots_vue`), et non simplement cachés à l'écran.
+- 19 tests automatiques se connectent avec chaque rôle et vérifient ce qu'il peut lire et écrire.
+
+### D-017 : décisions d'achat réservées à la direction (par défaut)
+Le développement fait avancer ses opérations jusqu'à « Visité ». Seule la direction peut les passer à « Offre faite », « Offre acceptée », « Compromis » ou « Acheté », et remplir le champ « Décision ». La règle est appliquée par la base : un autre rôle reçoit un refus.
+
+### D-018 : une dépense saisie par la direction est validée d'office (par défaut)
+Le valideur ne se valide pas lui-même : sa dépense passe directement à « Validée ». Un autre rôle ne peut jamais modifier les champs de validation, même en contournant l'écran.
+
+### D-019 : ce que voit l'exécution (par défaut)
+- Sur **ses** chantiers (responsable ou membre de l'équipe) : avancement, planning, tâches, problèmes et **budget de coûts** (budget, dépensé + engagé, reste).
+- Jamais les **prix de vente** : ni le devis client, ni les factures, ni les encaissements, ni la rentabilité des opérations.
+- Contacts : les sous-traitants, les fournisseurs et les clients de ses chantiers. Il peut créer un fournisseur, par exemple en magasin.
+
+### D-020 : « ses opérations » pour le développement (par défaut)
+Ce sont les opérations dont il est **responsable** ou qu'il a **créées**. Il voit aussi les leads de rénovation (qu'il qualifie) et, en lecture seule, l'avancement des chantiers, sans les montants.
+
+### D-021 : capital nécessaire, pas de chiffre inventé (par défaut)
+J'ai ajouté le champ « montant emprunté » sur l'opération. Le capital nécessaire est l'apport s'il est saisi, sinon le coût total moins le montant emprunté. Si aucun des deux n'est renseigné, la case reste vide au lieu d'afficher un chiffre faux.
+
+### D-022 : retard estimé d'un chantier (par défaut)
+- **Avancement prévu** : la part du temps écoulé entre le début et la fin prévue (le 1er jour compte), plafonnée entre 0 et 100 %.
+- **Retard estimé** : le plus grand de ces deux nombres : les jours déjà dépassés après la fin prévue, ou le retard d'avancement converti en jours (écart entre prévu et réel × durée du chantier).
+- Exemple de la démo : CH-002 est à 36 % réalisé pour 89 % prévu, soit environ 25 jours de retard estimés.
+
+### D-023 : comparaisons de budget chantier en HT (par défaut, provisoire)
+Budget, dépensé, engagé et reste sont comparés **hors taxes**. Je réexaminerai ce choix en phase 4, avec les factures et les encaissements, qui restent affichés TTC.
+
+### D-024 : barre d'onglets du téléphone adaptée au rôle (par défaut)
+Quatre onglets et le bouton « + » au centre. Les autres rubriques sont dans l'onglet « Moi ».
+
+| Rôle | Onglets |
+|---|---|
+| Direction | Accueil, Chantiers, Tâches, Moi |
+| Développement | Accueil, Immobilier, Rénovation, Moi |
+| Exécution | Accueil, Chantiers, Tâches, Moi |
+| Sous-traitant | Accueil, Mes tâches, Ma fiche, Moi |
+
+Le bouton « + » ne propose que les actions du rôle (photo, note, problème, dépense, contact). Elles deviennent actives au fil des phases.
+
+### D-025 : invitations par email, pas d'inscription libre (technique)
+- La direction invite un membre depuis Paramètres → Équipe, en choisissant son rôle. La personne reçoit un email en français et choisit elle-même son mot de passe.
+- Le rôle est stocké côté serveur, jamais modifiable par la personne elle-même.
+- « Mot de passe oublié » utilise le même parcours.
+
+### D-026 : données de démonstration, uniquement en local (technique)
+`supabase/seed.sql` crée 4 comptes fictifs (un par rôle) et des données réalistes, toutes **inventées**. Ce fichier n'est chargé que sur la base locale de développement, **jamais** en production (phase 6).
+
+### D-027 : alertes de la phase 1 calculées par l'application (technique)
+Les tableaux de bord affichent déjà les premières alertes :
+- marge sous le minimum ;
+- chantier en retard ;
+- budget dépassé ;
+- problème bloquant ;
+- assurance qui expire ;
+- dépenses en attente.
+
+Elles relisent les seuils de Paramètres. En phase 5, elles seront remplacées par la vue `alertes` de la base, qui sera la source unique.
+
+### D-028 : références lisibles (technique)
+Chaque fiche reçoit une référence courte, attribuée par la base dans l'ordre de création. Les compteurs sont séparés par type de fiche, et la référence ne change jamais.
+
+| Fiche | Préfixe | Exemple |
+|---|---|---|
+| Opération | IM | IM-001 |
+| Lead de rénovation | RV | RV-001 |
+| Chantier | CH | CH-001 |
+| Agence | AG | AG-001 |
+| Sous-traitant | ST | ST-001 |
+| Devis | DV | DV-001 |
+| Facture | FA | FA-001 |
+
+### D-029 : ce que voit le sous-traitant (par défaut)
+- Uniquement les tâches qui lui sont assignées, l'adresse et l'avancement des chantiers concernés, et **sa propre fiche** : entreprise, assurance, notes de qualité.
+- Aucun montant, aucun autre contact, aucune dépense, aucun compte rendu.
+- Il peut changer le statut et l'avancement de ses tâches (phase 3) et ajouter des photos, mais ne modifie pas sa fiche : pour mettre à jour son assurance, il l'envoie à la direction.

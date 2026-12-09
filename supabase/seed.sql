@@ -1,0 +1,471 @@
+-- =============================================================================
+-- Données de démonstration (CLAUDE.md §9) : personnes et sociétés FICTIVES.
+-- Uniquement pour le développement local (supabase db reset). Jamais en production.
+-- Les dates sont relatives au jour du chargement, pour que la démo reste vivante.
+-- Mot de passe des 4 comptes de démo : voir README (local uniquement).
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. Les 4 utilisateurs (un par rôle)
+-- -----------------------------------------------------------------------------
+do $$
+declare
+  u record;
+begin
+  for u in
+    select * from (values
+      ('11111111-1111-4111-8111-111111111111'::uuid, 'direction@example.com', 'Claire Morel', 'direction', '06 11 22 33 44'),
+      ('22222222-2222-4222-8222-222222222222'::uuid, 'developpement@example.com', 'Hugo Lambert', 'developpement', '06 22 33 44 55'),
+      ('33333333-3333-4333-8333-333333333333'::uuid, 'execution@example.com', 'Karim Benali', 'execution', '06 33 44 55 66'),
+      ('44444444-4444-4444-8444-444444444444'::uuid, 'soustraitant@example.com', 'Sébastien Roux', 'sous_traitant', '06 44 55 66 77')
+    ) as t (id, email, nom, role, tel)
+  loop
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change,
+      email_change_token_current, phone_change, phone_change_token, reauthentication_token
+    ) values (
+      '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+      extensions.crypt('demo-2026', extensions.gen_salt('bf')), now(),
+      jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'), 'role', u.role),
+      jsonb_build_object('nom', u.nom, 'telephone', u.tel),
+      now() - interval '60 days', now(),
+      '', '', '', '', '', '', '', ''
+    );
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (
+      gen_random_uuid(), u.id, u.id::text,
+      jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+      'email', now(), now(), now()
+    );
+  end loop;
+end;
+$$;
+
+-- -----------------------------------------------------------------------------
+-- 2. Contacts, agences, sous-traitants
+-- -----------------------------------------------------------------------------
+insert into public.contacts (id, type, societe, nom, prenom, telephone, email, ville, tags) values
+  ('c0000000-0000-4000-8000-000000000001', 'agence', 'Riviera Prestige Immobilier', 'Duval', 'Sophie', '04 93 10 20 01', 'sophie@riviera-prestige.example', 'Cannes', '{partenaire}'),
+  ('c0000000-0000-4000-8000-000000000002', 'agence', 'Azur Habitat Conseil', 'Martin', 'Julien', '04 93 10 20 02', 'julien@azur-habitat.example', 'Antibes', '{partenaire}'),
+  ('c0000000-0000-4000-8000-000000000003', 'agence', 'Cap Soleil Immobilier', 'Bernard', 'Laura', '04 93 10 20 03', 'laura@cap-soleil.example', 'Juan-les-Pins', '{}'),
+  ('c0000000-0000-4000-8000-000000000004', 'agence', 'L''Agence des Pins', 'Petit', 'Marc', '04 93 10 20 04', 'marc@agence-des-pins.example', 'Mougins', '{}'),
+  ('c0000000-0000-4000-8000-000000000005', 'agence', 'Menton Rivage', 'Robert', 'Élodie', '04 93 10 20 05', 'elodie@menton-rivage.example', 'Menton', '{partenaire}'),
+  ('c0000000-0000-4000-8000-000000000006', 'agence', 'Baie des Anges Transactions', 'Richard', 'Thomas', '04 93 10 20 06', 'thomas@baie-anges.example', 'Saint-Laurent-du-Var', '{}'),
+  ('c0000000-0000-4000-8000-000000000007', 'agence', 'Villa & Jardin', 'Durand', 'Camille', '04 93 10 20 07', 'camille@villa-jardin.example', 'Vallauris', '{}'),
+  ('c0000000-0000-4000-8000-000000000008', 'agence', 'Côté Port Immobilier', 'Leroy', 'Nicolas', '04 93 10 20 08', 'nicolas@cote-port.example', 'Villefranche-sur-Mer', '{}'),
+  ('c0000000-0000-4000-8000-000000000009', 'agence', 'Les Terrasses du Cannet', 'Moreau', 'Inès', '04 93 10 20 09', 'ines@terrasses-cannet.example', 'Le Cannet', '{}'),
+  ('c0000000-0000-4000-8000-000000000010', 'agence', 'Horizon Cagnes', 'Simon', 'Antoine', '04 93 10 20 10', 'antoine@horizon-cagnes.example', 'Cagnes-sur-Mer', '{}'),
+  ('c0000000-0000-4000-8000-000000000011', 'agence', 'Mandelieu Bord de Mer', 'Laurent', 'Chloé', '04 93 10 20 11', 'chloe@mandelieu-bdm.example', 'Mandelieu-la-Napoule', '{}'),
+  ('c0000000-0000-4000-8000-000000000012', 'agence', 'Èze Panorama', 'Lefebvre', 'Hugo', '04 93 10 20 12', 'hugo@eze-panorama.example', 'Èze', '{}'),
+  ('c0000000-0000-4000-8000-000000000013', 'agence', 'Biot Village Immobilier', 'Michel', 'Manon', '04 93 10 20 13', 'manon@biot-village.example', 'Biot', '{}'),
+  ('c0000000-0000-4000-8000-000000000014', 'agence', 'Roquebrune Conseil', 'Garcia', 'Lucas', '04 93 10 20 14', 'lucas@roquebrune-conseil.example', 'Roquebrune-Cap-Martin', '{}'),
+  ('c0000000-0000-4000-8000-000000000015', 'agence', 'Golfe Immobilier', 'David', 'Sarah', '04 93 10 20 15', 'sarah@golfe-immo.example', 'Golfe-Juan', '{}'),
+  ('c0000000-0000-4000-8000-000000000016', 'agence', 'Théoule Rivages', 'Bertrand', 'Paul', '04 93 10 20 16', 'paul@theoule-rivages.example', 'Théoule-sur-Mer', '{}'),
+  ('c0000000-0000-4000-8000-000000000017', 'agence', 'Beaulieu Patrimoine', 'Roux', 'Léa', '04 93 10 20 17', 'lea@beaulieu-patrimoine.example', 'Beaulieu-sur-Mer', '{}'),
+  ('c0000000-0000-4000-8000-000000000018', 'agence', 'Cap-d''Ail Habitat', 'Vincent', 'Maxime', '04 93 10 20 18', 'maxime@capdail-habitat.example', 'Cap-d''Ail', '{}'),
+  ('c0000000-0000-4000-8000-000000000019', 'agence', 'Villeneuve Immobilier', 'Fournier', 'Emma', '04 93 10 20 19', 'emma@villeneuve-immo.example', 'Villeneuve-Loubet', '{}'),
+  ('c0000000-0000-4000-8000-000000000020', 'agence', 'Monaco Résidences Conseil', 'Morel', 'Arthur', '04 93 10 20 20', 'arthur@monaco-residences.example', 'Monaco', '{}'),
+  -- Clients, vendeurs, notaire, banque, fournisseurs
+  ('c0000000-0000-4000-8000-000000000031', 'client', null, 'Girard', 'Isabelle', '06 70 00 00 31', 'isabelle.girard@mail.example', 'Le Cannet', '{}'),
+  ('c0000000-0000-4000-8000-000000000032', 'client', null, 'Bonnet', 'Philippe', '06 70 00 00 32', 'philippe.bonnet@mail.example', 'Cannes', '{}'),
+  ('c0000000-0000-4000-8000-000000000033', 'client', 'SCI Les Mimosas', 'Faure', 'Nathalie', '06 70 00 00 33', 'contact@sci-mimosas.example', 'Antibes', '{investisseur}'),
+  ('c0000000-0000-4000-8000-000000000034', 'client', 'Syndic Azur Gestion', 'André', 'Olivier', '04 93 70 00 34', 'olivier@azur-gestion.example', 'Cagnes-sur-Mer', '{syndic}'),
+  ('c0000000-0000-4000-8000-000000000035', 'client', null, 'Mercier', 'Valérie', '06 70 00 00 35', 'valerie.mercier@mail.example', 'Biot', '{}'),
+  ('c0000000-0000-4000-8000-000000000036', 'client', null, 'Blanc', 'François', '06 70 00 00 36', 'francois.blanc@mail.example', 'Menton', '{}'),
+  ('c0000000-0000-4000-8000-000000000041', 'apporteur', null, 'Chevalier', 'Bruno', '06 70 00 00 41', 'bruno.chevalier@mail.example', 'Antibes', '{}'),
+  ('c0000000-0000-4000-8000-000000000042', 'vendeur', null, 'Lemoine', 'Gérard', '06 70 00 00 42', null, 'Mougins', '{}'),
+  ('c0000000-0000-4000-8000-000000000043', 'notaire', 'Étude Azur Notaires', 'Perrin', 'Anne', '04 93 70 00 43', 'anne.perrin@azur-notaires.example', 'Cannes', '{}'),
+  ('c0000000-0000-4000-8000-000000000044', 'banque', 'Banque du Littoral', 'Masson', 'Damien', '04 93 70 00 44', 'damien.masson@banque-littoral.example', 'Antibes', '{}'),
+  ('c0000000-0000-4000-8000-000000000045', 'fournisseur', 'Matériaux de la Siagne', 'Colin', 'Yves', '04 93 70 00 45', 'pro@materiaux-siagne.example', 'Mandelieu-la-Napoule', '{}'),
+  ('c0000000-0000-4000-8000-000000000046', 'fournisseur', 'Carrelages du Midi', 'Henry', 'Sylvie', '04 93 70 00 46', 'pro@carrelages-midi.example', 'Antibes', '{}'),
+  ('c0000000-0000-4000-8000-000000000047', 'fournisseur', 'Cuisines Méditerranée', 'Gauthier', 'Rémi', '04 93 70 00 47', 'pro@cuisines-med.example', 'Cannes', '{}'),
+  -- Sous-traitants
+  ('c0000000-0000-4000-8000-000000000051', 'sous_traitant', 'Roux Plomberie', 'Roux', 'Sébastien', '06 44 55 66 77', 'contact@roux-plomberie.example', 'Antibes', '{}'),
+  ('c0000000-0000-4000-8000-000000000052', 'sous_traitant', 'Élec Azur', 'Fontaine', 'Kevin', '06 80 00 00 52', 'contact@elec-azur.example', 'Cannes', '{}'),
+  ('c0000000-0000-4000-8000-000000000053', 'sous_traitant', 'Carrelage Riviera', 'Da Silva', 'Paulo', '06 80 00 00 53', 'contact@carrelage-riviera.example', 'Cagnes-sur-Mer', '{}'),
+  ('c0000000-0000-4000-8000-000000000054', 'sous_traitant', 'Peinture & Déco 06', 'Lopez', 'Miguel', '06 80 00 00 54', 'contact@peinture-deco06.example', 'Vallauris', '{}'),
+  ('c0000000-0000-4000-8000-000000000055', 'sous_traitant', 'Menuiserie Bellet', 'Rousseau', 'Jérôme', '06 80 00 00 55', 'contact@menuiserie-bellet.example', 'Saint-Laurent-du-Var', '{}'),
+  ('c0000000-0000-4000-8000-000000000056', 'sous_traitant', 'Bati Sud Maçonnerie', 'Nicolas', 'Ahmed', '06 80 00 00 56', 'contact@batisud.example', 'Le Cannet', '{}'),
+  ('c0000000-0000-4000-8000-000000000057', 'sous_traitant', 'Plâtrerie du Loup', 'Guerin', 'Fabrice', '06 80 00 00 57', 'contact@platrerie-loup.example', 'Villeneuve-Loubet', '{}'),
+  ('c0000000-0000-4000-8000-000000000058', 'sous_traitant', 'Clim Confort', 'Boyer', 'Stéphane', '06 80 00 00 58', 'contact@clim-confort.example', 'Mougins', '{}'),
+  ('c0000000-0000-4000-8000-000000000059', 'sous_traitant', 'Atelier Cuisine Pose', 'Muller', 'Romain', '06 80 00 00 59', 'contact@atelier-cuisine.example', 'Antibes', '{}'),
+  ('c0000000-0000-4000-8000-000000000060', 'sous_traitant', 'Étanchéité Littoral', 'Lambert', 'Cédric', '06 80 00 00 60', 'contact@etancheite-littoral.example', 'Menton', '{}');
+
+insert into public.agences (ref, contact_id, reseau, ville, origine, date_premier_appel, resultat, nb_biens_transmis,
+                            dernier_contact, prochaine_action, prochaine_date, statut)
+select
+  'AG-' || lpad(n::text, 3, '0'),
+  ('c0000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid,
+  (array['Indépendant', 'Réseau Horizon', 'Réseau Lumière', 'Indépendant'])[1 + n % 4],
+  c.ville,
+  (array['Prospection téléphonique', 'Recommandation', 'Salon immobilier', 'Annonce en ligne'])[1 + n % 4],
+  current_date - (90 - n * 3),
+  case when n in (1, 2, 5) then 'Partenaire : nous envoie ses biens à rénover'
+       when n in (12, 20) then 'Pas de biens adaptés à notre cible'
+       when n <= 11 then 'Intéressée, attend un bien adapté'
+       else null end,
+  case when n in (1, 2, 5) then 4 + n % 3 when n <= 11 then n % 3 else 0 end,
+  case when n <= 14 then current_date - (n * 2) end,
+  case when n in (12, 20) then null
+       when n <= 11 then 'Relancer pour les nouveaux mandats'
+       else 'Premier appel de présentation' end,
+  case when n in (12, 20) then null
+       when n in (3, 4, 15, 16) then current_date
+       when n <= 11 then current_date + n
+       else current_date + 1 end,
+  case when n in (1, 2, 5) then 'Partenaire actif'
+       when n in (12, 20) then 'Pas intéressé'
+       when n <= 11 then 'Contacté'
+       else 'À contacter' end
+from generate_series(1, 20) as n
+join public.contacts c on c.id = ('c0000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid;
+
+insert into public.sous_traitants (id, ref, contact_id, metiers, zone, assurance_decennale, assurance_expire_le, kbis_recu,
+                                   base_tarifaire, qualite, reactivite, disponibilite, statut, notes) values
+  ('5a000000-0000-4000-8000-000000000001', 'ST-001', 'c0000000-0000-4000-8000-000000000051', '{Plomberie}', 'Cannes – Antibes', true, current_date + 240, true, '55 € / h', 5, 4, 'Disponible', 'Validé', 'Très soigneux, rapide sur les dépannages.'),
+  ('5a000000-0000-4000-8000-000000000002', 'ST-002', 'c0000000-0000-4000-8000-000000000052', '{Électricité}', 'Ouest cannois', true, current_date + 20, true, '50 € / h', 4, 3, 'Sous 2 semaines', 'Validé', 'Assurance décennale à renouveler.'),
+  ('5a000000-0000-4000-8000-000000000003', 'ST-003', 'c0000000-0000-4000-8000-000000000053', '{Carrelage}', 'Antibes – Cagnes', true, current_date + 300, true, '45 € / m²', 5, 5, 'Sous 1 mois', 'Validé', 'Excellent sur le grand format.'),
+  ('5a000000-0000-4000-8000-000000000004', 'ST-004', 'c0000000-0000-4000-8000-000000000054', '{Peinture}', 'Toute la zone', true, current_date + 180, true, '28 € / m²', 4, 4, 'Disponible', 'Validé', null),
+  ('5a000000-0000-4000-8000-000000000005', 'ST-005', 'c0000000-0000-4000-8000-000000000055', '{Menuiserie}', 'Nice ouest – Antibes', true, current_date + 400, true, 'Sur devis', 4, 3, 'Sous 1 mois', 'Validé', null),
+  ('5a000000-0000-4000-8000-000000000006', 'ST-006', 'c0000000-0000-4000-8000-000000000056', '{Maçonnerie,Démolition}', 'Ouest cannois', true, current_date + 150, true, '48 € / h', 3, 4, 'Disponible', 'Validé', null),
+  ('5a000000-0000-4000-8000-000000000007', 'ST-007', 'c0000000-0000-4000-8000-000000000057', '{Plâtrerie}', 'Antibes – Villeneuve', false, null, true, '35 € / m²', null, null, 'Sous 2 semaines', 'À qualifier', 'Attestation décennale demandée.'),
+  ('5a000000-0000-4000-8000-000000000008', 'ST-008', 'c0000000-0000-4000-8000-000000000058', '{Climatisation}', 'Toute la zone', true, current_date + 90, true, 'Sur devis', 4, 5, 'Disponible', 'Validé', null),
+  ('5a000000-0000-4000-8000-000000000009', 'ST-009', 'c0000000-0000-4000-8000-000000000059', '{Cuisine}', 'Cannes – Antibes', true, current_date + 210, false, 'Forfait par cuisine', 3, 2, 'Indisponible', 'À éviter', 'Deux retards de livraison en 2026.'),
+  ('5a000000-0000-4000-8000-000000000010', 'ST-010', 'c0000000-0000-4000-8000-000000000060', '{Étanchéité,Toiture}', 'Riviera', true, current_date + 365, true, 'Sur devis', 5, 4, 'Sous 2 semaines', 'Validé', null);
+
+update public.profiles set sous_traitant_id = '5a000000-0000-4000-8000-000000000001'
+where id = '44444444-4444-4444-8444-444444444444';
+
+-- -----------------------------------------------------------------------------
+-- 3. Opérations (15, tous les statuts ; IM-005 et IM-009 sous la marge minimale)
+--    Frais de notaire et de vente : 3 % (hypothèses par défaut, D-012)
+-- -----------------------------------------------------------------------------
+insert into public.operations (
+  id, ref, titre, ville, secteur, adresse, type, source, contact_source_id, surface_m2,
+  prix_demande, offre_cible, frais_notaire, travaux, financement, portage, revente_fai, frais_vente,
+  duree_mois, apport, montant_emprunte, mode_revente, documents_complets, potentiel, statut,
+  prochaine_action, responsable_id, echeance, motif, created_by,
+  date_offre, date_compromis, date_acte_achat, date_mise_en_vente, date_vente, latitude, longitude
+)
+select
+  ('0b000000-0000-4000-8000-0000000000' || lpad(o.n::text, 2, '0'))::uuid,
+  'IM-' || lpad(o.n::text, 3, '0'),
+  o.titre, o.ville, v.secteur, o.adresse, o.type, o.source, o.contact_source::uuid, o.surface,
+  o.prix, o.offre,
+  case when o.prix is null then null else round(coalesce(o.offre, o.prix) * 0.03) end,
+  o.travaux, o.financement, o.portage, o.revente,
+  case when o.revente is null then null else round(o.revente * 0.03) end,
+  o.duree,
+  case when o.prix is null then null else round((coalesce(o.offre, o.prix) * 1.03 + coalesce(o.travaux, 0)) * 0.2, -3) end,
+  case when o.prix is null then null else round((coalesce(o.offre, o.prix) * 1.03 + coalesce(o.travaux, 0)) * 0.8, -3) end,
+  o.mode_revente, o.docs, o.potentiel, o.statut, o.action,
+  o.resp::uuid, current_date + o.ech, o.motif, '22222222-2222-4222-8222-222222222222'::uuid,
+  case when o.n >= 7 then current_date - (150 - o.n * 9) end,
+  case when o.n >= 9 then current_date - (130 - o.n * 9) end,
+  case when o.n >= 10 then current_date - (100 - o.n * 6) end,
+  case when o.n in (12, 13) then current_date - 40 end,
+  case when o.n = 13 then current_date - 12 end,
+  o.lat, o.lng
+from (values
+  (1, '3 pièces vue mer, dernier étage', 'Antibes', '12 avenue des Mimosas', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000002', 62, 395000, null, 60000, 9000, 4000, 590000, 8, 'global', false, 'Fort', 'Nouveau', 'Appeler l''agence pour la visite', '22222222-2222-4222-8222-222222222222', 1, null, 43.5808, 7.1239),
+  (2, '2 pièces à rafraîchir, centre', 'Menton', '4 rue Partouneaux', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000005', 45, 230000, null, 35000, 5500, 2500, 335000, 7, 'global', false, 'Moyen', 'Nouveau', 'Demander les charges de copropriété', '22222222-2222-4222-8222-222222222222', 2, null, 43.7765, 7.5048),
+  (3, 'Maison de ville avec jardin', 'Le Cannet', '27 boulevard Carnot', 'Maison', 'Apporteur', 'c0000000-0000-4000-8000-000000000041', 110, 620000, null, null, null, null, null, null, 'global', false, null, 'À chiffrer', 'Chiffrer les travaux avec Karim', '22222222-2222-4222-8222-222222222222', 3, null, 43.5769, 7.0186),
+  (4, '3 pièces terrasse, résidence calme', 'Cagnes-sur-Mer', '8 chemin des Vespins', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000010', 75, 340000, 315000, 70000, 8500, 3500, 500000, 9, 'global', true, 'Fort', 'Analysé', 'Planifier la visite', '22222222-2222-4222-8222-222222222222', 4, null, 43.6637, 7.1489),
+  (5, 'Villa années 70 à moderniser', 'Mandelieu-la-Napoule', '15 avenue de Fréjus', 'Villa', 'Agence', 'c0000000-0000-4000-8000-000000000011', 160, 890000, 840000, 180000, 28000, 9000, 1190000, 11, 'global', false, 'Faible', 'Analysé', 'Renégocier le prix : marge insuffisante', '22222222-2222-4222-8222-222222222222', -2, null, 43.5464, 6.9381),
+  (6, 'Maison de village avec cour', 'Vallauris', '3 rue du Plan', 'Maison', 'Agence', 'c0000000-0000-4000-8000-000000000007', 95, 410000, 385000, 95000, 11000, 4500, 610000, 10, 'global', true, 'Moyen', 'Visité', 'Faire chiffrer la toiture', '22222222-2222-4222-8222-222222222222', 5, null, 43.5793, 7.0545),
+  (7, '2 pièces à 200 m de la plage', 'Juan-les-Pins', '21 avenue Dautheville', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000003', 58, 365000, 340000, 55000, 8000, 3500, 500000, 8, 'global', true, 'Fort', 'Offre faite', 'Attendre la réponse du vendeur', '11111111-1111-4111-8111-111111111111', 2, null, 43.5686, 7.1110),
+  (8, '3 pièces vue baie, à rénover', 'Roquebrune-Cap-Martin', '6 avenue Winston-Churchill', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000014', 70, 420000, 395000, 80000, 10000, 4000, 610000, 9, 'global', true, 'Fort', 'Offre acceptée', 'Envoyer le dossier au notaire', '11111111-1111-4111-8111-111111111111', 6, null, 43.7580, 7.4672),
+  (9, '2 pièces sur le port', 'Villefranche-sur-Mer', '2 quai Courbet', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000008', 52, 450000, 430000, 60000, 11000, 4500, 590000, 8, 'global', true, 'Moyen', 'Compromis', 'Lever la condition de prêt', '11111111-1111-4111-8111-111111111111', 9, null, 43.7040, 7.3115),
+  (10, 'Maison avec piscine, à rénover', 'Mougins', '40 chemin de la Grande Bastide', 'Maison', 'Vendeur direct', 'c0000000-0000-4000-8000-000000000042', 130, 720000, 680000, 150000, 19000, 7000, 1080000, 11, 'global', true, 'Fort', 'Acheté', 'Préparer le chantier', '11111111-1111-4111-8111-111111111111', 7, null, 43.6000, 6.9950),
+  (11, '4 pièces bourgeois, rénovation complète', 'Antibes', '9 boulevard Albert-Ier', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000002', 85, 480000, 455000, 110000, 13000, 5000, 735000, 10, 'global', true, 'Fort', 'En travaux', 'Point chantier hebdomadaire', '11111111-1111-4111-8111-111111111111', 3, null, 43.5795, 7.1263),
+  (12, '3 pièces rénové, quartier Banane', 'Cannes', '18 rue d''Antibes', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000001', 68, 410000, 390000, 75000, 10500, 4000, 598000, 9, 'global', true, 'Fort', 'En vente', 'Organiser les visites du samedi', '22222222-2222-4222-8222-222222222222', 4, null, 43.5513, 7.0174),
+  (13, '2 pièces rénové avec balcon', 'Saint-Laurent-du-Var', '5 avenue du Général-Leclerc', 'Appartement', 'Agence', 'c0000000-0000-4000-8000-000000000006', 60, 260000, 245000, 50000, 6500, 2500, 375000, 8, 'global', true, 'Moyen', 'Vendu', null, '22222222-2222-4222-8222-222222222222', -12, null, 43.6730, 7.1900),
+  (14, 'Villa d''architecte, vue mer', 'Èze', '1 route de la Moyenne Corniche', 'Villa', 'Agence', 'c0000000-0000-4000-8000-000000000012', 200, 1450000, 1380000, 300000, 45000, 15000, 2200000, 14, 'global', false, 'Moyen', 'Abandonné', null, '22222222-2222-4222-8222-222222222222', -20, 'Copropriété en procédure avec le promoteur', 43.7280, 7.3610),
+  (15, 'Maison divisible en 3 appartements', 'Golfe-Juan', '11 avenue de la Liberté', 'Division', 'Agence', 'c0000000-0000-4000-8000-000000000015', 140, 690000, 650000, 170000, 18000, 7000, null, 12, 'lots', true, 'Fort', 'Visité', 'Valider la division avec l''urbanisme', '22222222-2222-4222-8222-222222222222', 8, null, 43.5700, 7.0750)
+) as o (n, titre, ville, adresse, type, source, contact_source, surface, prix, offre, travaux, financement, portage,
+        revente, duree, mode_revente, docs, potentiel, statut, action, resp, ech, motif, lat, lng)
+left join public.villes v on v.nom = o.ville;
+
+insert into public.lots_revente (operation_id, nom, surface_m2, prix_vente_fai, frais_vente, statut, ordre) values
+  ('0b000000-0000-4000-8000-000000000015', 'Lot A – 2 pièces rez-de-jardin', 42, 330000, 9900, 'À vendre', 1),
+  ('0b000000-0000-4000-8000-000000000015', 'Lot B – 2 pièces étage', 40, 320000, 9600, 'À vendre', 2),
+  ('0b000000-0000-4000-8000-000000000015', 'Lot C – 3 pièces dernier étage', 55, 420000, 12600, 'À vendre', 3);
+
+-- -----------------------------------------------------------------------------
+-- 4. Leads de rénovation (12, toutes les étapes)
+-- -----------------------------------------------------------------------------
+insert into public.leads_renovation (
+  id, ref, date_lead, segment, ville, adresse, client_id, besoin, budget_estime, date_visite_prevue, visite_faite_le,
+  materiaux, main_oeuvre, sous_traitance, autres_couts, devis_ht, probabilite, etape, prochaine_action,
+  responsable_id, echeance, motif_perte, created_by
+)
+select
+  ('1e000000-0000-4000-8000-0000000000' || lpad(l.n::text, 2, '0'))::uuid,
+  'RV-' || lpad(l.n::text, 3, '0'),
+  current_date - l.age, l.segment, l.ville, l.adresse, l.client::uuid, l.besoin, l.budget,
+  case when l.visite_dans is not null then (current_date + l.visite_dans)::timestamptz + interval '10 hours' end,
+  case when l.visite_faite_h is not null then now() - make_interval(hours => l.visite_faite_h) end,
+  l.mat, l.mo, l.st, l.autres, l.devis, l.proba, l.etape, l.action,
+  '22222222-2222-4222-8222-222222222222'::uuid, current_date + l.ech, l.motif,
+  '22222222-2222-4222-8222-222222222222'::uuid
+from (values
+  (1, 2, 'Particulier', 'Biot', '7 chemin des Combes', 'c0000000-0000-4000-8000-000000000035', 'Rénovation salle de bain', 15000, null, null, null, null, null, null, null, 20, 'Nouveau', 'Rappeler pour qualifier le besoin', 1, null),
+  (2, 5, 'Investisseur', 'Antibes', '30 avenue Thiers', 'c0000000-0000-4000-8000-000000000033', 'Studio à remettre en location', 25000, null, null, null, null, null, null, null, 30, 'Qualifié', 'Proposer un créneau de visite', 2, null),
+  (3, 8, 'Particulier', 'Menton', '12 promenade du Soleil', 'c0000000-0000-4000-8000-000000000036', 'Cuisine ouverte et peinture', 30000, 3, null, null, null, null, null, null, 40, 'Visite planifiée', 'Préparer la visite technique', 3, null),
+  (4, 10, 'Syndic', 'Cagnes-sur-Mer', 'Résidence Les Oliviers', 'c0000000-0000-4000-8000-000000000034', 'Ravalement de la cage d''escalier', 45000, null, 60, 9000, 14000, 12000, 1500, null, 50, 'Visite faite', 'Envoyer le devis (délai de 72 h)', 0, null),
+  (5, 14, 'Particulier', 'Le Cannet', '9 rue de la Victoire', 'c0000000-0000-4000-8000-000000000031', 'Rénovation complète 3 pièces', 80000, null, 120, 22000, 26000, 15000, 3000, 88000, 60, 'Devis en cours', 'Finaliser les lignes du devis', 1, null),
+  (6, 18, 'Marchand de biens', 'Cannes', '44 boulevard de la République', null, 'Remise en état avant revente', 40000, null, 200, 12000, 14000, 6000, 1500, 46000, 50, 'Devis envoyé', 'Relance J+4', 0, null),
+  (7, 21, 'Professionnel', 'Antibes', '2 place Nationale', null, 'Aménagement d''un local commercial', 60000, null, 300, 16000, 20000, 9000, 2000, 62000, 40, 'Devis envoyé', 'Relance J+10', 0, null),
+  (8, 25, 'Particulier', 'Mougins', '18 avenue Saint-Basile', null, 'Extension et terrasse', 120000, null, 400, 38000, 32000, 28000, 4000, 139000, 70, 'Négociation', 'Rendez-vous de négociation', 2, null),
+  (9, 40, 'Particulier', 'Le Cannet', '9 rue de la Victoire', 'c0000000-0000-4000-8000-000000000031', 'Salle de bain et cuisine', 60000, null, 900, 16000, 18000, 12000, 2000, 68000, 100, 'Signé', null, 0, null),
+  (10, 35, 'Particulier', 'Cannes', '3 rue Hoche', 'c0000000-0000-4000-8000-000000000032', 'Rénovation 2 pièces', 40000, null, 800, 12000, 13000, 8000, 1500, 44000, 100, 'Signé', null, 0, null),
+  (11, 30, 'Particulier', 'Villeneuve-Loubet', '6 avenue de la Mer', null, 'Remplacement des menuiseries', 18000, null, 600, 7000, 4000, 2000, 500, 17500, 0, 'Perdu', null, -10, 'Prix trop élevé face à un concurrent'),
+  (12, 28, 'Investisseur', 'Théoule-sur-Mer', '1 corniche d''Or', null, 'Rénovation villa locative', 150000, null, 500, null, null, null, null, null, 0, 'Perdu', null, -15, 'Projet reporté par le client')
+) as l (n, age, segment, ville, adresse, client, besoin, budget, visite_dans, visite_faite_h, mat, mo, st, autres, devis,
+        proba, etape, action, ech, motif);
+
+-- -----------------------------------------------------------------------------
+-- 5. Chantiers (3) : CH-001 en avance, CH-002 en retard, CH-003 en dépassement de budget
+-- -----------------------------------------------------------------------------
+insert into public.chantiers (id, ref, nom, operation_id, lead_id, client_id, adresse, ville, latitude, longitude,
+                              date_debut, date_fin_prevue, budget, devis_ht, responsable_id, equipe, statut) values
+  ('c4000000-0000-4000-8000-000000000001', 'CH-001', 'Appartement Albert-Ier – rénovation complète',
+   '0b000000-0000-4000-8000-000000000011', null, null, '9 boulevard Albert-Ier', 'Antibes', 43.5795, 7.1263,
+   current_date - 30, current_date + 30, 92000, null, '33333333-3333-4333-8333-333333333333', '{}', 'En cours'),
+  ('c4000000-0000-4000-8000-000000000002', 'CH-002', 'Maison Girard – salle de bain et cuisine',
+   null, '1e000000-0000-4000-8000-000000000009', 'c0000000-0000-4000-8000-000000000031', '9 rue de la Victoire', 'Le Cannet', 43.5769, 7.0186,
+   current_date - 40, current_date + 5, 48000, 68000, '33333333-3333-4333-8333-333333333333', '{}', 'En cours'),
+  ('c4000000-0000-4000-8000-000000000003', 'CH-003', 'Appartement Bonnet – rénovation 2 pièces',
+   null, '1e000000-0000-4000-8000-000000000010', 'c0000000-0000-4000-8000-000000000032', '3 rue Hoche', 'Cannes', 43.5528, 7.0205,
+   current_date - 20, current_date + 25, 34000, 44000, '11111111-1111-4111-8111-111111111111', '{}', 'En cours');
+
+insert into public.lots (id, chantier_id, nom, ordre, budget) values
+  ('10700000-0000-4000-8000-000000000101', 'c4000000-0000-4000-8000-000000000001', 'Démolition', 1, 8000),
+  ('10700000-0000-4000-8000-000000000102', 'c4000000-0000-4000-8000-000000000001', 'Plomberie', 2, 14000),
+  ('10700000-0000-4000-8000-000000000103', 'c4000000-0000-4000-8000-000000000001', 'Électricité', 3, 15000),
+  ('10700000-0000-4000-8000-000000000104', 'c4000000-0000-4000-8000-000000000001', 'Plâtrerie', 4, 12000),
+  ('10700000-0000-4000-8000-000000000105', 'c4000000-0000-4000-8000-000000000001', 'Carrelage', 5, 16000),
+  ('10700000-0000-4000-8000-000000000106', 'c4000000-0000-4000-8000-000000000001', 'Cuisine', 6, 17000),
+  ('10700000-0000-4000-8000-000000000107', 'c4000000-0000-4000-8000-000000000001', 'Peinture', 7, 10000),
+  ('10700000-0000-4000-8000-000000000201', 'c4000000-0000-4000-8000-000000000002', 'Démolition', 1, 4000),
+  ('10700000-0000-4000-8000-000000000202', 'c4000000-0000-4000-8000-000000000002', 'Plomberie', 2, 11000),
+  ('10700000-0000-4000-8000-000000000203', 'c4000000-0000-4000-8000-000000000002', 'Salle de bain', 3, 14000),
+  ('10700000-0000-4000-8000-000000000204', 'c4000000-0000-4000-8000-000000000002', 'Cuisine', 4, 15000),
+  ('10700000-0000-4000-8000-000000000205', 'c4000000-0000-4000-8000-000000000002', 'Peinture', 5, 4000),
+  ('10700000-0000-4000-8000-000000000301', 'c4000000-0000-4000-8000-000000000003', 'Démolition', 1, 3000),
+  ('10700000-0000-4000-8000-000000000302', 'c4000000-0000-4000-8000-000000000003', 'Électricité', 2, 9000),
+  ('10700000-0000-4000-8000-000000000303', 'c4000000-0000-4000-8000-000000000003', 'Carrelage', 3, 12000),
+  ('10700000-0000-4000-8000-000000000304', 'c4000000-0000-4000-8000-000000000003', 'Peinture', 4, 10000);
+
+-- Tâches : (chantier, lot, titre, zone, début, fin relatifs à aujourd'hui, statut, avancement, sous-traitant)
+insert into public.taches (chantier_id, lot_id, titre, zone, debut, fin, statut, avancement, priorite,
+                           assigne_profil_id, assigne_sous_traitant_id, ordre)
+select t.ch::uuid, t.lot::uuid, t.titre, t.zone, current_date + t.d, current_date + t.f, t.statut, t.av, t.prio,
+       case when t.st is null then '33333333-3333-4333-8333-333333333333'::uuid end, t.st::uuid, t.o
+from (values
+  -- CH-001 : en avance sur le planning
+  ('c4000000-0000-4000-8000-000000000001', '10700000-0000-4000-8000-000000000101', 'Dépose des cloisons et des sols', 'Tout l''appartement', -30, -24, 'Terminée', 100, 'Normale', '5a000000-0000-4000-8000-000000000006', 1),
+  ('c4000000-0000-4000-8000-000000000001', '10700000-0000-4000-8000-000000000102', 'Réseaux d''eau et évacuations', 'Salle de bain, cuisine', -23, -12, 'Terminée', 100, 'Haute', '5a000000-0000-4000-8000-000000000001', 2),
+  ('c4000000-0000-4000-8000-000000000001', '10700000-0000-4000-8000-000000000103', 'Tableau et réseau électrique', 'Tout l''appartement', -23, -8, 'Terminée', 100, 'Haute', '5a000000-0000-4000-8000-000000000002', 3),
+  ('c4000000-0000-4000-8000-000000000001', '10700000-0000-4000-8000-000000000104', 'Cloisons et faux plafonds', 'Séjour, chambres', -10, 6, 'En cours', 85, 'Normale', '5a000000-0000-4000-8000-000000000007', 4),
+  ('c4000000-0000-4000-8000-000000000001', '10700000-0000-4000-8000-000000000105', 'Pose du carrelage grand format', 'Séjour, cuisine', 2, 14, 'En cours', 30, 'Normale', '5a000000-0000-4000-8000-000000000003', 5),
+  ('c4000000-0000-4000-8000-000000000001', '10700000-0000-4000-8000-000000000106', 'Pose de la cuisine', 'Cuisine', 12, 20, 'À faire', 0, 'Normale', null, 6),
+  ('c4000000-0000-4000-8000-000000000001', '10700000-0000-4000-8000-000000000107', 'Peintures et finitions', 'Tout l''appartement', 18, 30, 'À faire', 0, 'Basse', '5a000000-0000-4000-8000-000000000004', 7),
+  -- CH-002 : en retard (fin prévue dans 5 jours, moins de la moitié fait)
+  ('c4000000-0000-4000-8000-000000000002', '10700000-0000-4000-8000-000000000201', 'Dépose salle de bain et cuisine', 'Salle de bain, cuisine', -40, -34, 'Terminée', 100, 'Normale', '5a000000-0000-4000-8000-000000000006', 1),
+  ('c4000000-0000-4000-8000-000000000002', '10700000-0000-4000-8000-000000000202', 'Nouvelles arrivées et évacuations', 'Salle de bain', -33, -20, 'En cours', 70, 'Haute', '5a000000-0000-4000-8000-000000000001', 2),
+  ('c4000000-0000-4000-8000-000000000002', '10700000-0000-4000-8000-000000000203', 'Douche à l''italienne et faïence', 'Salle de bain', -19, -5, 'Bloquée', 20, 'Urgente', '5a000000-0000-4000-8000-000000000003', 3),
+  ('c4000000-0000-4000-8000-000000000002', '10700000-0000-4000-8000-000000000204', 'Pose de la cuisine', 'Cuisine', -12, 0, 'À faire', 0, 'Haute', '5a000000-0000-4000-8000-000000000009', 4),
+  ('c4000000-0000-4000-8000-000000000002', '10700000-0000-4000-8000-000000000205', 'Peintures', 'Salle de bain, cuisine', 0, 5, 'À faire', 0, 'Normale', '5a000000-0000-4000-8000-000000000004', 5),
+  -- CH-003 : dans les temps, mais budget dépassé
+  ('c4000000-0000-4000-8000-000000000003', '10700000-0000-4000-8000-000000000301', 'Dépose des sols et de la cuisine', 'Tout l''appartement', -20, -16, 'Terminée', 100, 'Normale', '5a000000-0000-4000-8000-000000000006', 1),
+  ('c4000000-0000-4000-8000-000000000003', '10700000-0000-4000-8000-000000000302', 'Mise aux normes électriques', 'Tout l''appartement', -15, -3, 'Terminée', 100, 'Haute', '5a000000-0000-4000-8000-000000000002', 2),
+  ('c4000000-0000-4000-8000-000000000003', '10700000-0000-4000-8000-000000000303', 'Carrelage et plinthes', 'Séjour, entrée', -2, 12, 'En cours', 25, 'Normale', '5a000000-0000-4000-8000-000000000003', 3),
+  ('c4000000-0000-4000-8000-000000000003', '10700000-0000-4000-8000-000000000304', 'Peintures', 'Tout l''appartement', 13, 25, 'À faire', 0, 'Normale', '5a000000-0000-4000-8000-000000000004', 4)
+) as t (ch, lot, titre, zone, d, f, statut, av, prio, st, o);
+
+insert into public.problemes (chantier_id, titre, description, gravite, statut, created_by, created_at) values
+  ('c4000000-0000-4000-8000-000000000002', 'Faïence livrée dans la mauvaise teinte',
+   'Le fournisseur a livré du gris clair au lieu du sable. Remplacement annoncé sous 10 jours : la salle de bain est bloquée.',
+   'Bloquante', 'Ouvert', '33333333-3333-4333-8333-333333333333', now() - interval '3 days'),
+  ('c4000000-0000-4000-8000-000000000002', 'Évacuation existante en fonte fissurée',
+   'Découverte à la dépose : remplacement à prévoir sur 3 mètres.', 'Haute', 'En cours',
+   '33333333-3333-4333-8333-333333333333', now() - interval '9 days'),
+  ('c4000000-0000-4000-8000-000000000001', 'Prise manquante dans la chambre 2',
+   'Oubli au plan électrique, à ajouter avant les faux plafonds.', 'Faible', 'Résolu',
+   '33333333-3333-4333-8333-333333333333', now() - interval '12 days'),
+  ('c4000000-0000-4000-8000-000000000003', 'Chape à reprendre dans l''entrée',
+   'Défaut de planéité supérieur à 5 mm : ragréage supplémentaire nécessaire.', 'Moyenne', 'Ouvert',
+   '11111111-1111-4111-8111-111111111111', now() - interval '1 day');
+update public.problemes set resolu_le = now() - interval '10 days' where statut = 'Résolu';
+
+insert into public.journal_chantier (chantier_id, date_journal, auteur_id, meteo, presents, texte)
+select ch::uuid, current_date - d, '33333333-3333-4333-8333-333333333333'::uuid, meteo, presents, texte
+from (values
+  ('c4000000-0000-4000-8000-000000000001', 1, 'Ensoleillé', 'Karim, Plâtrerie du Loup', 'Faux plafonds du séjour terminés. Bandes en cours dans les chambres.'),
+  ('c4000000-0000-4000-8000-000000000001', 4, 'Nuageux', 'Karim, Élec Azur', 'Contrôle du tableau électrique : conforme. Consuel demandé.'),
+  ('c4000000-0000-4000-8000-000000000002', 2, 'Pluie', 'Karim, Roux Plomberie', 'Remplacement de l''évacuation en fonte. Attente de la nouvelle faïence.'),
+  ('c4000000-0000-4000-8000-000000000002', 6, 'Ensoleillé', 'Karim', 'Visite avec Mme Girard : choix des façades de cuisine validé.')
+) as j (ch, d, meteo, presents, texte);
+
+-- -----------------------------------------------------------------------------
+-- 6. Finances : dépenses (dont une en attente de validation), factures, encaissements
+-- -----------------------------------------------------------------------------
+insert into public.depenses (chantier_id, operation_id, lot_id, fournisseur_id, date_depense, libelle, montant_ht, tva,
+                             statut, proposee_par, validation_statut, validee_par, validee_le)
+select d.ch::uuid, d.op::uuid, d.lot::uuid, d.fourn::uuid, current_date - d.age, d.libelle, d.ht, round(d.ht * d.taux / 100, 2),
+       d.statut, d.par::uuid,
+       case when d.ht > 1500 then 'Validée' else 'Non requise' end,
+       case when d.ht > 1500 then '11111111-1111-4111-8111-111111111111'::uuid end,
+       case when d.ht > 1500 then now() - make_interval(days => d.age) end
+from (values
+  -- CH-001 (budget 92 000 € HT) : en ligne avec le budget
+  ('c4000000-0000-4000-8000-000000000001', null, '10700000-0000-4000-8000-000000000101', null, 28, 'Démolition et évacuation des gravats', 7400, 20, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000001', null, '10700000-0000-4000-8000-000000000102', null, 14, 'Plomberie – situation 1', 12800, 10, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000001', null, '10700000-0000-4000-8000-000000000103', null, 9, 'Électricité – tableau et réseau', 14100, 10, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000001', null, '10700000-0000-4000-8000-000000000104', 'c0000000-0000-4000-8000-000000000045', 6, 'Plaques et rails', 3200, 20, 'Payé', '33333333-3333-4333-8333-333333333333'),
+  ('c4000000-0000-4000-8000-000000000001', null, '10700000-0000-4000-8000-000000000105', 'c0000000-0000-4000-8000-000000000046', 3, 'Carrelage grand format 60 m²', 6900, 20, 'Engagé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000001', null, null, null, 2, 'Petites fournitures', 380, 20, 'Payé', '33333333-3333-4333-8333-333333333333'),
+  -- CH-002 (budget 48 000 € HT)
+  ('c4000000-0000-4000-8000-000000000002', null, '10700000-0000-4000-8000-000000000201', null, 36, 'Dépose et évacuation', 3600, 10, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000002', null, '10700000-0000-4000-8000-000000000202', null, 18, 'Plomberie – situation 1', 6500, 10, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000002', null, '10700000-0000-4000-8000-000000000204', 'c0000000-0000-4000-8000-000000000047', 15, 'Cuisine (meubles et plan de travail)', 9800, 20, 'Engagé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000002', null, '10700000-0000-4000-8000-000000000202', 'c0000000-0000-4000-8000-000000000045', 8, 'Tube PVC et raccords', 420, 20, 'Payé', '33333333-3333-4333-8333-333333333333'),
+  -- CH-003 (budget 34 000 € HT) : dépassement
+  ('c4000000-0000-4000-8000-000000000003', null, '10700000-0000-4000-8000-000000000301', null, 18, 'Dépose et évacuation', 3900, 10, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000003', null, '10700000-0000-4000-8000-000000000302', null, 4, 'Mise aux normes électriques', 11800, 10, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000003', null, '10700000-0000-4000-8000-000000000303', 'c0000000-0000-4000-8000-000000000046', 6, 'Carrelage et ragréage', 13600, 20, 'Payé', '11111111-1111-4111-8111-111111111111'),
+  ('c4000000-0000-4000-8000-000000000003', null, '10700000-0000-4000-8000-000000000304', null, 1, 'Peintures (commande)', 7900, 20, 'Engagé', '11111111-1111-4111-8111-111111111111'),
+  -- Opérations (proposées par le développement)
+  (null, '0b000000-0000-4000-8000-000000000010', null, null, 20, 'Diagnostics complets avant achat', 650, 20, 'Payé', '22222222-2222-4222-8222-222222222222'),
+  (null, '0b000000-0000-4000-8000-000000000015', null, null, 6, 'Géomètre : plan de division', 1400, 20, 'Engagé', '22222222-2222-4222-8222-222222222222')
+) as d (ch, op, lot, fourn, age, libelle, ht, taux, statut, par);
+
+-- La dépense en attente de validation (proposée depuis le chantier par l'exécution) :
+insert into public.depenses (chantier_id, lot_id, fournisseur_id, date_depense, libelle, montant_ht, tva, statut, proposee_par, created_at)
+values ('c4000000-0000-4000-8000-000000000002', '10700000-0000-4000-8000-000000000203', 'c0000000-0000-4000-8000-000000000046',
+        current_date, 'Faïence de remplacement (teinte sable)', 2400, 480, 'Engagé', '33333333-3333-4333-8333-333333333333',
+        now() - interval '2 hours');
+
+insert into public.factures (id, ref, chantier_id, client_id, type, montant_ht, montant_ttc, emise_le, echeance, statut) values
+  ('fa000000-0000-4000-8000-000000000001', 'FA-001', 'c4000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000031', 'Acompte', 20400, 22440, current_date - 45, current_date - 35, 'Payée'),
+  ('fa000000-0000-4000-8000-000000000002', 'FA-002', 'c4000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000031', 'Situation', 17000, 18700, current_date - 10, current_date + 20, 'Émise'),
+  ('fa000000-0000-4000-8000-000000000003', 'FA-003', 'c4000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000032', 'Acompte', 13200, 14520, current_date - 25, current_date - 15, 'Payée'),
+  ('fa000000-0000-4000-8000-000000000004', 'FA-004', 'c4000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000032', 'Situation', 13200, 14520, current_date - 5, current_date + 25, 'Partiellement payée');
+
+insert into public.encaissements (facture_id, date_encaissement, montant, moyen) values
+  ('fa000000-0000-4000-8000-000000000001', current_date - 41, 22440, 'Virement'),
+  ('fa000000-0000-4000-8000-000000000003', current_date - 22, 14520, 'Virement'),
+  ('fa000000-0000-4000-8000-000000000004', current_date - 2, 7000, 'Chèque');
+
+-- -----------------------------------------------------------------------------
+-- 7. Devis, bibliothèque de prix, relances
+-- -----------------------------------------------------------------------------
+insert into public.bibliotheque_prix (lot, designation, unite, cout_unitaire, prix_vente_ht) values
+  ('Démolition', 'Dépose de cloison en plâtre', 'm²', 14, 25),
+  ('Démolition', 'Évacuation des gravats (benne 10 m³)', 'u', 420, 650),
+  ('Plomberie', 'Création d''un point d''eau complet', 'u', 380, 620),
+  ('Plomberie', 'Douche à l''italienne (receveur à carreler)', 'u', 1400, 2300),
+  ('Électricité', 'Tableau électrique neuf 3 rangées', 'u', 900, 1500),
+  ('Électricité', 'Point lumineux ou prise', 'u', 60, 110),
+  ('Plâtrerie', 'Cloison placo 72/48 isolée', 'm²', 38, 65),
+  ('Carrelage', 'Pose de carrelage grand format', 'm²', 42, 75),
+  ('Peinture', 'Peinture murs et plafonds (2 couches)', 'm²', 14, 28),
+  ('Cuisine', 'Pose d''une cuisine équipée', 'ml', 220, 380);
+
+insert into public.devis (id, ref, lead_id, version, date_devis, objet, statut, tva_taux, conditions_paiement, acompte_pct) values
+  ('de000000-0000-4000-8000-000000000001', 'DV-001', '1e000000-0000-4000-8000-000000000006', 1, current_date - 9, 'Remise en état avant revente', 'Envoyé', 10, '30 % à la commande, solde à la réception', 30),
+  ('de000000-0000-4000-8000-000000000002', 'DV-002', '1e000000-0000-4000-8000-000000000007', 1, current_date - 12, 'Aménagement du local commercial', 'Envoyé', 20, '30 % à la commande, 40 % à mi-chantier, solde à la réception', 30),
+  ('de000000-0000-4000-8000-000000000003', 'DV-003', '1e000000-0000-4000-8000-000000000008', 2, current_date - 4, 'Extension et terrasse', 'Envoyé', 10, '30 % à la commande, situations mensuelles', 30),
+  ('de000000-0000-4000-8000-000000000004', 'DV-004', '1e000000-0000-4000-8000-000000000009', 1, current_date - 48, 'Salle de bain et cuisine', 'Accepté', 10, '30 % à la commande, situations, solde à la réception', 30);
+
+insert into public.lignes_devis (devis_id, ordre, lot, designation, quantite, unite, prix_unitaire_ht, cout_unitaire) values
+  ('de000000-0000-4000-8000-000000000004', 1, 'Démolition', 'Dépose salle de bain et cuisine', 1, 'forfait', 5200, 3600),
+  ('de000000-0000-4000-8000-000000000004', 2, 'Plomberie', 'Réseaux d''eau et évacuations', 1, 'forfait', 14800, 11000),
+  ('de000000-0000-4000-8000-000000000004', 3, 'Salle de bain', 'Douche à l''italienne, faïence, meuble vasque', 1, 'forfait', 20000, 14000),
+  ('de000000-0000-4000-8000-000000000004', 4, 'Cuisine', 'Fourniture et pose de la cuisine', 1, 'forfait', 22500, 15000),
+  ('de000000-0000-4000-8000-000000000004', 5, 'Peinture', 'Peintures salle de bain et cuisine', 1, 'forfait', 5500, 4000),
+  ('de000000-0000-4000-8000-000000000001', 1, 'Peinture', 'Peinture murs et plafonds (2 couches)', 520, 'm²', 28, 14),
+  ('de000000-0000-4000-8000-000000000001', 2, 'Carrelage', 'Pose de carrelage grand format', 180, 'm²', 75, 42),
+  ('de000000-0000-4000-8000-000000000001', 3, 'Électricité', 'Points lumineux et prises', 60, 'u', 110, 60);
+
+insert into public.relances (objet_type, objet_id, date_prevue, modele, statut, texte, responsable_id) values
+  ('devis', 'de000000-0000-4000-8000-000000000001', current_date - 8, 'Relance devis J+1', 'Faite', null, '22222222-2222-4222-8222-222222222222'),
+  ('devis', 'de000000-0000-4000-8000-000000000001', current_date - 5, 'Relance devis J+4', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
+  ('devis', 'de000000-0000-4000-8000-000000000001', current_date + 1, 'Relance devis J+10', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
+  ('devis', 'de000000-0000-4000-8000-000000000002', current_date - 2, 'Relance devis J+10', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
+  ('devis', 'de000000-0000-4000-8000-000000000003', current_date, 'Relance devis J+4', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
+  ('agence', (select id from public.agences where ref = 'AG-003'), current_date, 'Relance agence J+3', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
+  ('agence', (select id from public.agences where ref = 'AG-004'), current_date, 'Relance agence J+3', 'À faire', null, '22222222-2222-4222-8222-222222222222');
+
+insert into public.interactions (contact_id, objet_type, objet_id, type, date_interaction, resume, resultat, created_by) values
+  ('c0000000-0000-4000-8000-000000000002', 'operation', '0b000000-0000-4000-8000-000000000001', 'Appel', now() - interval '1 day', 'Présentation du 3 pièces vue mer', 'Visite possible jeudi', '22222222-2222-4222-8222-222222222222'),
+  ('c0000000-0000-4000-8000-000000000001', 'agence', (select id from public.agences where ref = 'AG-001'), 'Rendez-vous', now() - interval '3 days', 'Point mensuel sur les mandats', 'Deux biens à venir en janvier', '22222222-2222-4222-8222-222222222222'),
+  ('c0000000-0000-4000-8000-000000000031', 'lead', '1e000000-0000-4000-8000-000000000005', 'Visite', now() - interval '5 days', 'Visite technique du 3 pièces', 'Devis attendu sous 72 h', '22222222-2222-4222-8222-222222222222');
+
+-- -----------------------------------------------------------------------------
+-- 8. Pilotage : 2 semaines de comptes rendus, objectifs du mois
+-- -----------------------------------------------------------------------------
+insert into public.comptes_rendus (profil_id, date_cr, appels, contacts_utiles, biens_recus, analyses, visites, devis,
+                                   relances, signatures, meilleure_opportunite, blocages, priorites, texte, statut)
+select
+  p.id, d::date,
+  case when p.role = 'developpement' then 12 + (extract(doy from d)::int * 7) % 11 else 2 + extract(doy from d)::int % 3 end,
+  case when p.role = 'developpement' then 4 + extract(doy from d)::int % 5 else 1 end,
+  case when p.role = 'developpement' then extract(doy from d)::int % 4 else 0 end,
+  case when p.role = 'developpement' then 1 + extract(doy from d)::int % 3 else 0 end,
+  case when p.role = 'developpement' then extract(doy from d)::int % 2 else 0 end,
+  case when p.role = 'developpement' then extract(doy from d)::int % 2 else 0 end,
+  case when p.role = 'developpement' then 3 + extract(doy from d)::int % 4 else 0 end,
+  case when p.role = 'developpement' and extract(doy from d)::int % 7 = 0 then 1 else 0 end,
+  case when p.role = 'developpement' then (array['IM-001 : 3 pièces vue mer à Antibes', 'IM-015 : division à Golfe-Juan', 'RV-008 : extension à Mougins'])[1 + extract(doy from d)::int % 3]
+       else (array['CH-001 : faux plafonds terminés', 'CH-002 : évacuation remplacée', 'CH-001 : carrelage démarré'])[1 + extract(doy from d)::int % 3] end,
+  case when extract(doy from d)::int % 4 = 0 then 'Attente de documents de copropriété' else null end,
+  case when p.role = 'developpement' then array['Relancer les agences partenaires', 'Visiter IM-001', 'Finaliser le devis RV-005']
+       else array['Réceptionner la faïence', 'Contrôler les faux plafonds', 'Préparer la pose de cuisine'] end,
+  null,
+  'Envoyé'
+from public.profiles p
+cross join generate_series(current_date - 14, current_date - 1, interval '1 day') as d
+where p.role in ('developpement', 'execution') and extract(isodow from d) < 6;
+
+insert into public.objectifs (profil_id, date_debut, date_fin, indicateur, cible)
+select '22222222-2222-4222-8222-222222222222'::uuid, date_trunc('month', current_date)::date,
+       (date_trunc('month', current_date) + interval '1 month - 1 day')::date, i, c
+from (values ('appels', 300), ('visites', 12), ('analyses', 25), ('devis', 6), ('signatures', 2)) as o (i, c);
+insert into public.objectifs (profil_id, date_debut, date_fin, indicateur, cible) values
+  (null, date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date, 'operations_achetees', 1),
+  (null, date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date, 'chiffre_affaires_ht', 120000);
+
+-- -----------------------------------------------------------------------------
+-- 9. Fil d'activité : on remplace le journal technique du chargement par une
+--    semaine d'activité réaliste (auteurs et heures variés).
+-- -----------------------------------------------------------------------------
+truncate public.journal_activite;
+insert into public.journal_activite (table_name, record_id, ref, action, resume, auteur, created_at) values
+  ('depenses', null, 'CH-002', 'Création', 'Dépense proposée : faïence de remplacement', '33333333-3333-4333-8333-333333333333', now() - interval '2 hours'),
+  ('problemes', null, 'CH-003', 'Création', 'Problème signalé : chape à reprendre', '11111111-1111-4111-8111-111111111111', now() - interval '1 day'),
+  ('operations', '0b000000-0000-4000-8000-000000000001', 'IM-001', 'Création', 'Nouvelle opération : 3 pièces vue mer, Antibes', '22222222-2222-4222-8222-222222222222', now() - interval '1 day 3 hours'),
+  ('taches', null, 'CH-001', 'Modification', 'Statut : À faire → En cours (carrelage)', '33333333-3333-4333-8333-333333333333', now() - interval '2 days'),
+  ('leads_renovation', '1e000000-0000-4000-8000-000000000004', 'RV-004', 'Modification', 'Étape : Visite planifiée → Visite faite', '22222222-2222-4222-8222-222222222222', now() - interval '2 days 5 hours'),
+  ('problemes', null, 'CH-002', 'Création', 'Problème signalé : faïence dans la mauvaise teinte', '33333333-3333-4333-8333-333333333333', now() - interval '3 days'),
+  ('devis', 'de000000-0000-4000-8000-000000000003', 'DV-003', 'Modification', 'Statut : Brouillon → Envoyé', '22222222-2222-4222-8222-222222222222', now() - interval '4 days'),
+  ('operations', '0b000000-0000-4000-8000-000000000007', 'IM-007', 'Modification', 'Statut : Visité → Offre faite', '11111111-1111-4111-8111-111111111111', now() - interval '5 days'),
+  ('taches', null, 'CH-001', 'Modification', 'Statut : En cours → Terminée (électricité)', '33333333-3333-4333-8333-333333333333', now() - interval '8 days');
+
+-- -----------------------------------------------------------------------------
+-- 10. Compteurs des références : alignés sur les références saisies ci-dessus
+-- -----------------------------------------------------------------------------
+insert into private.compteurs (prefixe, valeur)
+select split_part(ref, '-', 1), max(split_part(ref, '-', 2)::int)
+from (
+  select ref from public.operations union all select ref from public.leads_renovation
+  union all select ref from public.chantiers union all select ref from public.agences
+  union all select ref from public.sous_traitants union all select ref from public.devis
+  union all select ref from public.factures
+) r
+where ref is not null
+group by 1
+on conflict (prefixe) do update set valeur = excluded.valeur;

@@ -1,0 +1,124 @@
+import { HardDrive } from "lucide-react";
+import type { Metadata } from "next";
+import { EnTetePage } from "@/components/commun/en-tete-page";
+import { EtatVide } from "@/components/commun/etat-vide";
+import { RegleEditable } from "@/components/parametres/regle";
+import { FormulaireInvitation, LigneMembre } from "@/components/parametres/utilisateurs";
+import { FormulaireVille } from "@/components/parametres/villes";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { estRole } from "@/lib/roles";
+import { exigerAcces } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Paramètres" };
+
+const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-traitants", "Système"];
+
+export default async function PageParametres() {
+  const { supabase, profil } = await exigerAcces("/parametres");
+  const [parametres, membres, villes] = await Promise.all([
+    supabase.from("parametres").select("cle, valeur, unite, description, categorie, ordre").order("ordre"),
+    supabase.from("profiles").select("id, nom, email, role, actif").is("archived_at", null).order("nom"),
+    supabase.from("villes").select("id, nom, secteur").is("archived_at", null).order("ordre"),
+  ]);
+  const secteurs = [...new Set((villes.data ?? []).map((v) => v.secteur))];
+
+  return (
+    <>
+      <EnTetePage titre="Paramètres" description="Règles de gestion, équipe et référentiels. Réservé à la direction." />
+      <Tabs defaultValue="regles">
+        <TabsList className="mb-4 h-10 w-full overflow-x-auto sm:w-auto">
+          <TabsTrigger value="regles">Règles</TabsTrigger>
+          <TabsTrigger value="equipe">Équipe</TabsTrigger>
+          <TabsTrigger value="villes">Villes</TabsTrigger>
+          <TabsTrigger value="stockage">Stockage</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="regles" className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Chaque règle déclenche une alerte ou pré-remplit un champ. Modifier une hypothèse par défaut ne change pas les
+            opérations déjà saisies.
+          </p>
+          {CATEGORIES.map((categorie) => {
+            const regles = (parametres.data ?? []).filter((p) => p.categorie === categorie);
+            if (regles.length === 0) return null;
+            return (
+              <Card key={categorie} className="gap-0 py-3">
+                <CardHeader className="px-4 pb-1">
+                  <CardTitle className="text-sm">{categorie}</CardTitle>
+                </CardHeader>
+                <CardContent className="divide-y px-4">
+                  {regles.map((p) => (
+                    <RegleEditable key={p.cle} cle={p.cle} valeur={p.valeur} unite={p.unite} description={p.description} />
+                  ))}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </TabsContent>
+
+        <TabsContent value="equipe" className="space-y-4">
+          <Card className="gap-3 py-4">
+            <CardHeader className="px-4">
+              <CardTitle className="text-sm">Inviter un membre</CardTitle>
+              <CardDescription>Un email lui permet de choisir son mot de passe. Son rôle fixe ce qu&apos;il voit.</CardDescription>
+            </CardHeader>
+            <CardContent className="px-4">
+              <FormulaireInvitation />
+            </CardContent>
+          </Card>
+          <Card className="gap-0 py-3">
+            <CardHeader className="px-4 pb-1">
+              <CardTitle className="text-sm">Équipe ({membres.data?.length ?? 0})</CardTitle>
+            </CardHeader>
+            <CardContent className="divide-y px-4">
+              {(membres.data ?? []).map((m) =>
+                estRole(m.role) ? (
+                  <LigneMembre key={m.id} id={m.id} nom={m.nom} email={m.email} role={m.role} actif={m.actif} estMoi={m.id === profil.id} />
+                ) : null,
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="villes" className="space-y-4">
+          <Card className="gap-3 py-4">
+            <CardHeader className="px-4">
+              <CardTitle className="text-sm">Ajouter une ville</CardTitle>
+              <CardDescription>Secteur cible : de Théoule à Menton, hors Nice.</CardDescription>
+            </CardHeader>
+            <CardContent className="px-4">
+              <FormulaireVille />
+            </CardContent>
+          </Card>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {secteurs.map((secteur) => (
+              <Card key={secteur} className="gap-2 py-3">
+                <CardHeader className="px-4">
+                  <CardTitle className="text-sm">{secteur}</CardTitle>
+                </CardHeader>
+                <CardContent className="px-4">
+                  <ul className="space-y-1 text-sm">
+                    {(villes.data ?? [])
+                      .filter((v) => v.secteur === secteur)
+                      .map((v) => (
+                        <li key={v.id}>{v.nom}</li>
+                      ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="stockage">
+          <EtatVide
+            Icone={HardDrive}
+            titre="Jauge de stockage"
+            description="Elle s'affichera avec l'envoi des photos (phase 3), avec une alerte au seuil fixé dans les règles."
+          />
+        </TabsContent>
+      </Tabs>
+    </>
+  );
+}

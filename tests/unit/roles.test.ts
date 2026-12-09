@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { actionsRapidesPour, menuPour, ongletsPour, peutAcceder, ROLES } from "@/lib/roles";
+
+const libelles = (role: (typeof ROLES)[number]) => menuPour(role).map((e) => e.libelle);
+
+describe("menus par rôle (critère de la phase 1)", () => {
+  it("chaque rôle a un menu différent", () => {
+    const menus = ROLES.map((r) => libelles(r).join("|"));
+    expect(new Set(menus).size).toBe(4);
+  });
+
+  it("la direction voit les 9 rubriques du CLAUDE.md + Tâches", () => {
+    expect(libelles("direction")).toEqual([
+      "Tableau de bord",
+      "Immobilier",
+      "Rénovation",
+      "Chantiers",
+      "Tâches",
+      "Contacts",
+      "Sous-traitants",
+      "Finances",
+      "Comptes rendus",
+      "Paramètres",
+    ]);
+  });
+
+  it("l'exécution ne voit ni l'immobilier, ni la rénovation, ni les finances", () => {
+    const m = libelles("execution");
+    for (const interdit of ["Immobilier", "Rénovation", "Finances", "Paramètres", "Contacts"]) {
+      expect(m).not.toContain(interdit);
+    }
+    expect(m).toContain("Chantiers");
+  });
+
+  it("le développement ne voit ni les finances ni les paramètres", () => {
+    expect(libelles("developpement")).not.toContain("Finances");
+    expect(libelles("developpement")).not.toContain("Paramètres");
+  });
+
+  it("le sous-traitant ne voit que son tableau de bord et ses tâches", () => {
+    expect(libelles("sous_traitant")).toEqual(["Tableau de bord", "Tâches"]);
+  });
+
+  it("barre d'onglets du téléphone : 4 onglets, toujours Accueil et Moi", () => {
+    for (const r of ROLES) {
+      const o = ongletsPour(r);
+      expect(o).toHaveLength(4);
+      expect(o[0].href).toBe("/");
+      expect(o[3].href).toBe("/moi");
+    }
+    expect(ongletsPour("execution").map((o) => o.libelle)).toEqual(["Accueil", "Chantiers", "Tâches", "Moi"]);
+  });
+});
+
+describe("accès aux pages", () => {
+  it("contrôle par rôle, sous-pages comprises", () => {
+    expect(peutAcceder("execution", "/immobilier")).toBe(false);
+    expect(peutAcceder("execution", "/chantiers")).toBe(true);
+    expect(peutAcceder("developpement", "/finances")).toBe(false);
+    expect(peutAcceder("direction", "/parametres")).toBe(true);
+    expect(peutAcceder("sous_traitant", "/chantiers")).toBe(false);
+    expect(peutAcceder("sous_traitant", "/sous-traitants")).toBe(false);
+    expect(peutAcceder("sous_traitant", "/sous-traitants/moi")).toBe(true);
+    expect(peutAcceder("developpement", "/immobilier/IM-001")).toBe(true);
+  });
+  it("tableau de bord et « Moi » pour tous", () => {
+    for (const r of ROLES) {
+      expect(peutAcceder(r, "/")).toBe(true);
+      expect(peutAcceder(r, "/moi")).toBe(true);
+    }
+  });
+  it("page inconnue : refusée", () => {
+    expect(peutAcceder("direction", "/inconnue")).toBe(false);
+  });
+});
+
+describe("bouton « + » (actions rapides)", () => {
+  it("le sous-traitant ne peut qu'ajouter une photo", () => {
+    expect(actionsRapidesPour("sous_traitant")).toEqual(["photo"]);
+  });
+  it("l'exécution : photo, note, problème, dépense", () => {
+    expect(actionsRapidesPour("execution")).toEqual(["photo", "note", "probleme", "depense"]);
+  });
+  it("la direction a les 5 actions", () => {
+    expect(actionsRapidesPour("direction")).toHaveLength(5);
+  });
+});

@@ -11,3 +11,11 @@ test-results/
 !.env.example
 .DS_Store
 *.log
+*.tsbuildinfo
+next-env.d.ts
+supabase/.temp/
+supabase/.branches/
+
+# Tests
+/playwright/.auth/
+/captures/

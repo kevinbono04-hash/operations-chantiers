@@ -1,0 +1,122 @@
+import { HardHat, MapPin } from "lucide-react";
+import type { Metadata } from "next";
+import { BarreAvancement } from "@/components/commun/barre-avancement";
+import { EnTetePage } from "@/components/commun/en-tete-page";
+import { EtatVide } from "@/components/commun/etat-vide";
+import { Filtre, texteParam } from "@/components/commun/filtre";
+import { Pastille, TON_STATUT_CHANTIER } from "@/components/commun/pastille";
+import { lienItineraire } from "@/components/tableaux/execution";
+import { Card } from "@/components/ui/card";
+import { date, euros, pourcent } from "@/lib/format";
+import { exigerAcces } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Chantiers" };
+
+export default async function PageChantiers({ searchParams }: PageProps<"/chantiers">) {
+  const { supabase, profil } = await exigerAcces("/chantiers");
+  const q = texteParam((await searchParams).q);
+  const { data } = await supabase
+    .from("chantiers_vue")
+    .select(
+      "id, ref, nom, adresse, ville, latitude, longitude, statut, date_debut, date_fin_prevue, budget, depense_ht, engage_ht, reste_budget, devis_ht, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard, nb_problemes_ouverts, operation_id",
+    )
+    .is("archived_at", null)
+    .order("ref");
+  const r = q.toLowerCase();
+  const chantiers = (data ?? []).filter((c) => !r || [c.ref, c.nom, c.adresse, c.ville].some((v) => v?.toLowerCase().includes(r)));
+  const lectureSeule = profil.role === "developpement";
+
+  return (
+    <>
+      <EnTetePage
+        titre="Chantiers"
+        description={
+          lectureSeule
+            ? "Lecture seule : avancement et planning, sans les montants."
+            : profil.role === "execution"
+              ? "Vos chantiers (responsable ou membre de l'équipe)."
+              : `${chantiers.length} chantier(s)`
+        }
+        actions={<Filtre q={q} placeholder="Réf., nom, adresse…" action="/chantiers" />}
+      />
+      {chantiers.length === 0 ? (
+        <EtatVide Icone={HardHat} titre="Aucun chantier" description="Aucun chantier ne correspond. Les fiches chantier complètes arrivent en phase 3." />
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {chantiers.map((c) => (
+            <Card key={c.id} className="gap-3 px-4 py-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {c.ref} · {c.operation_id ? "Opération interne" : "Client"}
+                  </p>
+                  <h2 className="truncate font-semibold">{c.nom}</h2>
+                  <a
+                    href={lienItineraire(c.adresse, c.ville, c.latitude, c.longitude)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-8 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
+                  >
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{[c.adresse, c.ville].filter(Boolean).join(", ")}</span>
+                  </a>
+                </div>
+                <Pastille ton={TON_STATUT_CHANTIER[c.statut]}>{c.statut}</Pastille>
+              </div>
+              <div className="space-y-1.5">
+                <BarreAvancement reel={c.avancement_reel} prevu={c.avancement_prevu} libelle={`Avancement ${c.ref}`} />
+                <p className="chiffres flex justify-between text-xs text-muted-foreground">
+                  <span>
+                    {pourcent(c.avancement_reel, 0)} réalisé · {pourcent(c.avancement_prevu, 0)} prévu
+                  </span>
+                  <span>
+                    {date(c.date_debut)} → {date(c.date_fin_prevue)}
+                  </span>
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(c.jours_retard ?? 0) > 0 ? (
+                  <Pastille ton="alerte">{c.jours_retard} j de retard estimés</Pastille>
+                ) : (
+                  <Pastille ton="bon">Dans les temps</Pastille>
+                )}
+                {(c.nb_problemes_ouverts ?? 0) > 0 && <Pastille ton="danger">{c.nb_problemes_ouverts} problème(s)</Pastille>}
+                {c.reste_budget !== null && c.reste_budget < 0 && <Pastille ton="danger">Budget dépassé</Pastille>}
+              </div>
+              {c.budget !== null && (
+                <dl className="chiffres grid grid-cols-3 gap-2 border-t pt-3 text-xs">
+                  <div>
+                    <dt className="text-muted-foreground">Budget</dt>
+                    <dd className="font-medium">{euros(c.budget)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Dépensé + engagé</dt>
+                    <dd className="font-medium">{euros((c.depense_ht ?? 0) + (c.engage_ht ?? 0))}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Reste</dt>
+                    <dd className={c.reste_budget !== null && c.reste_budget < 0 ? "font-semibold text-destructive" : "font-medium"}>
+                      {euros(c.reste_budget)}
+                    </dd>
+                  </div>
+                  {c.devis_ht !== null && (
+                    <>
+                      <div>
+                        <dt className="text-muted-foreground">Devis HT</dt>
+                        <dd className="font-medium">{euros(c.devis_ht)}</dd>
+                      </div>
+                      <div className="col-span-2">
+                        <dt className="text-muted-foreground">Reste à encaisser</dt>
+                        <dd className="font-medium">{euros(c.reste_a_encaisser)}</dd>
+                      </div>
+                    </>
+                  )}
+                </dl>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
