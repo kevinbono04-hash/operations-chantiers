@@ -330,8 +330,8 @@ function SectionChantier({
         titre="Aucun chantier lié"
         description={
           ["Acheté", "En travaux"].includes(statut)
-            ? "Le chantier interne sera créé automatiquement au passage à « Acheté » dès la phase 3 (chantiers)."
-            : "Le chantier interne sera créé automatiquement quand l'opération passera à « Acheté » (phase 3)."
+            ? "Cette opération a été achetée avant la création automatique des chantiers : la direction peut en créer un depuis Chantiers."
+            : "Le chantier interne (lots types, budget des travaux) sera créé automatiquement quand l'opération passera à « Acheté »."
         }
       />
     );
@@ -344,7 +344,10 @@ function SectionChantier({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-medium">
-                  {c.ref} · {c.nom}
+                  <Link href={`/chantiers/${c.ref}`} className="text-primary hover:underline">
+                    {c.ref}
+                  </Link>{" "}
+                  · {c.nom}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {date(c.date_debut)} → {date(c.date_fin_prevue)}

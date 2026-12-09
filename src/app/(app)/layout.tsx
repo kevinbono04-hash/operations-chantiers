@@ -1,14 +1,18 @@
 import { BarreLaterale } from "@/components/coque/barre-laterale";
 import { BarreOnglets } from "@/components/coque/barre-onglets";
 import { Entete } from "@/components/coque/entete";
+import { FournisseurPhotos } from "@/components/photos/fournisseur-photos";
+import { ciblesPhoto } from "@/lib/cibles-photo";
 import { actionsRapidesPour, LIBELLES_ROLES, menuPour, ongletsPour } from "@/lib/roles";
 import { exigerProfil } from "@/lib/session";
 
 export default async function LayoutApplication({ children }: LayoutProps<"/">) {
-  const { profil } = await exigerProfil();
+  const { supabase, profil } = await exigerProfil();
   const menu = menuPour(profil.role);
   const actions = actionsRapidesPour(profil.role);
+  const cibles = actions.includes("photo") ? await ciblesPhoto(supabase, profil) : [];
   return (
+    <FournisseurPhotos cibles={cibles}>
     <div className="flex min-h-dvh" data-role={profil.role}>
       <BarreLaterale menu={menu} />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -19,5 +23,6 @@ export default async function LayoutApplication({ children }: LayoutProps<"/">) 
       </div>
       <BarreOnglets onglets={ongletsPour(profil.role)} actions={actions} />
     </div>
+    </FournisseurPhotos>
   );
 }

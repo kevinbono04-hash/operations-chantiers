@@ -29,20 +29,20 @@ Dossier bancaire PDF + Nos réalisations,immobilier,must,yes,no,source: MaBrik (
 Bilan réel face au prévisionnel,immobilier,should,yes,no,source: MaBrik ; phase 5
 Frise portefeuille des opérations,immobilier,could,yes,no,source: MaBrik ; phase 5
 Carte des opérations et chantiers colorée par statut,pilotage,should,yes,no,source: MaBrik ; phase 5
-Chantier créé automatiquement depuis opération Achetée,chantiers,must,yes,no,source: nous ; phase 3
-Lots et tâches (statut / % / priorité / dépendance),chantiers,must,yes,no,source: Réa ; phase 3
-Localisation pièce / zone,chantiers,should,yes,no,source: Réa ; phase 3
-Checklist par tâche,chantiers,should,yes,no,source: Réa ; phase 3
-Gantt par lot avec week-ends exclus et décalage en cascade,chantiers,must,yes,no,source: Réa ; phase 3
-Photo en 2 clics avec compression + miniature,chantiers,must,yes,no,source: Réa (améliore) ; phase 3
-File d'attente hors ligne photos et notes,chantiers,must,yes,no,source: nous (manque chez Réa) ; phase 3
-Annotation simple de photo,chantiers,should,yes,no,source: Réa ; phase 3
-Galerie filtrable + comparateur avant / après,chantiers,should,yes,no,source: nous ; phase 3
-Fil d'activité unique du chantier,chantiers,must,yes,no,source: Réa ; phase 3
-Journal de chantier,chantiers,must,yes,no,source: nous ; phase 3
-Problèmes et réserves,chantiers,must,yes,no,source: Réa + nous ; phase 3
+Chantier créé automatiquement depuis opération Achetée,chantiers,must,yes,yes,"source: nous ; livré en phase 3 (déclencheur en base, lots types, budget travaux converti en HT — D-046)"
+Lots et tâches (statut / % / priorité / dépendance),chantiers,must,yes,yes,"source: Réa ; livré en phase 3 (kanban par statut, fiche tâche)"
+Localisation pièce / zone,chantiers,should,yes,yes,"source: Réa ; livré en phase 3 (tâches, photos, problèmes)"
+Checklist par tâche,chantiers,should,yes,yes,"source: Réa ; livré en phase 3 (le terrain coche, la direction écrit la liste)"
+Gantt par lot avec week-ends exclus et décalage en cascade,chantiers,must,yes,yes,"source: Réa ; livré en phase 3 (modifiable à la souris ou au clavier sur ordinateur, lecture sur téléphone — D-047)"
+Photo en 2 clics avec compression + miniature,chantiers,must,yes,yes,"source: Réa (améliore) ; livré en phase 3 (« + » puis « Photo », 1600 px + 400 px)"
+File d'attente hors ligne photos et notes,chantiers,must,yes,partial,source: nous (manque chez Réa) ; photos livrées en phase 3 (D-048) ; notes hors ligne avec la PWA hors ligne (phase 6)
+Annotation simple de photo,chantiers,should,yes,yes,"source: Réa ; livré en phase 3 (tracé rouge, l'originale est gardée)"
+Galerie filtrable + comparateur avant / après,chantiers,should,yes,yes,source: nous ; livré en phase 3
+Fil d'activité unique du chantier,chantiers,must,yes,yes,source: Réa ; livré en phase 3
+Journal de chantier,chantiers,must,yes,yes,source: nous ; livré en phase 3
+Problèmes et réserves,chantiers,must,yes,yes,source: Réa + nous ; livré en phase 3
 Repère sur plan pour une réserve,chantiers,could,yes,no,source: Réa ; phase 4
-Avancement prévu / réel / retard,chantiers,must,yes,no,source: nous ; phase 3
+Avancement prévu / réel / retard,chantiers,must,yes,yes,"source: nous ; livré en phase 3 (fiche, liste, tableau de bord)"
 Pipeline des leads + marge pondérée,renovation,must,yes,no,source: nous ; phase 4
 Budget estimé en fourchette,renovation,could,yes,no,source: Réa ; phase 4
 Visite technique 23 points mobile,renovation,must,yes,no,source: nous ; phase 4
@@ -52,9 +52,9 @@ Devis PDF à notre en-tête,renovation,must,yes,no,source: Réa ; phase 4
 Lead Signé crée le chantier,renovation,must,yes,no,source: nous ; phase 4
 Avenants,renovation,could,yes,no,source: Réa ; phase 4
 Dépenses proposées par tous les rôles + validation unique au-dessus du seuil,finances,must,yes,no,source: nous ; Q6 validée ; D-014 ; phase 4
-Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,partial,source: Q6 ; socle livré en phase 1 (publication Realtime) ; écrans en phase 4
+Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,partial,source: Q6 ; socle en phase 1 ; mur de photos en direct en phase 3 ; dépenses en phase 4
 Factures acompte / situation / solde + encaissements,finances,must,yes,no,source: Réa ; phase 4
-Blocage du démarrage sans acompte,finances,must,yes,no,source: nous ; phase 4
+Blocage du démarrage sans acompte,finances,must,yes,yes,"source: nous ; livré en phase 3 avec le statut du chantier (garde en base, démarrage forcé par la direction — D-049)"
 Sous-traitants notés + alerte assurance,pilotage,must,yes,no,source: nous ; phase 4
 Tableaux de bord par rôle,pilotage,must,yes,no,source: nous ; phase 5
 Vue alertes + cloche,pilotage,must,yes,no,source: nous ; phase 5

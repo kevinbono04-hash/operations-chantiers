@@ -73,3 +73,54 @@ export async function supprimerContacts(nom: string) {
     await base.from("contacts").delete().eq("id", id);
   }
 }
+
+// -----------------------------------------------------------------------------
+// Chantiers (phase 3)
+// -----------------------------------------------------------------------------
+
+type NouveauChantier = Database["public"]["Tables"]["chantiers"]["Insert"];
+type NouvelleTache = Omit<Database["public"]["Tables"]["taches"]["Insert"], "chantier_id">;
+
+export const ID_EXECUTION = "33333333-3333-4333-8333-333333333333";
+
+/** Un chantier de test (et ses tâches), supprimé ensuite par supprimerChantiers. */
+export async function chantierDeTest(nom: string, champs: Partial<NouveauChantier> = {}, taches: NouvelleTache[] = []) {
+  const base = admin();
+  const { data, error } = await base
+    .from("chantiers")
+    .insert({ nom, ville: "Antibes", statut: "En cours", responsable_id: ID_EXECUTION, ...champs })
+    .select("id, ref")
+    .single();
+  if (error || !data?.ref) throw new Error(`Chantier de test impossible : ${error?.message}`);
+  const ids: string[] = [];
+  for (const t of taches) {
+    const { data: tache, error: e } = await base.from("taches").insert({ ...t, chantier_id: data.id }).select("id").single();
+    if (e || !tache) throw new Error(`Tâche de test impossible : ${e?.message}`);
+    ids.push(tache.id);
+  }
+  return { id: data.id, ref: data.ref, taches: ids };
+}
+
+export async function supprimerChantiers(nom: string) {
+  const base = admin();
+  const { data } = await base.from("chantiers").select("id").eq("nom", nom);
+  for (const { id } of data ?? []) {
+    const { data: medias } = await base.from("medias").select("bucket_path, miniature_path, annotation_path").eq("chantier_id", id);
+    const fichiers = (medias ?? []).flatMap((m) => [m.bucket_path, m.miniature_path, m.annotation_path]).filter((f): f is string => !!f);
+    if (fichiers.length) await base.storage.from("photos").remove(fichiers);
+    await base.from("journal_activite").delete().eq("record_id", id);
+    await base.from("chantiers").delete().eq("id", id);
+  }
+}
+
+/** Retire les photos envoyées par un test sur un chantier de la démonstration. */
+export async function supprimerPhotosDepuis(chantierId: string, depuis: string) {
+  const base = admin();
+  const { data } = await base.from("medias").select("id, bucket_path, miniature_path").eq("chantier_id", chantierId).gte("created_at", depuis);
+  const fichiers = (data ?? []).flatMap((m) => [m.bucket_path, m.miniature_path]).filter((f): f is string => !!f);
+  if (fichiers.length) await base.storage.from("photos").remove(fichiers);
+  if (data?.length) {
+    await base.from("journal_activite").delete().in("record_id", data.map((m) => m.id));
+    await base.from("medias").delete().in("id", data.map((m) => m.id));
+  }
+}

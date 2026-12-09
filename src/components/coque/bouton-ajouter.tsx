@@ -2,9 +2,11 @@
 
 import { Building2, Camera, Phone, Plus, Receipt, StickyNote, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SelectNatif } from "@/components/commun/champs";
+import { usePhotos } from "@/components/photos/fournisseur-photos";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ACTIONS_RAPIDES, type ActionRapide } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -20,16 +22,23 @@ const ICONES_ACTIONS: Record<ActionRapide, LucideIcon> = {
 
 // Chaque action rapide arrive avec sa phase de construction (CLAUDE.md §10).
 const PHASE: Partial<Record<ActionRapide, string>> = {
-  photo: "phase 3 (chantiers)",
-  note: "phase 3 (chantiers)",
-  probleme: "phase 3 (chantiers)",
   depense: "phase 4 (finances)",
+};
+
+/** Actions liées au chantier choisi : elles ouvrent le formulaire sur sa fiche. */
+const SUR_CHANTIER: Partial<Record<ActionRapide, string>> = {
+  note: "journal",
+  probleme: "problemes",
 };
 
 export function BoutonAjouter({ actions, variante = "rond" }: { actions: ActionRapide[]; variante?: "rond" | "bouton" }) {
   const [ouvert, setOuvert] = useState(false);
   const router = useRouter();
+  const { cibles, cible, choisirCible, prendrePhoto } = usePhotos();
+  // Après une action, le focus va au formulaire ouvert, pas au bouton « + ».
+  const actionLancee = useRef(false);
   if (actions.length === 0) return null;
+  const terrain = actions.some((a) => a === "photo" || SUR_CHANTIER[a]);
   return (
     <Sheet open={ouvert} onOpenChange={setOuvert}>
       <SheetTrigger asChild>
@@ -48,11 +57,38 @@ export function BoutonAjouter({ actions, variante = "rond" }: { actions: ActionR
           </Button>
         )}
       </SheetTrigger>
-      <SheetContent side="bottom" className="rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <SheetContent
+        side="bottom"
+        className="rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        onCloseAutoFocus={(e) => {
+          if (actionLancee.current) e.preventDefault();
+          actionLancee.current = false;
+        }}
+      >
         <SheetHeader>
           <SheetTitle>Ajouter</SheetTitle>
           <SheetDescription>Une action terrain en deux gestes.</SheetDescription>
         </SheetHeader>
+        {terrain && cibles.length > 1 && (
+          <label className="flex flex-col gap-1.5 px-4 text-sm font-medium">
+            Sur
+            <SelectNatif
+              aria-label="Chantier concerné"
+              value={cible?.objetId ?? ""}
+              onChange={(e) => {
+                const c = cibles.find((x) => x.objetId === e.target.value);
+                if (c) choisirCible(c);
+              }}
+            >
+              {cibles.map((c) => (
+                <option key={c.objetId} value={c.objetId}>
+                  {c.libelle}
+                </option>
+              ))}
+            </SelectNatif>
+          </label>
+        )}
+        {terrain && cibles.length === 1 && <p className="px-4 text-sm text-muted-foreground">Sur {cibles[0]!.libelle}</p>}
         <div className={cn("grid gap-2 px-4", actions.length > 2 ? "grid-cols-3" : "grid-cols-2")}>
           {actions.map((a) => {
             const Icone = ICONES_ACTIONS[a];
@@ -61,7 +97,14 @@ export function BoutonAjouter({ actions, variante = "rond" }: { actions: ActionR
                 key={a}
                 type="button"
                 onClick={() => {
+                  actionLancee.current = true;
                   setOuvert(false);
+                  if (a === "photo") return prendrePhoto();
+                  const onglet = SUR_CHANTIER[a];
+                  if (onglet) {
+                    if (!cible) return toast.info("Aucun chantier en cours.");
+                    return router.push(`/chantiers/${cible.chantierRef}?onglet=${onglet}&ajout=1`);
+                  }
                   const lien = ACTIONS_RAPIDES[a].lien;
                   if (lien) router.push(lien);
                   else toast.info(`${ACTIONS_RAPIDES[a].libelle} : disponible en ${PHASE[a] ?? "phase suivante"}.`);

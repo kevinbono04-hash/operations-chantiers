@@ -1,12 +1,16 @@
-import { HardHat, MapPin } from "lucide-react";
+import { HardHat, MapPin, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Filtre, texteParam } from "@/components/commun/filtre";
 import { Pastille, TON_STATUT_CHANTIER } from "@/components/commun/pastille";
 import { lienItineraire } from "@/components/tableaux/execution";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { avertissementSimultanes } from "@/lib/chantiers";
+import { lireParametres } from "@/lib/parametres";
 import { date, euros, pourcent } from "@/lib/format";
 import { exigerAcces } from "@/lib/session";
 
@@ -25,6 +29,9 @@ export default async function PageChantiers({ searchParams }: PageProps<"/chanti
   const r = q.toLowerCase();
   const chantiers = (data ?? []).filter((c) => !r || [c.ref, c.nom, c.adresse, c.ville].some((v) => v?.toLowerCase().includes(r)));
   const lectureSeule = profil.role === "developpement";
+  const direction = profil.role === "direction";
+  const enCours = (data ?? []).filter((c) => c.statut === "En cours").length;
+  const avertissement = direction ? avertissementSimultanes(enCours, (await lireParametres()).valeur("chantiers_simultanes_max")) : null;
 
   return (
     <>
@@ -37,25 +44,45 @@ export default async function PageChantiers({ searchParams }: PageProps<"/chanti
               ? "Vos chantiers (responsable ou membre de l'équipe)."
               : `${chantiers.length} chantier(s)`
         }
-        actions={<Filtre q={q} placeholder="Réf., nom, adresse…" action="/chantiers" />}
+        actions={
+          <>
+            <Filtre q={q} placeholder="Réf., nom, adresse…" action="/chantiers" />
+            {direction && (
+              <Button asChild className="h-11 gap-1.5 lg:h-9">
+                <Link href="/chantiers/nouveau">
+                  <Plus className="size-4" aria-hidden="true" /> Nouveau chantier
+                </Link>
+              </Button>
+            )}
+          </>
+        }
       />
+      {avertissement && (
+        <p role="status" className="mb-4 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+          {avertissement} Règle modifiable dans Paramètres.
+        </p>
+      )}
       {chantiers.length === 0 ? (
-        <EtatVide Icone={HardHat} titre="Aucun chantier" description="Aucun chantier ne correspond. Les fiches chantier complètes arrivent en phase 3." />
+        <EtatVide Icone={HardHat} titre="Aucun chantier" description="Aucun chantier ne correspond à cette recherche." />
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {chantiers.map((c) => (
-            <Card key={c.id} className="gap-3 px-4 py-4">
+            <Card key={c.id} className="relative gap-3 px-4 py-4 transition-colors hover:border-primary/40">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-muted-foreground">
                     {c.ref} · {c.operation_id ? "Opération interne" : "Client"}
                   </p>
-                  <h2 className="truncate font-semibold">{c.nom}</h2>
+                  <h2 className="truncate font-semibold">
+                    <Link href={`/chantiers/${c.ref}`} className="after:absolute after:inset-0 hover:underline">
+                      {c.nom}
+                    </Link>
+                  </h2>
                   <a
                     href={lienItineraire(c.adresse, c.ville, c.latitude, c.longitude)}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex min-h-8 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
+                    className="relative z-10 flex min-h-8 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
                   >
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{[c.adresse, c.ville].filter(Boolean).join(", ")}</span>

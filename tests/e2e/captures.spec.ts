@@ -34,8 +34,26 @@ const PHASES: Record<string, Record<RoleDemo, string[]>> = {
     execution: [],
     sous_traitant: [],
   },
+  "3": {
+    direction: [
+      "/",
+      "/chantiers",
+      "/chantiers/nouveau",
+      "/chantiers/CH-001",
+      "/chantiers/CH-001?onglet=planning",
+      "/chantiers/CH-002?onglet=taches",
+      "/chantiers/CH-002?onglet=photos",
+      "/chantiers/CH-002?onglet=problemes",
+      "/chantiers/CH-001?onglet=fil",
+      "/chantiers/CH-004",
+      "/parametres#Lots types",
+    ],
+    developpement: ["/chantiers/CH-001?onglet=planning"],
+    execution: ["/", "/chantiers/CH-001?onglet=journal", "/chantiers/CH-002?onglet=taches", "/taches"],
+    sous_traitant: ["/taches"],
+  },
 };
-const ECRANS = PHASES[process.env.CAPTURES_PHASE ?? "2"] ?? PHASES["2"]!;
+const ECRANS = PHASES[process.env.CAPTURES_PHASE ?? "3"] ?? PHASES["3"]!;
 
 /**
  * Capture pleine page. La fenêtre est d'abord agrandie à la hauteur du contenu,

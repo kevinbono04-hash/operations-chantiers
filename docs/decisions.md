@@ -335,3 +335,41 @@ Le moteur PDF n'est chargé qu'au premier clic. Ce sera la règle pour les devis
 ### D-045 : une validation, un enregistrement (technique)
 Dans Paramètres → Règles, valider avec Entrée enregistrait parfois deux fois : le champ se verrouillait, perdait le focus, et la perte de focus relançait l'enregistrement. C'est corrigé, et un test le vérifie.
 
+## Phase 3
+
+### D-046 : chantier créé à l'achat, budget en HT (par défaut)
+Quand une opération passe à « Acheté », la base crée son chantier `CH-xxx` :
+- nom, adresse et ville de l'opération ;
+- les **lots types** (Paramètres → Lots types) ;
+- un **budget** égal aux travaux de l'opération.
+
+Les travaux d'une opération sont saisis TTC (D-011), alors que le budget d'un chantier est comparé à des dépenses HT. Le budget est donc converti en HT avec `tva_taux` : 150 000 € TTC donnent 125 000 € HT.
+
+Un seul chantier par opération : repasser à « Acheté » n'en crée pas un second. Dans les données de démo, IM-010 (déjà achetée) a reçu son chantier CH-004 de la même façon.
+
+### D-047 : planning en jours ouvrés, décalage vers l'avant seulement (par défaut)
+- **Jours ouvrés** : du lundi au vendredi. Les jours fériés ne sont pas encore retirés ; on pourra les ajouter dans Paramètres si besoin.
+- **Déplacer une tâche** : elle garde sa durée en jours ouvrés.
+- **Tâches qui en dépendent** : elles commencent au plus tôt le jour ouvré suivant la fin de la tâche précédente. Elles sont poussées si besoin, mais **jamais ramenées en arrière** : un retard rattrapé ne bouleverse pas le planning tout seul.
+- **Enregistrement** : tout le décalage est enregistré d'un coup, ou pas du tout.
+- **Qui modifie** : la direction seule, sur ordinateur (souris, ou flèches du clavier). Sur téléphone, le planning est en lecture.
+
+### D-048 : photos privées, compressées dans le téléphone, jamais perdues (technique)
+- **Gestes** : « + » puis « Photo » ouvre l'appareil photo, sur le chantier choisi. L'application retient le dernier chantier choisi, et la fiche d'un chantier le choisit d'office. Le bouton géant de l'exécution fait la même chose en un geste.
+- **Compression** : elle se fait dans le téléphone, avant l'envoi, en 1 600 px plus une miniature de 400 px. Cela économise le forfait mobile et le stockage gratuit (1 Go).
+- **Hors ligne** : la photo est gardée dans le téléphone (IndexedDB). Elle part toute seule au retour du réseau, sans doublon possible.
+- **Stockage privé** : un fichier n'est lisible que si l'on a le droit de voir la photo correspondante. Le rangement par chantier est verrouillé en base. Une photo envoyée n'est ni modifiée ni supprimée ; une annotation est un nouveau fichier, et l'originale reste.
+- **Étiquettes** : Avant, Pendant ou Après, la pièce et la légende se renseignent ensuite, si on le souhaite. Ce n'est jamais un passage obligé.
+- **Sous-traitant** : il rattache ses photos à l'une de ses tâches.
+- **Géolocalisation** : elle n'est pas demandée, pour éviter une autorisation de plus à chaque photo.
+
+### D-049 : règle d'acompte et chantiers simultanés (par défaut)
+- **`acompte_min`** : il ne s'applique qu'aux chantiers avec un devis client (`devis_ht`). Les chantiers d'opérations internes n'ont pas d'acompte. L'encaissé (TTC) est ramené en HT avec le rapport HT/TTC de sa facture, puis comparé au devis HT. Le calcul reste ainsi juste à 10 % comme à 20 % de TVA.
+- **Démarrage forcé** : sous le seuil, le passage à « En cours » est refusé par la base. La direction peut **forcer** le démarrage, et c'est noté sur le chantier.
+- **`chantiers_simultanes_max`** : c'est un avertissement, pas un blocage. Il s'affiche sur la liste des chantiers et se confirme au démarrage. Les données de démo ont 3 chantiers en cours pour un maximum de 2 : l'avertissement est donc visible.
+
+### D-050 : ce que le terrain peut modifier (technique)
+- **Exécution et sous-traitants** : ils changent le statut et l'avancement d'une tâche, et cochent sa checklist. Le contenu de la checklist, les dates et l'affectation restent à la direction. La base le garantit.
+- **Problèmes et notes du journal** : l'exécution les crée sur ses chantiers.
+- **Paramètres et budget** : l'exécution n'y a pas accès.
+

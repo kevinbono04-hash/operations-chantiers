@@ -585,16 +585,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"medias": {
+                },"lots_types": {
                   Row: {
-                    "archived_at": string | null,"auteur_id": string | null,"bucket_path": string,"chantier_id": string | null,"created_at": string,"created_by": string | null,"etiquette": string | null,"id": string,"latitude": number | null,"legende": string | null,"longitude": number | null,"lot_id": string | null,"miniature_path": string | null,"objet_id": string,"objet_type": string,"pris_le": string,"tags": (string)[],"type": string,"updated_at": string
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"nom": string,"ordre": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"auteur_id"?: string | null,"bucket_path": string,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"etiquette"?: string | null,"id"?: string,"latitude"?: number | null,"legende"?: string | null,"longitude"?: number | null,"lot_id"?: string | null,"miniature_path"?: string | null,"objet_id": string,"objet_type": string,"pris_le"?: string,"tags"?: (string)[],"type"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nom": string,"ordre"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"auteur_id"?: string | null,"bucket_path"?: string,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"etiquette"?: string | null,"id"?: string,"latitude"?: number | null,"legende"?: string | null,"longitude"?: number | null,"lot_id"?: string | null,"miniature_path"?: string | null,"objet_id"?: string,"objet_type"?: string,"pris_le"?: string,"tags"?: (string)[],"type"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nom"?: string,"ordre"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lots_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"medias": {
+                  Row: {
+                    "annotation_path": string | null,"archived_at": string | null,"auteur_id": string | null,"bucket_path": string,"chantier_id": string | null,"created_at": string,"created_by": string | null,"etiquette": string | null,"id": string,"latitude": number | null,"legende": string | null,"longitude": number | null,"lot_id": string | null,"miniature_path": string | null,"objet_id": string,"objet_type": string,"pris_le": string,"tags": (string)[],"type": string,"updated_at": string,"zone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "annotation_path"?: string | null,"archived_at"?: string | null,"auteur_id"?: string | null,"bucket_path": string,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"etiquette"?: string | null,"id"?: string,"latitude"?: number | null,"legende"?: string | null,"longitude"?: number | null,"lot_id"?: string | null,"miniature_path"?: string | null,"objet_id": string,"objet_type": string,"pris_le"?: string,"tags"?: (string)[],"type"?: string,"updated_at"?: string,"zone"?: string | null
+                  }
+                  Update: {
+                    "annotation_path"?: string | null,"archived_at"?: string | null,"auteur_id"?: string | null,"bucket_path"?: string,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"etiquette"?: string | null,"id"?: string,"latitude"?: number | null,"legende"?: string | null,"longitude"?: number | null,"lot_id"?: string | null,"miniature_path"?: string | null,"objet_id"?: string,"objet_type"?: string,"pris_le"?: string,"tags"?: (string)[],"type"?: string,"updated_at"?: string,"zone"?: string | null
                   }
                   Relationships: [
                     {
@@ -755,14 +775,14 @@ isOneToOne: false
                   ]
                 },"problemes": {
                   Row: {
-                    "archived_at": string | null,"chantier_id": string,"created_at": string,"created_by": string | null,"description": string | null,"est_reserve": boolean,"gravite": string,"id": string,"resolu_le": string | null,"statut": string,"tache_id": string | null,"titre": string,"updated_at": string
+                    "archived_at": string | null,"chantier_id": string,"created_at": string,"created_by": string | null,"description": string | null,"est_reserve": boolean,"gravite": string,"id": string,"resolu_le": string | null,"statut": string,"tache_id": string | null,"titre": string,"updated_at": string,"zone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"chantier_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre": string,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre": string,"updated_at"?: string,"zone"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"chantier_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre"?: string,"updated_at"?: string,"zone"?: string | null
                   }
                   Relationships: [
                     {
@@ -903,14 +923,14 @@ isOneToOne: false
                   ]
                 },"taches": {
                   Row: {
-                    "archived_at": string | null,"assigne_profil_id": string | null,"assigne_sous_traitant_id": string | null,"avancement": number,"chantier_id": string,"created_at": string,"created_by": string | null,"debut": string | null,"depend_de": string | null,"description": string | null,"fin": string | null,"id": string,"lot_id": string | null,"ordre": number,"priorite": string,"statut": string,"titre": string,"updated_at": string,"zone": string | null
+                    "archived_at": string | null,"assigne_profil_id": string | null,"assigne_sous_traitant_id": string | null,"avancement": number,"chantier_id": string,"checklist": NonNullable<Json>,"created_at": string,"created_by": string | null,"debut": string | null,"depend_de": string | null,"description": string | null,"fin": string | null,"id": string,"lot_id": string | null,"ordre": number,"priorite": string,"statut": string,"titre": string,"updated_at": string,"zone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"assigne_profil_id"?: string | null,"assigne_sous_traitant_id"?: string | null,"avancement"?: number,"chantier_id": string,"created_at"?: string,"created_by"?: string | null,"debut"?: string | null,"depend_de"?: string | null,"description"?: string | null,"fin"?: string | null,"id"?: string,"lot_id"?: string | null,"ordre"?: number,"priorite"?: string,"statut"?: string,"titre": string,"updated_at"?: string,"zone"?: string | null
+                    "archived_at"?: string | null,"assigne_profil_id"?: string | null,"assigne_sous_traitant_id"?: string | null,"avancement"?: number,"chantier_id": string,"checklist"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"debut"?: string | null,"depend_de"?: string | null,"description"?: string | null,"fin"?: string | null,"id"?: string,"lot_id"?: string | null,"ordre"?: number,"priorite"?: string,"statut"?: string,"titre": string,"updated_at"?: string,"zone"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"assigne_profil_id"?: string | null,"assigne_sous_traitant_id"?: string | null,"avancement"?: number,"chantier_id"?: string,"created_at"?: string,"created_by"?: string | null,"debut"?: string | null,"depend_de"?: string | null,"description"?: string | null,"fin"?: string | null,"id"?: string,"lot_id"?: string | null,"ordre"?: number,"priorite"?: string,"statut"?: string,"titre"?: string,"updated_at"?: string,"zone"?: string | null
+                    "archived_at"?: string | null,"assigne_profil_id"?: string | null,"assigne_sous_traitant_id"?: string | null,"avancement"?: number,"chantier_id"?: string,"checklist"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"debut"?: string | null,"depend_de"?: string | null,"description"?: string | null,"fin"?: string | null,"id"?: string,"lot_id"?: string | null,"ordre"?: number,"priorite"?: string,"statut"?: string,"titre"?: string,"updated_at"?: string,"zone"?: string | null
                   }
                   Relationships: [
                     {
@@ -1213,6 +1233,12 @@ isOneToOne: false
           Functions: {
             "anonymiser_contact":
 { Args: { "p_contact": string }; Returns: undefined
+                           },
+"creer_chantier":
+{ Args: { "p_adresse"?: string,"p_budget"?: number,"p_date_debut"?: string,"p_date_fin_prevue"?: string,"p_lots_types"?: boolean,"p_nom": string,"p_responsable"?: string,"p_ville"?: string }; Returns: string
+                           },
+"replanifier_taches":
+{ Args: { "p_changements": Json }; Returns: number
                            }
           }
           Enums: {

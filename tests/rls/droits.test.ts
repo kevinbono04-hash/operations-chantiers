@@ -46,7 +46,7 @@ describe("visiteur non connecté", () => {
 describe("lecture selon le rôle", () => {
   it("direction : tout", async () => {
     expect((await compter(direction, "operations")).count).toBe(15);
-    expect((await compter(direction, "chantiers")).count).toBe(3);
+    expect((await compter(direction, "chantiers")).count).toBe(4);
     expect((await compter(direction, "factures")).count).toBe(4);
     const { data } = await direction.from("chantiers_vue").select("ref, budget, devis_ht").eq("id", ID.ch2).single();
     expect(data?.devis_ht).toBe(68_000);
@@ -59,7 +59,7 @@ describe("lecture selon le rôle", () => {
     expect((await compter(developpement, "factures")).count).toBe(0);
     expect((await compter(developpement, "chantiers")).count).toBe(0); // table brute : réservée à la direction
     const { data } = await developpement.from("chantiers_vue").select("ref, budget, devis_ht, depense_ht, reste_a_encaisser");
-    expect(data).toHaveLength(3);
+    expect(data).toHaveLength(4);
     for (const c of data ?? []) {
       expect(c.budget).toBeNull();
       expect(c.devis_ht).toBeNull();

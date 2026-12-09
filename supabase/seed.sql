@@ -493,6 +493,23 @@ insert into public.objectifs (profil_id, date_debut, date_fin, indicateur, cible
   (null, date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date, 'operations_achetees', 1),
   (null, date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date, 'chiffre_affaires_ht', 120000);
 
+-- Photos de démonstration : des dessins (supabase/photos-demo), pas de vraies photos.
+insert into public.medias (bucket_path, miniature_path, objet_type, objet_id, chantier_id, lot_id,
+                           legende, zone, etiquette, pris_le, auteur_id)
+select 'chantiers/' || ch || '/' || f || '.jpg', 'chantiers/' || ch || '/' || f || '-mini.jpg',
+       'chantier', ch::uuid, ch::uuid, lot::uuid, legende, zone, etiquette,
+       now() - make_interval(hours => h), '33333333-3333-4333-8333-333333333333'::uuid
+from (values
+  ('c4000000-0000-4000-8000-000000000001', 'demo-sejour-avant', '10700000-0000-4000-8000-000000000101', 'Séjour avant travaux', 'Séjour', 'Avant', 720),
+  ('c4000000-0000-4000-8000-000000000001', 'demo-sejour-pendant', '10700000-0000-4000-8000-000000000101', 'Cloison du séjour déposée', 'Séjour', 'Pendant', 500),
+  ('c4000000-0000-4000-8000-000000000001', 'demo-cuisine-saignees', '10700000-0000-4000-8000-000000000103', 'Saignées électriques de la cuisine', 'Cuisine', 'Pendant', 30),
+  ('c4000000-0000-4000-8000-000000000002', 'demo-sdb-avant', '10700000-0000-4000-8000-000000000203', 'Salle de bain d''origine', 'Salle de bain', 'Avant', 960),
+  ('c4000000-0000-4000-8000-000000000002', 'demo-sdb-apres', '10700000-0000-4000-8000-000000000203', 'Douche à l''italienne posée', 'Salle de bain', 'Après', 5),
+  ('c4000000-0000-4000-8000-000000000002', 'demo-cuisine-meubles', '10700000-0000-4000-8000-000000000204', 'Meubles bas de la cuisine posés', 'Cuisine', 'Pendant', 26),
+  ('c4000000-0000-4000-8000-000000000003', 'demo-entree-ragreage', '10700000-0000-4000-8000-000000000303', 'Ragréage de l''entrée avant carrelage', 'Entrée', 'Pendant', 20),
+  ('c4000000-0000-4000-8000-000000000003', 'demo-chambre-avant', '10700000-0000-4000-8000-000000000304', 'Chambre avant peinture', 'Chambre', 'Avant', 400)
+) as p (ch, f, lot, legende, zone, etiquette, h);
+
 -- -----------------------------------------------------------------------------
 -- 9. Fil d'activité : on remplace le journal technique du chargement par une
 --    semaine d'activité réaliste (auteurs et heures variés).
@@ -526,3 +543,9 @@ from (
 where ref is not null
 group by 1
 on conflict (prefixe) do update set valeur = excluded.valeur;
+
+-- -----------------------------------------------------------------------------
+-- 11. IM-010 est achetée : son chantier est créé comme le ferait l'application
+--     (règle « Acheté → chantier », migration 000013), avec les lots types.
+-- -----------------------------------------------------------------------------
+select private.chantier_depuis_operation('0b000000-0000-4000-8000-000000000010');

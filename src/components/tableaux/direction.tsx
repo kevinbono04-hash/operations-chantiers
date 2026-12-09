@@ -1,3 +1,5 @@
+import { MurPhotos, type PhotoMur } from "@/components/photos/mur-photos";
+import { liensPhotos } from "@/lib/photos-serveur";
 import {
   AlertTriangle,
   Building2,
@@ -27,12 +29,12 @@ const ENGAGEES = ["Compromis", "Acheté", "En travaux", "En vente"];
 const somme = (valeurs: (number | null)[]) => valeurs.reduce<number>((s, v) => s + (v ?? 0), 0);
 
 export async function TableauDirection({ supabase, profil }: { supabase: Client; profil: Profil }) {
-  const [ops, leads, chantiers, depenses, journal, alertes] = await Promise.all([
+  const [ops, leads, chantiers, depenses, journal, alertes, photos] = await Promise.all([
     supabase.from("operations_vue").select("ref, titre, ville, statut, benefice, marge_pct, capital_necessaire").in("statut", ACTIVES).is("archived_at", null),
     supabase.from("leads_vue").select("etape, devis_ht, marge_ponderee").is("archived_at", null),
     supabase
       .from("chantiers_vue")
-      .select("ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard")
+      .select("id, ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard")
       .is("archived_at", null)
       .order("ref"),
     supabase
@@ -43,6 +45,14 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
       .order("created_at", { ascending: false }),
     supabase.from("journal_activite").select("id, ref, action, resume, created_at, profiles(nom)").order("created_at", { ascending: false }).limit(8),
     lireAlertes(supabase),
+    supabase
+      .from("medias")
+      .select("id, bucket_path, miniature_path, chantier_id, legende, pris_le, profiles!medias_auteur_id_fkey(nom)")
+      .eq("type", "photo")
+      .not("chantier_id", "is", null)
+      .is("archived_at", null)
+      .order("pris_le", { ascending: false })
+      .limit(8),
   ]);
 
   const operations = ops.data ?? [];
@@ -52,6 +62,13 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
   const pipeline = listeLeads.filter((l) => l.etape === "Devis envoyé" || l.etape === "Négociation");
   const ouverts = listeLeads.filter((l) => l.etape !== "Signé" && l.etape !== "Perdu");
   const budget = somme(enCours.map((c) => c.budget));
+  const refs = Object.fromEntries(listeChantiers.filter((c) => c.id && c.ref).map((c) => [c.id!, c.ref!]));
+  const dernieres = photos.data ?? [];
+  const liens = await liensPhotos(supabase, dernieres.map((m) => m.miniature_path ?? m.bucket_path));
+  const mur: PhotoMur[] = dernieres.flatMap((m) => {
+    const url = liens.get(m.miniature_path ?? m.bucket_path);
+    return url ? [{ id: m.id, url, chantierRef: refs[m.chantier_id!] ?? "", legende: m.legende, prisLe: m.pris_le, auteur: m.profiles?.nom ?? null }] : [];
+  });
   const consomme = consommationBudgetPct(budget, somme(enCours.map((c) => c.depense_ht)), somme(enCours.map((c) => c.engage_ht)));
 
   return (
@@ -77,6 +94,10 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
       </section>
 
       <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:items-start">
+        <Bloc titre="Dernières photos" lien={{ href: "/chantiers", libelle: "Chantiers" }} className="lg:col-span-3">
+          <MurPhotos initiales={mur} refs={refs} />
+        </Bloc>
+
         <Bloc titre="Points d'attention" compteur={alertes.length} className="lg:col-span-2">
           {alertes.length === 0 ? (
             <p className="flex items-center gap-2 py-3 text-sm text-muted-foreground">

@@ -1,33 +1,38 @@
 import { ListChecks } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ActionsMaTache } from "@/components/chantiers/carte-ma-tache";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { FiltresStatut, texteParam } from "@/components/commun/filtre";
 import { Pastille, TON_STATUT_TACHE } from "@/components/commun/pastille";
 import { Progress } from "@/components/ui/progress";
 import { date } from "@/lib/format";
+import { STATUTS_TACHE } from "@/lib/chantiers";
 import { exigerAcces } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Tâches" };
-
-const STATUTS = ["À faire", "En cours", "Bloquée", "Terminée"];
 
 export default async function PageTaches({ searchParams }: PageProps<"/taches">) {
   const { supabase, profil } = await exigerAcces("/taches");
   const statut = texteParam((await searchParams).statut);
   const { data } = await supabase
     .from("taches")
-    .select("id, titre, zone, statut, avancement, debut, fin, priorite, chantiers_vue(ref, nom), lots(nom), sous_traitants(contacts(societe))")
+    .select("id, titre, zone, statut, avancement, debut, fin, priorite, lot_id, chantier_id, chantiers_vue(ref, nom), sous_traitants(contacts(societe))")
     .is("archived_at", null)
     .order("fin");
   const toutes = data ?? [];
+  const chantiers = [...new Set(toutes.map((t) => t.chantier_id))];
+  const { data: lots } = chantiers.length ? await supabase.from("lots_vue").select("id, nom").in("chantier_id", chantiers) : { data: [] };
+  const nomLot = new Map((lots ?? []).map((l) => [l.id ?? "", l.nom ?? ""]));
+  const voitFiche = profil.role !== "sous_traitant";
   const taches = toutes.filter((t) => (statut ? t.statut === statut : t.statut !== "Terminée"));
 
   return (
     <>
       <EnTetePage
         titre={profil.role === "sous_traitant" ? "Mes tâches" : "Tâches"}
-        description="Le changement de statut depuis le terrain arrive en phase 3."
+        description="Changez le statut d'un geste ; l'appareil photo est à portée de pouce."
       />
       <div className="mb-4">
         <FiltresStatut
@@ -35,7 +40,7 @@ export default async function PageTaches({ searchParams }: PageProps<"/taches">)
           actif={statut}
           options={[
             { valeur: "", libelle: "À traiter", nombre: toutes.filter((t) => t.statut !== "Terminée").length },
-            ...STATUTS.map((s) => ({ valeur: s, libelle: s, nombre: toutes.filter((t) => t.statut === s).length })),
+            ...STATUTS_TACHE.map((s) => ({ valeur: s, libelle: s, nombre: toutes.filter((t) => t.statut === s).length })),
           ]}
         />
       </div>
@@ -49,7 +54,14 @@ export default async function PageTaches({ searchParams }: PageProps<"/taches">)
                 <div className="min-w-0">
                   <p className="truncate font-medium">{t.titre}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {[t.chantiers_vue?.ref, t.lots?.nom, t.zone].filter(Boolean).join(" · ")}
+                    {voitFiche && t.chantiers_vue?.ref ? (
+                      <Link href={`/chantiers/${t.chantiers_vue.ref}?onglet=taches`} className="text-primary hover:underline">
+                        {t.chantiers_vue.ref}
+                      </Link>
+                    ) : (
+                      t.chantiers_vue?.ref
+                    )}
+                    {[t.lot_id ? nomLot.get(t.lot_id) : null, t.zone].filter(Boolean).map((x) => ` · ${x}`)}
                   </p>
                 </div>
                 <Pastille ton={TON_STATUT_TACHE[t.statut]}>{t.statut}</Pastille>
@@ -64,6 +76,7 @@ export default async function PageTaches({ searchParams }: PageProps<"/taches">)
                 </span>
                 <span>{t.sous_traitants?.contacts?.societe ?? "Équipe interne"}</span>
               </p>
+              <ActionsMaTache id={t.id} statut={t.statut} />
             </li>
           ))}
         </ul>

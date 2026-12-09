@@ -108,6 +108,30 @@ export async function ajouterVille(_etat: Retour | undefined, formData: FormData
   return { ok: true, message: `${champs.data.nom} ajoutée.` };
 }
 
+const SchemaLotType = z.object({ nom: z.string().trim().min(2, { error: "Indiquez le nom du lot." }).max(80) });
+
+/** Lots créés d'office sur chaque nouveau chantier (table lots_types). */
+export async function ajouterLotType(_etat: Retour | undefined, formData: FormData): Promise<Retour> {
+  const { supabase } = await exigerRole(["direction"]);
+  const champs = SchemaLotType.safeParse({ nom: formData.get("nom") });
+  if (!champs.success) return { ok: false, message: champs.error.issues[0]?.message ?? "Formulaire incomplet." };
+  const { data: dernier } = await supabase.from("lots_types").select("ordre").is("archived_at", null).order("ordre", { ascending: false }).limit(1).maybeSingle();
+  const { error } = await supabase.from("lots_types").insert({ nom: champs.data.nom, ordre: (dernier?.ordre ?? 0) + 10 });
+  if (error) return { ok: false, message: error.code === "23505" ? "Ce lot existe déjà." : "Ajout refusé." };
+  revalidatePath("/parametres");
+  return { ok: true, message: `Lot « ${champs.data.nom} » ajouté.` };
+}
+
+/** Retire un lot type (archivé : les chantiers existants gardent leurs lots). */
+export async function retirerLotType(id: string): Promise<Retour> {
+  const { supabase } = await exigerRole(["direction"]);
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: "Lot invalide." };
+  const { error, count } = await supabase.from("lots_types").update({ archived_at: new Date().toISOString() }, { count: "exact" }).eq("id", id);
+  if (error || count === 0) return { ok: false, message: "Retrait refusé." };
+  revalidatePath("/parametres");
+  return { ok: true, message: "Lot retiré de la liste." };
+}
+
 const SchemaModele = z.object({
   id: z.uuid(),
   texte: z.string().trim().min(1, { error: "Le modèle ne peut pas être vide." }).max(8000),

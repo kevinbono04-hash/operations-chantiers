@@ -11,7 +11,8 @@ Les règles du projet sont dans [`CLAUDE.md`](CLAUDE.md).
 | 0 | Étude de MaBrik Immo et de Réa, fusion | ✅ Livrée ; questions métier tranchées le 09/12/2026 |
 | 1 | Socle : authentification, rôles, RLS, navigation, paramètres, démo | ✅ Livrée le 09/12/2026 |
 | 2 | Immobilier : opérations, calculateur, kanban, vérifications, scénarios, contacts, agences | ✅ Livrée le 09/12/2026 |
-| 3 à 6 | Chantiers, rénovation et finances, pilotage, MCP et déploiement | — |
+| 3 | Chantiers : fiche à onglets, planning Gantt, tâches, photos (2 clics, hors ligne, annotation), journal, problèmes, fil | ✅ Livrée le 09/12/2026 |
+| 4 à 6 | Rénovation et finances, pilotage, MCP et déploiement | — |
 
 ## Version en ligne (démonstration)
 
