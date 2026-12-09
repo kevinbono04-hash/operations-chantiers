@@ -1,13 +1,41 @@
 import { test, type Page } from "@playwright/test";
 import { etat, type RoleDemo } from "./comptes";
 
-// Captures de chaque écran de la phase, en téléphone et en ordinateur (dossier captures/, ignoré par git).
-const ECRANS: Record<RoleDemo, string[]> = {
-  direction: ["/", "/immobilier", "/renovation", "/chantiers", "/taches", "/contacts", "/contacts?onglet=agences", "/sous-traitants", "/finances", "/comptes-rendus", "/parametres", "/moi"],
-  developpement: ["/", "/immobilier", "/chantiers", "/comptes-rendus"],
-  execution: ["/", "/chantiers", "/taches", "/moi"],
-  sous_traitant: ["/", "/taches", "/sous-traitants/moi"],
+// Captures des écrans d'une phase, en téléphone et en ordinateur (dossier captures/, ignoré par git).
+// CAPTURES_PHASE=1 npx playwright test captures  → écrans de la phase 1 ; par défaut, la dernière phase.
+// « chemin#Onglet » : ouvre la page puis clique sur l'onglet de ce nom.
+const AGENCE_ROQUEBRUNE = "c0000000-0000-4000-8000-000000000014";
+const PHASES: Record<string, Record<RoleDemo, string[]>> = {
+  "1": {
+    direction: ["/", "/immobilier", "/renovation", "/chantiers", "/taches", "/contacts", "/contacts?onglet=agences", "/sous-traitants", "/finances", "/comptes-rendus", "/parametres", "/moi"],
+    developpement: ["/", "/immobilier", "/chantiers", "/comptes-rendus"],
+    execution: ["/", "/chantiers", "/taches", "/moi"],
+    sous_traitant: ["/", "/taches", "/sous-traitants/moi"],
+  },
+  "2": {
+    direction: [
+      "/",
+      "/immobilier",
+      "/immobilier?vue=kanban",
+      "/immobilier/nouvelle",
+      "/immobilier/IM-008",
+      "/immobilier/IM-008?onglet=scenarios",
+      "/immobilier/IM-008?onglet=verifications",
+      "/immobilier/IM-008?onglet=contacts",
+      "/immobilier/IM-008?onglet=historique",
+      "/immobilier/IM-015",
+      "/contacts",
+      "/contacts?onglet=agences",
+      `/contacts/${AGENCE_ROQUEBRUNE}`,
+      "/contacts/nouveau",
+      "/parametres#Modèles",
+    ],
+    developpement: ["/", "/immobilier?vue=kanban", `/contacts/${AGENCE_ROQUEBRUNE}`],
+    execution: [],
+    sous_traitant: [],
+  },
 };
+const ECRANS = PHASES[process.env.CAPTURES_PHASE ?? "2"] ?? PHASES["2"]!;
 
 /**
  * Capture pleine page. La fenêtre est d'abord agrandie à la hauteur du contenu,
@@ -24,15 +52,26 @@ async function capturer(page: Page, chemin: string) {
 }
 
 const nomFichier = (chemin: string) =>
-  chemin === "/" ? "tableau-de-bord" : chemin.slice(1).replace(/[/?=&]/g, "-");
+  chemin === "/"
+    ? "tableau-de-bord"
+    : chemin
+        .slice(1)
+        .replace(AGENCE_ROQUEBRUNE, "fiche-agence")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[/?=&#]/g, "-")
+        .toLowerCase();
 
 for (const role of Object.keys(ECRANS) as RoleDemo[]) {
   test.describe(`captures ${role}`, () => {
     test.use({ storageState: etat(role) });
     test(`écrans ${role}`, async ({ page }, info) => {
+      test.skip(ECRANS[role].length === 0, "aucun nouvel écran pour ce rôle dans cette phase");
       for (const chemin of ECRANS[role]) {
-        await page.goto(chemin);
+        const [adresse, onglet] = chemin.split("#");
+        await page.goto(adresse ?? chemin);
         await page.waitForLoadState("networkidle");
+        if (onglet) await page.getByRole("tab", { name: onglet }).click();
         await capturer(page, `captures/${info.project.name}/${role}-${nomFichier(chemin)}.png`);
       }
     });

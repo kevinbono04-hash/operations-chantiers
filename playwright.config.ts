@@ -17,6 +17,8 @@ export default defineConfig({
     trace: "off",
     locale: "fr-FR",
     timezoneId: "Europe/Paris",
+    // Les champs date du navigateur suivent la langue du processus, pas seulement `locale`.
+    launchOptions: { args: ["--lang=fr"], env: { ...process.env, LANGUAGE: "fr" } },
   },
   projects: [
     { name: "connexion", testMatch: /connexion\.setup\.ts/ },

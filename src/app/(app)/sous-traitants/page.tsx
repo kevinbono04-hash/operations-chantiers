@@ -47,7 +47,7 @@ export default async function PageSousTraitants({ searchParams }: PageProps<"/so
       {liste.length === 0 ? (
         <EtatVide Icone={Handshake} titre="Aucun sous-traitant" description="Aucun résultat pour cette recherche." />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="relative overflow-x-auto rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

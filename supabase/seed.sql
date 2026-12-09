@@ -193,6 +193,57 @@ insert into public.lots_revente (operation_id, nom, surface_m2, prix_vente_fai, 
   ('0b000000-0000-4000-8000-000000000015', 'Lot B – 2 pièces étage', 40, 320000, 9600, 'À vendre', 2),
   ('0b000000-0000-4000-8000-000000000015', 'Lot C – 3 pièces dernier étage', 55, 420000, 12600, 'À vendre', 3);
 
+-- Dates clés à venir : la fin des conditions suspensives d'IM-009 déclenche une alerte.
+update public.operations set date_fin_conditions = current_date + 5, date_acte_achat = current_date + 45 where ref = 'IM-009';
+update public.operations set date_compromis = current_date + 6 where ref = 'IM-008';
+
+-- Vérifications avant achat : la base a généré les 39 points de chaque opération
+-- (déclencheur generer_verifications). On simule l'avancement réel des dossiers.
+update public.verifications v set statut = 'OK', responsable_id = o.responsable_id
+from public.operations o
+where v.operation_id = o.id and o.statut in ('Compromis', 'Acheté', 'En travaux', 'En vente', 'Vendu');
+
+update public.verifications v set statut = 'OK', responsable_id = o.responsable_id
+from public.operations o
+where v.operation_id = o.id and o.statut in ('Visité', 'Offre faite', 'Offre acceptée')
+  and v.categorie in ('Bien', 'Commercial', 'Finance');
+
+update public.verifications v set statut = 'OK', responsable_id = o.responsable_id
+from public.operations o
+where v.operation_id = o.id and o.statut = 'Analysé' and v.categorie = 'Finance';
+
+update public.verifications v set statut = 'Sans objet'
+from public.operations o
+where v.operation_id = o.id and o.type in ('Maison', 'Villa', 'Division') and v.categorie = 'Copropriété';
+
+update public.verifications v set statut = 'Problème', notes = x.notes
+from public.operations o,
+  (values
+    ('IM-006', 'Toiture et façade', 'Tuiles cassées côté cour : devis du couvreur demandé.'),
+    ('IM-009', 'Humidité et infiltrations', 'Traces d''humidité sous la fenêtre de la chambre : passage d''un étancheur prévu.'),
+    ('IM-005', 'Prix de revente net justifié', 'Comparables vendus autour de 6 800 €/m² : la revente visée paraît trop haute.'),
+    ('IM-015', 'Possibilité de division', 'Rendez-vous au service urbanisme à prendre : la division doit être validée avant l''offre.')
+  ) as x (ref, point, notes)
+where v.operation_id = o.id and o.ref = x.ref and v.point = x.point;
+
+-- Scénarios Prudent / Cible / Optimiste sur deux opérations, avec les écarts par défaut
+-- des Paramètres (revente −5 % / +5 %, travaux +10 % / −5 %, 3 mois de portage en plus).
+insert into public.scenarios (operation_id, nom, prix_achat, frais_notaire, travaux, financement, portage, revente_fai, frais_vente, duree_mois, created_by)
+select o.id, s.nom,
+  coalesce(o.offre_cible, o.prix_demande),
+  o.frais_notaire,
+  round(o.travaux * s.k_travaux),
+  round(o.financement * (o.duree_mois + s.mois_sup) / o.duree_mois),
+  round(o.portage * (o.duree_mois + s.mois_sup) / o.duree_mois),
+  round(o.revente_fai * s.k_revente),
+  round(o.frais_vente * s.k_revente),
+  o.duree_mois + s.mois_sup,
+  o.responsable_id
+from public.operations o
+cross join (values ('Prudent', 1.10, 0.95, 3), ('Cible', 1.00, 1.00, 0), ('Optimiste', 0.95, 1.05, 0))
+  as s (nom, k_travaux, k_revente, mois_sup)
+where o.ref in ('IM-006', 'IM-008');
+
 -- -----------------------------------------------------------------------------
 -- 4. Leads de rénovation (12, toutes les étapes)
 -- -----------------------------------------------------------------------------
@@ -403,7 +454,10 @@ insert into public.relances (objet_type, objet_id, date_prevue, modele, statut, 
 insert into public.interactions (contact_id, objet_type, objet_id, type, date_interaction, resume, resultat, created_by) values
   ('c0000000-0000-4000-8000-000000000002', 'operation', '0b000000-0000-4000-8000-000000000001', 'Appel', now() - interval '1 day', 'Présentation du 3 pièces vue mer', 'Visite possible jeudi', '22222222-2222-4222-8222-222222222222'),
   ('c0000000-0000-4000-8000-000000000001', 'agence', (select id from public.agences where ref = 'AG-001'), 'Rendez-vous', now() - interval '3 days', 'Point mensuel sur les mandats', 'Deux biens à venir en janvier', '22222222-2222-4222-8222-222222222222'),
-  ('c0000000-0000-4000-8000-000000000031', 'lead', '1e000000-0000-4000-8000-000000000005', 'Visite', now() - interval '5 days', 'Visite technique du 3 pièces', 'Devis attendu sous 72 h', '22222222-2222-4222-8222-222222222222');
+  ('c0000000-0000-4000-8000-000000000031', 'lead', '1e000000-0000-4000-8000-000000000005', 'Visite', now() - interval '5 days', 'Visite technique du 3 pièces', 'Devis attendu sous 72 h', '22222222-2222-4222-8222-222222222222'),
+  -- Phase 2 : l'agence Roquebrune Conseil a apporté IM-008 (fiche contact et onglet Contacts).
+  ('c0000000-0000-4000-8000-000000000014', 'operation', '0b000000-0000-4000-8000-000000000008', 'Visite', now() - interval '20 days', 'Visite du 3 pièces vue baie avec Lucas', 'Vendeur ouvert à une offre autour de 395 000 €', '22222222-2222-4222-8222-222222222222'),
+  ('c0000000-0000-4000-8000-000000000014', 'operation', '0b000000-0000-4000-8000-000000000008', 'Appel', now() - interval '6 days', 'Offre de 395 000 € transmise au vendeur', 'Offre acceptée, compromis à caler chez le notaire', '11111111-1111-4111-8111-111111111111');
 
 -- -----------------------------------------------------------------------------
 -- 8. Pilotage : 2 semaines de comptes rendus, objectifs du mois
@@ -453,6 +507,9 @@ insert into public.journal_activite (table_name, record_id, ref, action, resume,
   ('problemes', null, 'CH-002', 'Création', 'Problème signalé : faïence dans la mauvaise teinte', '33333333-3333-4333-8333-333333333333', now() - interval '3 days'),
   ('devis', 'de000000-0000-4000-8000-000000000003', 'DV-003', 'Modification', 'Statut : Brouillon → Envoyé', '22222222-2222-4222-8222-222222222222', now() - interval '4 days'),
   ('operations', '0b000000-0000-4000-8000-000000000007', 'IM-007', 'Modification', 'Statut : Visité → Offre faite', '11111111-1111-4111-8111-111111111111', now() - interval '5 days'),
+  ('operations', '0b000000-0000-4000-8000-000000000008', 'IM-008', 'Modification', 'Statut : Offre faite → Offre acceptée', '11111111-1111-4111-8111-111111111111', now() - interval '6 days'),
+  ('operations', '0b000000-0000-4000-8000-000000000008', 'IM-008', 'Modification', 'Statut : Visité → Offre faite', '11111111-1111-4111-8111-111111111111', now() - interval '9 days'),
+  ('operations', '0b000000-0000-4000-8000-000000000008', 'IM-008', 'Création', 'Nouvelle opération : 3 pièces vue baie, Roquebrune-Cap-Martin', '22222222-2222-4222-8222-222222222222', now() - interval '25 days'),
   ('taches', null, 'CH-001', 'Modification', 'Statut : En cours → Terminée (électricité)', '33333333-3333-4333-8333-333333333333', now() - interval '8 days');
 
 -- -----------------------------------------------------------------------------

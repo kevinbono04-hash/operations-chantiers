@@ -1,15 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
 import { ajouterVille } from "@/app/actions/parametres";
+import { useActionFormulaire } from "@/components/commun/use-action-formulaire";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function FormulaireVille() {
-  const [etat, action, enCours] = useActionState(ajouterVille, undefined);
+  const [etat, envoyer, enCours] = useActionFormulaire(ajouterVille, { viderSiOk: true });
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <form onSubmit={envoyer} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
       <div className="space-y-1.5">
         <Label htmlFor="ville-nom">Ville</Label>
         <Input id="ville-nom" name="nom" required className="h-10" />

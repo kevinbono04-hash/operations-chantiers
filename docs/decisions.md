@@ -132,24 +132,28 @@ Toutes les pages lisent la session de la personne connectée. J'ai donc désacti
 - Les montants que certains rôles ne doivent pas voir sont **masqués par la base**, via des vues (`chantiers_vue`, `lots_vue`), et non simplement cachés à l'écran.
 - 19 tests automatiques se connectent avec chaque rôle et vérifient ce qu'il peut lire et écrire.
 
-### D-017 : décisions d'achat réservées à la direction (par défaut)
+### D-017 : décisions d'achat réservées à la direction (validée le 09/12/2026)
 Le développement fait avancer ses opérations jusqu'à « Visité ». Seule la direction peut les passer à « Offre faite », « Offre acceptée », « Compromis » ou « Acheté », et remplir le champ « Décision ». La règle est appliquée par la base : un autre rôle reçoit un refus.
 
-### D-018 : une dépense saisie par la direction est validée d'office (par défaut)
+### D-018 : une dépense saisie par la direction est validée d'office (validée le 09/12/2026)
 Le valideur ne se valide pas lui-même : sa dépense passe directement à « Validée ». Un autre rôle ne peut jamais modifier les champs de validation, même en contournant l'écran.
 
-### D-019 : ce que voit l'exécution (par défaut)
+### D-019 : ce que voit l'exécution (validée le 09/12/2026)
 - Sur **ses** chantiers (responsable ou membre de l'équipe) : avancement, planning, tâches, problèmes et **budget de coûts** (budget, dépensé + engagé, reste).
 - Jamais les **prix de vente** : ni le devis client, ni les factures, ni les encaissements, ni la rentabilité des opérations.
 - Contacts : les sous-traitants, les fournisseurs et les clients de ses chantiers. Il peut créer un fournisseur, par exemple en magasin.
 
-### D-020 : « ses opérations » pour le développement (par défaut)
-Ce sont les opérations dont il est **responsable** ou qu'il a **créées**. Il voit aussi les leads de rénovation (qu'il qualifie) et, en lecture seule, l'avancement des chantiers, sans les montants.
+Ta remarque : quand ce n'est pas nous, ce sont des sous-traitants, et leur facture ne passe pas par ici. Idée notée pour plus tard : **lire la facture du sous-traitant** (photo ou PDF), la mémoriser et en extraire les chiffres pour suivre le coût réel du chantier.
+
+### D-020 : le développement et les opérations (par défaut, précisée en phase 2)
+- Il **voit et modifie toutes les opérations** : l'équipe est petite et chacun doit pouvoir reprendre un dossier. Les statuts d'achat restent réservés à la direction (D-017).
+- « Ses opérations » (celles dont il est **responsable** ou qu'il a **créées**) ne compte que pour les **dépenses** : il ne peut proposer une dépense que sur celles-ci.
+- Il voit aussi les leads de rénovation (qu'il qualifie) et, en lecture seule, l'avancement des chantiers, sans les montants.
 
 ### D-021 : capital nécessaire, pas de chiffre inventé (par défaut)
 J'ai ajouté le champ « montant emprunté » sur l'opération. Le capital nécessaire est l'apport s'il est saisi, sinon le coût total moins le montant emprunté. Si aucun des deux n'est renseigné, la case reste vide au lieu d'afficher un chiffre faux.
 
-### D-022 : retard estimé d'un chantier (par défaut)
+### D-022 : retard estimé d'un chantier (validée le 09/12/2026)
 - **Avancement prévu** : la part du temps écoulé entre le début et la fin prévue (le 1er jour compte), plafonnée entre 0 et 100 %.
 - **Retard estimé** : le plus grand de ces deux nombres : les jours déjà dépassés après la fin prévue, ou le retard d'avancement converti en jours (écart entre prévu et réel × durée du chantier).
 - Exemple de la démo : CH-002 est à 36 % réalisé pour 89 % prévu, soit environ 25 jours de retard estimés.
@@ -167,7 +171,7 @@ Quatre onglets et le bouton « + » au centre. Les autres rubriques sont dans l'
 | Exécution | Accueil, Chantiers, Tâches, Moi |
 | Sous-traitant | Accueil, Mes tâches, Ma fiche, Moi |
 
-Le bouton « + » ne propose que les actions du rôle (photo, note, problème, dépense, contact). Elles deviennent actives au fil des phases.
+Le bouton « + » ne propose que les actions du rôle (photo, note, problème, dépense, contact, opération). Elles deviennent actives au fil des phases : « Opération » et « Contact » fonctionnent depuis la phase 2.
 
 ### D-025 : invitations par email, pas d'inscription libre (technique)
 - La direction invite un membre depuis Paramètres → Équipe, en choisissant son rôle. La personne reçoit un email en français et choisit elle-même son mot de passe.
@@ -205,3 +209,100 @@ Chaque fiche reçoit une référence courte, attribuée par la base dans l'ordre
 - Uniquement les tâches qui lui sont assignées, l'adresse et l'avancement des chantiers concernés, et **sa propre fiche** : entreprise, assurance, notes de qualité.
 - Aucun montant, aucun autre contact, aucune dépense, aucun compte rendu.
 - Il peut changer le statut et l'avancement de ses tâches (phase 3) et ajouter des photos, mais ne modifie pas sa fiche : pour mettre à jour son assurance, il l'envoie à la direction.
+
+## Phase 2
+
+### D-030 : une opération se crée en 5 champs (par défaut)
+Ville, type de bien, prix demandé, surface et source suffisent ; le nom du bien est facultatif. On arrive aussitôt sur la fiche, où la marge se calcule en direct dès que la revente est saisie. Les frais de notaire et de vente sont préremplis avec les hypothèses de Paramètres, copiées sur l'opération à sa création (D-012) : changer une hypothèse plus tard ne modifie pas les opérations existantes.
+
+### D-031 : coût du crédit, mini-calculateur simple (par défaut)
+Sur la fiche, deux façons de compter le financement :
+- **saisi** : un montant ;
+- **calculé** : montant emprunté × taux annuel × durée en mois ÷ 12, plus les frais de dossier, de garantie et de courtage.
+
+C'est un calcul d'intérêts simples, comme un crédit in fine de marchand de biens. Il est volontairement prudent. Le taux par défaut (`immo_taux_credit_annuel`) est **à définir** dans Paramètres. Le même calcul existe dans la base et dans l'application, et un test vérifie qu'ils donnent le même résultat.
+
+### D-032 : scénarios Prudent, Cible, Optimiste (par défaut)
+Le bouton « Calculer les 3 scénarios » part des chiffres de l'opération (le scénario Cible) et applique les écarts de Paramètres :
+
+| Scénario | Revente | Travaux | Durée |
+|---|---|---|---|
+| Prudent | −5 % | +10 % | +3 mois |
+| Optimiste | +5 % | −5 % | inchangée |
+
+Les frais liés au temps (portage, et financement saisi) suivent la durée au prorata ; le financement calculé est recalculé. Chaque scénario reste modifiable, et « Reporter sur l'opération » recopie ses chiffres sur la fiche.
+
+### D-033 : 39 vérifications par opération (par défaut)
+À la création, la base ajoute 39 points à vérifier, répartis en 7 rubriques :
+
+| Rubrique | Points |
+|---|---|
+| Bien | 6 |
+| Copropriété | 5 |
+| Technique | 9 |
+| Urbanisme | 5 |
+| Finance | 5 |
+| Commercial | 5 |
+| Documents | 4 |
+
+Chaque point vaut « À vérifier », « OK », « Problème » ou « Sans objet », avec une note libre. La liste type est dans la table `modele_verifications` ; son écran de modification arrivera avec les autres modèles si tu en as besoin.
+
+### D-034 : dates clés et alertes d'échéance (par défaut)
+Six dates par opération : offre, compromis, fin des conditions suspensives, acte d'achat, mise en vente et vente. Elles se remplissent toutes seules au changement de statut, si elles sont vides, et restent modifiables.
+
+Le délai d'alerte avant une date est de 7 jours (`immo_alerte_echeance_jours`). Une échéance de prochaine action dépassée reste signalée.
+- **Fiche** : badges en tête.
+- **Tableau de bord du développement** : toutes les échéances.
+- **Points d'attention de la direction** : seulement celles qui sont dépassées ou à 2 jours au plus, pour ne pas noyer les autres alertes.
+
+### D-035 : lettre d'offre d'achat en PDF (par défaut ; texte à faire relire)
+- **Génération** : la lettre est produite à la demande depuis la fiche, par la direction et le développement, dès que l'offre cible est saisie.
+- **Destinataire** : le contact source de l'opération. Pour une agence, la lettre porte « pour transmission au vendeur ».
+- **Signataire** : la personne connectée.
+- **Validité** : 10 jours (`immo_offre_validite_jours`).
+
+Le texte et l'en-tête sont dans Paramètres → Modèles. **Remplace l'en-tête « Votre société »** par vos coordonnées. Le texte par défaut est un modèle courant : fais-le relire par votre notaire ou votre avocat avant de l'envoyer.
+
+### D-036 : kanban des opérations (technique)
+- **Colonnes** : les 12 statuts. On déplace une carte à la souris, au doigt (appui long, pour garder le défilement) ou au clavier (Espace puis flèches), ou par le menu « Déplacer vers… » de la carte.
+- **Abandon** : passer en « Abandonné » demande un motif.
+- **Statuts réservés** : ceux de la direction sont grisés pour le développement, et la base les refuse de toute façon (D-017).
+- **Filtres** : ceux de la liste (ville, type, responsable, potentiel, recherche) s'appliquent aussi au kanban.
+
+### D-037 : export CSV lisible par Excel (technique)
+- **Format** : séparateur « ; », virgule décimale, UTF-8 avec BOM (les accents restent corrects).
+- **Contenu** : on exporte exactement ce que l'on voit : mêmes filtres et même tri que l'écran.
+- **Sécurité** : une cellule qui commence par « = », « + », « - » ou « @ » est neutralisée, pour qu'aucune formule ne s'exécute à l'ouverture.
+
+### D-038 : une fiche unique par contact (par défaut)
+À la création, si le **téléphone** (espaces, points et +33 ignorés) ou l'**email** existe déjà, l'application propose d'ouvrir la fiche existante. On peut tout de même créer la fiche en cochant « C'est une autre personne », par exemple pour deux personnes qui partagent le standard d'une agence. La fiche réunit :
+- les coordonnées et le suivi d'agence ;
+- tous les échanges, avec le dossier concerné ;
+- les dossiers liés : opérations apportées, lots achetés, demandes de rénovation, chantiers et fiche sous-traitant ;
+- l'historique des modifications.
+
+### D-039 : un échange avec une agence fait avancer son suivi (par défaut)
+Noter un échange avec une agence :
+- la passe de « À contacter » à « Contacté » ;
+- met à jour « dernier contact » et « premier appel », ce que fait la base ;
+- propose une prochaine relance 3 jours plus tard (`agence_relance_jours`) ;
+- crée cette relance, qui apparaît le jour venu dans « Relances du jour » du développement.
+
+### D-040 : RGPD, export et anonymisation (par défaut)
+Sur la fiche d'un contact, la direction seule peut faire deux choses :
+- **exporter** ses données, au format JSON : coordonnées, échanges et dossiers liés ;
+- l'**anonymiser**.
+
+L'anonymisation efface définitivement :
+- nom, prénom, téléphone, email et notes ;
+- le contenu des échanges ;
+- son nom dans le journal d'activité.
+
+La fiche est archivée. Les opérations et chantiers liés restent, sans données personnelles. Pour un professionnel (agence, notaire, banque, fournisseur, sous-traitant), le nom de la société est conservé. La règle est appliquée par la base : un autre rôle reçoit un refus.
+
+### D-041 : modèles de documents et de messages (par défaut)
+La direction modifie les textes dans Paramètres → Modèles : en-tête des documents, lettre d'offre et relances. Les mots entre accolades (`{prenom}`, `{prix_offre}`…) sont remplacés automatiquement. Chaque modification est tracée dans le journal.
+
+### D-042 : saisie conservée en cas d'erreur (technique)
+Quand un formulaire est refusé (doublon, champ manquant…), ce qui a été tapé reste en place pour être corrigé, au lieu d'être effacé. Un test refuse aussi tout fichier d'actions serveur qui exporterait autre chose que des fonctions : une telle erreur faisait planter les pages concernées.
+

@@ -31,7 +31,7 @@ export default async function PageComptesRendus() {
       {liste.length === 0 ? (
         <EtatVide Icone={NotebookPen} titre="Aucun compte rendu" description="Vos comptes rendus du soir apparaîtront ici." />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="relative overflow-x-auto rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

@@ -1,4 +1,6 @@
 import "server-only";
+import { echeancesProches, type Echeance } from "@/lib/calculs/echeances";
+import { aujourdhuiParis, date } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -18,6 +20,36 @@ function arrondi(n: number) {
   return Math.round(n * 10) / 10;
 }
 
+export type EcheanceOperation = Echeance & { ref: string; titre: string | null };
+
+/** « dans 3 j (12/12/2026) », « aujourd'hui », « en retard de 2 j ». */
+export function quandEcheance(e: Echeance): string {
+  if (e.joursRestants < 0) return `en retard de ${-e.joursRestants} j (${date(e.date)})`;
+  if (e.joursRestants === 0) return "aujourd'hui";
+  return `dans ${e.joursRestants} j (${date(e.date)})`;
+}
+
+/**
+ * Dates clés des opérations actives à surveiller (compromis, fin des conditions,
+ * acte, échéance de la prochaine action), selon le délai immo_alerte_echeance_jours.
+ */
+export async function lireEcheancesOperations(supabase: Client): Promise<EcheanceOperation[]> {
+  const delai = (await lireParametres()).valeur("immo_alerte_echeance_jours");
+  const { data } = await supabase
+    .from("operations_vue")
+    .select("ref, titre, statut, echeance, prochaine_action, date_compromis, date_fin_conditions, date_acte_achat")
+    .in("statut", ACTIVES)
+    .is("archived_at", null);
+  const aujourdhui = aujourdhuiParis();
+  return (data ?? [])
+    .flatMap((o) =>
+      o.ref && o.statut
+        ? echeancesProches({ ...o, statut: o.statut }, aujourdhui, delai).map((e) => ({ ...e, ref: o.ref ?? "", titre: o.titre }))
+        : [],
+    )
+    .sort((a, b) => a.joursRestants - b.joursRestants || a.ref.localeCompare(b.ref, "fr", { numeric: true }));
+}
+
 /**
  * Points d'attention du tableau de bord de la direction, à partir des règles
  * de la table `parametres`. Version simple de la phase 1 : la vue SQL `alertes`
@@ -29,7 +61,7 @@ export async function lireAlertes(supabase: Client): Promise<Alerte[]> {
   const joursAssurance = parametres.valeur("assurance_alerte_jours") ?? 30;
   const limiteAssurance = new Date(Date.now() + joursAssurance * 86_400_000).toISOString().slice(0, 10);
 
-  const [ops, chantiers, assurances, depenses, problemes] = await Promise.all([
+  const [ops, chantiers, assurances, depenses, problemes, echeances] = await Promise.all([
     supabase.from("operations_vue").select("ref, titre, ville, marge_pct, statut").in("statut", ACTIVES).is("archived_at", null),
     supabase.from("chantiers_vue").select("ref, nom, jours_retard, reste_budget, statut").neq("statut", "Terminé").is("archived_at", null),
     supabase
@@ -41,6 +73,7 @@ export async function lireAlertes(supabase: Client): Promise<Alerte[]> {
       .is("archived_at", null),
     supabase.from("depenses").select("id", { count: "exact", head: true }).eq("validation_statut", "En attente").is("archived_at", null),
     supabase.from("problemes").select("titre, chantier_id, chantiers_vue(ref)").eq("gravite", "Bloquante").neq("statut", "Résolu").is("archived_at", null),
+    lireEcheancesOperations(supabase),
   ]);
 
   const alertes: Alerte[] = [];
@@ -52,10 +85,21 @@ export async function lireAlertes(supabase: Client): Promise<Alerte[]> {
           gravite: "haute",
           titre: `${o.ref} : marge de ${arrondi(o.marge_pct).toLocaleString("fr-FR")} %`,
           detail: `Sous le minimum de ${margeMin} % · ${o.titre ?? ""}, ${o.ville ?? ""}`,
-          href: `/immobilier?q=${o.ref}`,
+          href: `/immobilier/${o.ref}`,
         });
       }
     }
+  }
+  // Seules les dates clés dépassées ou à 2 jours au plus remontent ici ; les autres
+  // sont sur la fiche de l'opération et sur le tableau de bord du développement.
+  for (const e of echeances.filter((x) => x.joursRestants <= 2)) {
+    alertes.push({
+      cle: `echeance-${e.ref}-${e.libelle}`,
+      gravite: "haute",
+      titre: `${e.ref} : ${e.libelle}`,
+      detail: `${quandEcheance(e)}${e.titre ? ` · ${e.titre}` : ""}`,
+      href: `/immobilier/${e.ref}`,
+    });
   }
   for (const c of chantiers.data ?? []) {
     if ((c.jours_retard ?? 0) > 0) {

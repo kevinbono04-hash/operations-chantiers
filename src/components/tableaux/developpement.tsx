@@ -1,8 +1,9 @@
-import { NotebookPen, Phone } from "lucide-react";
+import { CalendarClock, NotebookPen, Phone } from "lucide-react";
 import Link from "next/link";
 import { Pastille, TON_ETAPE_LEAD } from "@/components/commun/pastille";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { lireEcheancesOperations, quandEcheance } from "@/lib/alertes";
 import { date, euros, nombre } from "@/lib/format";
 import type { Profil } from "@/lib/session";
 import type { createClient } from "@/lib/supabase/server";
@@ -26,7 +27,7 @@ function aujourdHui() {
 export async function TableauDeveloppement({ supabase, profil }: { supabase: Client; profil: Profil }) {
   const jour = aujourdHui();
   const debutMois = `${jour.slice(0, 7)}-01`;
-  const [relances, agences, leads, objectifs, comptesRendus] = await Promise.all([
+  const [relances, agences, leads, objectifs, comptesRendus, echeances] = await Promise.all([
     supabase
       .from("relances")
       .select("id, objet_type, objet_id, date_prevue, modele")
@@ -36,7 +37,7 @@ export async function TableauDeveloppement({ supabase, profil }: { supabase: Cli
       .order("date_prevue"),
     supabase
       .from("agences")
-      .select("id, ref, prochaine_action, prochaine_date, statut, contacts(societe, prenom, nom, telephone)")
+      .select("id, ref, prochaine_action, prochaine_date, statut, contact_id, contacts(societe, prenom, nom, telephone)")
       .lte("prochaine_date", jour)
       .neq("statut", "Pas intéressé")
       .is("archived_at", null)
@@ -48,6 +49,7 @@ export async function TableauDeveloppement({ supabase, profil }: { supabase: Cli
       .select("appels, visites, analyses, devis, signatures, date_cr")
       .eq("profil_id", profil.id)
       .gte("date_cr", debutMois),
+    lireEcheancesOperations(supabase),
   ]);
 
   // Libellés des relances : référence du devis, ou nom de l'agence.
@@ -91,7 +93,9 @@ export async function TableauDeveloppement({ supabase, profil }: { supabase: Cli
           {(agences.data ?? []).map((a) => (
             <Ligne key={a.id}>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{a.contacts?.societe}</span>
+                <Link href={`/contacts/${a.contact_id}`} className="block truncate font-medium hover:underline">
+                  {a.contacts?.societe}
+                </Link>
                 <span className="block truncate text-xs text-muted-foreground">
                   {[a.contacts?.prenom, a.contacts?.nom].filter(Boolean).join(" ")} · {a.prochaine_action}
                 </span>
@@ -133,8 +137,26 @@ export async function TableauDeveloppement({ supabase, profil }: { supabase: Cli
           </Button>
         </Bloc>
 
-        <Bloc titre="Leads par étape" lien={{ href: "/renovation", libelle: "Rénovation" }} className="lg:col-span-3">
-          <div className="grid grid-cols-2 gap-2 py-1 sm:grid-cols-4 lg:grid-cols-8">
+        <Bloc titre="Échéances immobilier" compteur={echeances.length} lien={{ href: "/immobilier", libelle: "Immobilier" }}>
+          {echeances.length === 0 ? (
+            <p className="py-3 text-sm text-muted-foreground">Aucune date clé dans les prochains jours.</p>
+          ) : (
+            echeances.map((e) => (
+              <Ligne key={`${e.ref}-${e.libelle}`} href={`/immobilier/${e.ref}`}>
+                <CalendarClock className={e.joursRestants <= 2 ? "size-4 shrink-0 text-destructive" : "size-4 shrink-0 text-warning"} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">
+                    {e.ref} · {e.libelle}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">{quandEcheance(e)}</span>
+                </span>
+              </Ligne>
+            ))
+          )}
+        </Bloc>
+
+        <Bloc titre="Leads par étape" lien={{ href: "/renovation", libelle: "Rénovation" }} className="lg:col-span-2">
+          <div className="grid grid-cols-2 gap-2 py-1 sm:grid-cols-4">
             {ETAPES.map((etape) => {
               const liste = (leads.data ?? []).filter((l) => l.etape === etape);
               return (

@@ -107,3 +107,19 @@ export async function ajouterVille(_etat: Retour | undefined, formData: FormData
   revalidatePath("/parametres");
   return { ok: true, message: `${champs.data.nom} ajoutée.` };
 }
+
+const SchemaModele = z.object({
+  id: z.uuid(),
+  texte: z.string().trim().min(1, { error: "Le modèle ne peut pas être vide." }).max(8000),
+});
+
+/** Modifie le texte d'un modèle (lettre d'offre, en-tête, relances). Direction seulement (RLS). */
+export async function modifierModele(id: string, texte: string): Promise<Retour> {
+  const { supabase } = await exigerRole(["direction"]);
+  const champs = SchemaModele.safeParse({ id, texte });
+  if (!champs.success) return { ok: false, message: champs.error.issues[0]?.message ?? "Texte invalide." };
+  const { error, count } = await supabase.from("modeles_messages").update({ texte: champs.data.texte }, { count: "exact" }).eq("id", champs.data.id);
+  if (error || count === 0) return { ok: false, message: "Enregistrement refusé." };
+  revalidatePath("/parametres");
+  return { ok: true, message: "Modèle enregistré." };
+}

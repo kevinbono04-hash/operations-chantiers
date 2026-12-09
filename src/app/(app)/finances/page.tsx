@@ -77,7 +77,7 @@ export default async function PageFinances() {
           )}
         </Bloc>
         <Bloc titre="Factures" compteur={factures.data?.length ?? 0}>
-          <div className="-mx-4 overflow-x-auto">
+          <div className="relative -mx-4 overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>

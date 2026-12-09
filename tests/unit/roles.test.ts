@@ -81,7 +81,8 @@ describe("bouton « + » (actions rapides)", () => {
   it("l'exécution : photo, note, problème, dépense", () => {
     expect(actionsRapidesPour("execution")).toEqual(["photo", "note", "probleme", "depense"]);
   });
-  it("la direction a les 5 actions", () => {
-    expect(actionsRapidesPour("direction")).toHaveLength(5);
+  it("la direction a les 6 actions, le développement : dépense, contact, opération", () => {
+    expect(actionsRapidesPour("direction")).toHaveLength(6);
+    expect(actionsRapidesPour("developpement")).toEqual(["depense", "contact", "operation"]);
   });
 });

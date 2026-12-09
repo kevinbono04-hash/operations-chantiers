@@ -7,24 +7,24 @@ Barre d'onglets mobile + bouton + central,socle,must,yes,yes,source: nous ; livr
 PWA installable,socle,must,yes,yes,source: nous (Réa = applis natives) ; livré en phase 1
 Paramètres métier modifiables (table parametres),socle,must,yes,yes,source: nous ; livré en phase 1
 Mode clair et sombre,socle,should,yes,yes,source: nous ; livré en phase 1
-Création d'opération en 5 champs sans blocage,immobilier,must,yes,no,source: MaBrik (améliore) ; phase 2
-Calculateur en direct + pastilles de règles,immobilier,must,yes,no,source: MaBrik (adapte) ; phase 2
-Curseurs offre / revente / durée de portage,immobilier,should,yes,no,source: MaBrik ; phase 2
-Mini-calculateur du coût du financement,immobilier,should,yes,no,source: MaBrik ; phase 2
-Hypothèses par défaut réglables (notaire 3 % / frais de vente / crédit / TVA),immobilier,must,yes,no,source: MaBrik (adapte) ; Q2 validée ; phase 2
-Bénéfice et marge sans TVA / avec TVA (sur marge ou prix total),immobilier,must,yes,no,source: MaBrik (améliore) ; Q1 validée ; D-011 ; phase 2
-Kanban des 12 statuts (glisser-déposer),immobilier,must,yes,no,source: nous ; phase 2
-Barre d'avancement par phase,immobilier,should,yes,no,source: MaBrik ; D-008 ; phase 2
-Vue tableau filtrable + export CSV,immobilier,must,yes,no,source: MaBrik (filtres) ; phase 2
-Scénarios Prudent / Cible / Optimiste côte à côte,immobilier,must,yes,no,source: MaBrik + nous ; phase 2
-39 vérifications générées automatiquement,immobilier,must,yes,no,source: nous ; phase 2
-Dates clés + alertes d'échéance,immobilier,should,yes,no,source: MaBrik (améliore) ; phase 2
-Lettre d'offre d'achat PDF,immobilier,should,yes,no,source: MaBrik ; phase 2
-Lots de revente (division),immobilier,should,yes,partial,source: MaBrik ; validé (Q3 : au choix par opération) ; table en phase 1 et écran en phase 2
+Création d'opération en 5 champs sans blocage,immobilier,must,yes,yes,source: MaBrik (améliore) ; livré en phase 2 (D-030)
+Calculateur en direct + pastilles de règles,immobilier,must,yes,yes,source: MaBrik (adapte) ; livré en phase 2
+Curseurs offre / revente / durée de portage,immobilier,should,yes,yes,source: MaBrik ; livré en phase 2
+Mini-calculateur du coût du financement,immobilier,should,yes,yes,source: MaBrik ; livré en phase 2 (D-031 ; taux par défaut à définir)
+Hypothèses par défaut réglables (notaire 3 % / frais de vente / crédit / TVA),immobilier,must,yes,yes,source: MaBrik (adapte) ; Q2 validée ; livré en phase 2
+Bénéfice et marge sans TVA / avec TVA (sur marge ou prix total),immobilier,must,yes,yes,source: MaBrik (améliore) ; Q1 validée ; D-011 ; livré en phase 2
+Kanban des 12 statuts (glisser-déposer),immobilier,must,yes,yes,"source: nous ; livré en phase 2 (D-036 : souris, appui long, clavier ou menu)"
+Barre d'avancement par phase,immobilier,should,yes,yes,source: MaBrik ; D-008 ; livré en phase 2
+Vue tableau filtrable + export CSV,immobilier,must,yes,yes,source: MaBrik (filtres) ; livré en phase 2 (D-037)
+Scénarios Prudent / Cible / Optimiste côte à côte,immobilier,must,yes,yes,source: MaBrik + nous ; livré en phase 2 (D-032)
+39 vérifications générées automatiquement,immobilier,must,yes,partial,source: nous ; livré en phase 2 (D-033) ; liste type modifiable seulement dans la base pour l'instant
+Dates clés + alertes d'échéance,immobilier,should,yes,yes,source: MaBrik (améliore) ; livré en phase 2 (D-034)
+Lettre d'offre d'achat PDF,immobilier,should,yes,yes,source: MaBrik ; livré en phase 2 (D-035 ; texte à faire relire)
+Lots de revente (division),immobilier,should,yes,yes,source: MaBrik ; validé (Q3 : au choix par opération) ; livré en phase 2
 Champ société,hors-perimetre,could,yes,skip,MaBrik ; Q4 : pas besoin
-Agences : fiche + statut + prochaine action,crm,must,yes,no,source: nous ; phase 2
-Contacts : fiche unique avec tout l'historique,crm,must,yes,no,source: MaBrik (annuaire) + nous ; phase 2
-Interactions (appel / email / WhatsApp / visite),crm,must,yes,no,source: nous ; phase 2
+Agences : fiche + statut + prochaine action,crm,must,yes,partial,"source: nous ; livré en phase 2 (D-039) ; « biens transmis » saisi à la main, pas encore compté depuis les opérations"
+Contacts : fiche unique avec tout l'historique,crm,must,yes,yes,"source: MaBrik (annuaire) + nous ; livré en phase 2 (D-038, RGPD D-040)"
+Interactions (appel / email / WhatsApp / visite),crm,must,yes,yes,source: nous ; livré en phase 2
 Dossier bancaire PDF + Nos réalisations,immobilier,must,yes,no,source: MaBrik (améliore) ; phase 5
 Bilan réel face au prévisionnel,immobilier,should,yes,no,source: MaBrik ; phase 5
 Frise portefeuille des opérations,immobilier,could,yes,no,source: MaBrik ; phase 5

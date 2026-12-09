@@ -37,7 +37,7 @@ export function FiltresStatut({
   q?: string;
 }) {
   return (
-    <nav aria-label="Filtrer par statut" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+    <nav aria-label="Filtrer par statut" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
       {options.map((o) => {
         const params = new URLSearchParams();
         if (o.valeur) params.set("statut", o.valeur);

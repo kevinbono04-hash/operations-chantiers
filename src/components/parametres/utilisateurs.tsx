@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useTransition } from "react";
 import { toast } from "sonner";
 import { inviterUtilisateur, modifierMembre } from "@/app/actions/parametres";
 import { Pastille } from "@/components/commun/pastille";
+import { useActionFormulaire } from "@/components/commun/use-action-formulaire";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,9 +13,9 @@ import { Switch } from "@/components/ui/switch";
 import { LIBELLES_ROLES, ROLES, type Role } from "@/lib/roles";
 
 export function FormulaireInvitation() {
-  const [etat, action, enCours] = useActionState(inviterUtilisateur, undefined);
+  const [etat, envoyer, enCours] = useActionFormulaire(inviterUtilisateur, { viderSiOk: true });
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[1fr_1fr_12rem_auto] sm:items-end">
+    <form onSubmit={envoyer} className="grid gap-3 sm:grid-cols-[1fr_1fr_12rem_auto] sm:items-end">
       <div className="space-y-1.5">
         <Label htmlFor="invite-nom">Nom</Label>
         <Input id="invite-nom" name="nom" required className="h-10" autoComplete="off" />

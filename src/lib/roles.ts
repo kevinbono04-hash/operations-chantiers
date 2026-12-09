@@ -94,14 +94,29 @@ export function peutAcceder(role: Role, chemin: string): boolean {
   return entree ? entree.roles.includes(role) : false;
 }
 
-export type ActionRapide = "photo" | "note" | "probleme" | "depense" | "contact";
+export type ActionRapide = "photo" | "note" | "probleme" | "depense" | "contact" | "operation";
 
-export const ACTIONS_RAPIDES: Record<ActionRapide, { libelle: string; description: string; roles: readonly Role[] }> = {
+/** `lien` : page ouverte par l'action ; sans lien, l'action arrive dans une phase suivante. */
+export const ACTIONS_RAPIDES: Record<
+  ActionRapide,
+  { libelle: string; description: string; roles: readonly Role[]; lien?: string }
+> = {
   photo: { libelle: "Photo", description: "Prendre une photo de chantier", roles: ["direction", "execution", "sous_traitant"] },
   note: { libelle: "Note", description: "Écrire dans le journal de chantier", roles: ["direction", "execution"] },
   probleme: { libelle: "Problème", description: "Signaler un problème ou une réserve", roles: ["direction", "execution"] },
   depense: { libelle: "Dépense", description: "Proposer une dépense", roles: ["direction", "developpement", "execution"] },
-  contact: { libelle: "Appel ou contact", description: "Noter un appel ou créer un contact", roles: ["direction", "developpement"] },
+  contact: {
+    libelle: "Contact",
+    description: "Créer un contact ou une agence",
+    roles: ["direction", "developpement"],
+    lien: "/contacts/nouveau",
+  },
+  operation: {
+    libelle: "Opération",
+    description: "Créer une opération immobilière",
+    roles: ["direction", "developpement"],
+    lien: "/immobilier/nouvelle",
+  },
 };
 
 export function actionsRapidesPour(role: Role): ActionRapide[] {

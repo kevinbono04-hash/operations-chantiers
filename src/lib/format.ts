@@ -109,3 +109,17 @@ export function initiales(nom: string | null | undefined): string {
     .map((m) => m[0]?.toUpperCase() ?? "")
     .join("");
 }
+
+const formateurJourIso = new Intl.DateTimeFormat("en-CA", { timeZone: FUSEAU, year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** Date du jour à Paris, au format AAAA-MM-JJ (celui des champs date de la base). */
+export function aujourdhuiParis(maintenant: Date = new Date()): string {
+  return formateurJourIso.format(maintenant);
+}
+
+/** « 2026-12-09 » + 3 jours → « 2026-12-12 ». */
+export function plusJours(jourIso: string, jours: number): string {
+  const d = new Date(`${jourIso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + jours);
+  return d.toISOString().slice(0, 10);
+}

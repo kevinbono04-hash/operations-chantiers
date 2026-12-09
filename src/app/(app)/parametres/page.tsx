@@ -2,6 +2,7 @@ import { HardDrive } from "lucide-react";
 import type { Metadata } from "next";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
+import { ModeleEditable } from "@/components/parametres/modeles";
 import { RegleEditable } from "@/components/parametres/regle";
 import { FormulaireInvitation, LigneMembre } from "@/components/parametres/utilisateurs";
 import { FormulaireVille } from "@/components/parametres/villes";
@@ -16,10 +17,11 @@ const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-
 
 export default async function PageParametres() {
   const { supabase, profil } = await exigerAcces("/parametres");
-  const [parametres, membres, villes] = await Promise.all([
+  const [parametres, membres, villes, modeles] = await Promise.all([
     supabase.from("parametres").select("cle, valeur, unite, description, categorie, ordre").order("ordre"),
     supabase.from("profiles").select("id, nom, email, role, actif").is("archived_at", null).order("nom"),
     supabase.from("villes").select("id, nom, secteur").is("archived_at", null).order("ordre"),
+    supabase.from("modeles_messages").select("id, code, nom, canal, texte").is("archived_at", null).order("canal").order("nom"),
   ]);
   const secteurs = [...new Set((villes.data ?? []).map((v) => v.secteur))];
 
@@ -31,6 +33,7 @@ export default async function PageParametres() {
           <TabsTrigger value="regles">Règles</TabsTrigger>
           <TabsTrigger value="equipe">Équipe</TabsTrigger>
           <TabsTrigger value="villes">Villes</TabsTrigger>
+          <TabsTrigger value="modeles">Modèles</TabsTrigger>
           <TabsTrigger value="stockage">Stockage</TabsTrigger>
         </TabsList>
 
@@ -109,6 +112,20 @@ export default async function PageParametres() {
               </Card>
             ))}
           </div>
+        </TabsContent>
+
+        <TabsContent value="modeles" className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Textes des documents et des relances. Les mots entre accolades, comme {"{prenom}"} ou {"{prix_offre}"}, sont remplacés
+            automatiquement ; gardez-les tels quels.
+          </p>
+          <Card className="gap-0 py-0">
+            <CardContent className="divide-y px-4">
+              {(modeles.data ?? []).map((m) => (
+                <ModeleEditable key={m.id} id={m.id} nom={m.nom} canal={m.canal} texte={m.texte} />
+              ))}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="stockage">

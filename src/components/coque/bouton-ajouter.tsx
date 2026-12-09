@@ -1,6 +1,7 @@
 "use client";
 
-import { Camera, Phone, Plus, Receipt, StickyNote, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Building2, Camera, Phone, Plus, Receipt, StickyNote, TriangleAlert, type LucideIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,19 +15,20 @@ const ICONES_ACTIONS: Record<ActionRapide, LucideIcon> = {
   probleme: TriangleAlert,
   depense: Receipt,
   contact: Phone,
+  operation: Building2,
 };
 
 // Chaque action rapide arrive avec sa phase de construction (CLAUDE.md §10).
-const PHASE: Record<ActionRapide, string> = {
+const PHASE: Partial<Record<ActionRapide, string>> = {
   photo: "phase 3 (chantiers)",
   note: "phase 3 (chantiers)",
   probleme: "phase 3 (chantiers)",
   depense: "phase 4 (finances)",
-  contact: "phase 2 (contacts)",
 };
 
 export function BoutonAjouter({ actions, variante = "rond" }: { actions: ActionRapide[]; variante?: "rond" | "bouton" }) {
   const [ouvert, setOuvert] = useState(false);
+  const router = useRouter();
   if (actions.length === 0) return null;
   return (
     <Sheet open={ouvert} onOpenChange={setOuvert}>
@@ -60,7 +62,9 @@ export function BoutonAjouter({ actions, variante = "rond" }: { actions: ActionR
                 type="button"
                 onClick={() => {
                   setOuvert(false);
-                  toast.info(`${ACTIONS_RAPIDES[a].libelle} : disponible en ${PHASE[a]}.`);
+                  const lien = ACTIONS_RAPIDES[a].lien;
+                  if (lien) router.push(lien);
+                  else toast.info(`${ACTIONS_RAPIDES[a].libelle} : disponible en ${PHASE[a] ?? "phase suivante"}.`);
                 }}
                 className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-center text-sm font-medium transition-colors hover:bg-accent active:scale-[0.98]"
               >
