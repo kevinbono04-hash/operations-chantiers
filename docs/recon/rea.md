@@ -126,4 +126,4 @@ F06 Inviter un client sur le projet
 
 ## Hors périmètre (on ne reprend pas)
 
-Marque blanche, lien de paiement en ligne, intégration Sellsy, accès API, invités clients illimités (à étudier plus tard, voir la fusion), signature électronique.
+Marque blanche, lien de paiement en ligne, intégration Sellsy, accès API, accès des clients (inutile : l'outil ne sert qu'à nous), signature électronique.

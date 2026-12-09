@@ -69,6 +69,7 @@ La marque, les noms, les logos et les textes restent **les nôtres**. On s'inspi
 | Sécurité | Row Level Security sur **toutes** les tables |
 | Hébergement | Cloudflare (gratuit) via OpenNext ; en développement : `localhost` |
 | Mobile | PWA installable, appareil photo natif via `<input capture>`, file d'attente hors-ligne pour les photos et les notes (IndexedDB) |
+| Temps réel | Supabase Realtime (inclus dans l'offre gratuite) : dépenses proposées, photos, problèmes et alertes apparaissent sur les autres écrans sans recharger |
 | Graphiques | Recharts |
 | Planning | Gantt léger fait maison (pas de librairie payante) |
 | PDF | `@react-pdf/renderer` |
@@ -87,8 +88,8 @@ Contraintes liées au budget à 0 € :
 | Rôle | Voit | Peut faire |
 |---|---|---|
 | **direction** | Tout | Tout, dont la validation des dépenses au-dessus du seuil, les décisions d'achat et les paramètres |
-| **developpement** | Prospection, opérations, leads, contacts ; chantiers en lecture seule, sans les marges | Créer et modifier des leads, agences, opérations et visites ; remplir son compte rendu |
-| **execution** | Uniquement **ses** chantiers ; aucune marge, aucun prix de vente | Photos, notes, tâches (statut), dépenses (saisie), signalement de problèmes, compte rendu |
+| **developpement** | Prospection, opérations, leads, contacts ; chantiers en lecture seule, sans les marges | Créer et modifier des leads, agences, opérations et visites ; proposer des dépenses sur ses opérations ; remplir son compte rendu |
+| **execution** | Uniquement **ses** chantiers ; aucune marge, aucun prix de vente | Photos, notes, tâches (statut), dépenses (proposition), signalement de problèmes, compte rendu |
 | **sous_traitant** (phase 3) | Uniquement ses tâches et les documents partagés | Changer le statut de ses tâches, ajouter des photos |
 
 Les invitations se font par email, depuis Paramètres, par la direction.
@@ -118,6 +119,7 @@ Toutes les tables ont les colonnes `created_at`, `updated_at`, `created_by` et `
     - revente nette = revente FAI − frais de vente
     - bénéfice = revente nette − coût total
     - marge % = bénéfice / coût total
+    - **double lecture sans TVA / avec TVA** (décision du 09/12/2026) : le bénéfice et la marge sont affichés dans les deux cas. Colonne « avec TVA » : régime au choix par opération, TVA sur marge (par défaut) ou TVA sur prix total, au taux `tva_taux` ; la TVA due est retirée du bénéfice. Les formules exactes sont dans `docs/decisions.md` (D-011).
     - capital nécessaire = apport (ou coût total − financement bancaire, si renseigné)
   - **statuts** : Nouveau → À chiffrer → Analysé → Visité → Offre faite → Offre acceptée → Compromis → Acheté → En travaux → En vente → Vendu | Abandonné
 - **verifications** : operation_id, catégorie, point à vérifier, statut (À vérifier / OK / Problème / Sans objet), responsable, document de preuve (media_id), notes. **Modèle de 39 points** créé automatiquement à la création d'une opération :
@@ -172,7 +174,7 @@ Toutes les tables ont les colonnes `created_at`, `updated_at`, `created_by` et `
 - **sous_traitants** : contact_id, métier(s), zone, assurance décennale reçue (booléen), date d'expiration de l'assurance, Kbis, base tarifaire, qualité (1 à 5), réactivité (1 à 5), disponibilité, statut (À qualifier / Validé / À éviter), notes
 
 ### Finances
-- **depenses** : chantier_id, lot_id, fournisseur_id, date, libellé, montant HT, TVA, TTC, statut (Engagé / Payé), justificatif (media_id), validation requise (si le montant dépasse le seuil), validée par (2 validations de la direction si le montant dépasse le seuil)
+- **depenses** : chantier_id ou operation_id, lot_id, fournisseur_id, date, libellé, montant HT, TVA, TTC, statut (Engagé / Payé), justificatif (media_id), proposée par (tout rôle, dans son périmètre), validation requise (si le montant dépasse le seuil), validée par (**une seule** personne de la direction, décision du 09/12/2026)
 - **factures** : chantier_id, client_id, ref, type (Acompte / Situation / Solde), montant HT et TTC, émise le, échéance, statut
 - **encaissements** : facture_id, date, montant, moyen de paiement
 
@@ -196,10 +198,14 @@ Toutes les tables ont les colonnes `created_at`, `updated_at`, `created_by` et `
 | `immo_benefice_min` | 70 000 € | Alerte en dessous |
 | `immo_duree_max_mois` | 12 | Alerte au-dessus |
 | `immo_apport_max` | à définir | Alerte au-dessus |
+| `immo_frais_notaire_pct` | 3 % du prix d'achat | Hypothèse par défaut : pré-remplit les frais de notaire, modifiable sur chaque opération |
+| `immo_frais_vente_pct` | 3 % de la revente FAI (à confirmer) | Hypothèse par défaut : pré-remplit les frais de vente, modifiable sur chaque opération |
+| `immo_taux_credit_annuel` | à définir | Hypothèse par défaut du mini-calculateur de financement |
+| `tva_taux` | 20 % | Taux utilisé pour la lecture « avec TVA » des opérations |
 | `reno_marge_min` | 20 % | Alerte sur un devis en dessous ; l'envoi du devis exige une confirmation |
 | `reno_delai_devis_h` | 72 | Compte à rebours sur le lead dès que la visite est faite ; alerte s'il est dépassé |
 | `chantiers_simultanes_max` | 2 | Avertissement au passage d'un 3e chantier « En cours » |
-| `seuil_validation_depense_ht` | 1 500 € | Une dépense au-dessus reste « En attente » jusqu'à la validation des 2 directeurs |
+| `seuil_validation_depense_ht` | 1 500 € | Une dépense proposée au-dessus reste « En attente » jusqu'à la validation de **la** direction (une seule validation) ; à 0 €, toutes les dépenses passent en validation |
 | `acompte_min` | 30 % | Le démarrage d'un chantier est bloqué tant que l'acompte n'est pas encaissé (la direction peut forcer) |
 | `assurance_alerte_jours` | 30 | Alerte quand l'assurance d'un sous-traitant arrive à expiration |
 
@@ -214,6 +220,7 @@ Toutes les tables ont les colonnes `created_at`, `updated_at`, `created_by` et `
 5. Chaque soir à 18 h : un brouillon de compte rendu prérempli avec l'activité du jour est créé pour chaque utilisateur actif.
 6. Alertes recalculées en continu (vue `alertes`) : règles non respectées, échéances dépassées, tâches bloquées, assurances qui expirent, dépenses en attente, stockage presque plein.
 7. Notifications dans l'application (cloche) ; les notifications push PWA viendront plus tard.
+8. Mises à jour en temps réel (Supabase Realtime) : quand quelqu'un propose une dépense, ajoute une photo ou signale un problème, les écrans des personnes concernées se mettent à jour sans recharger.
 
 ---
 
@@ -324,7 +331,7 @@ Le tableau de bord doit être spectaculaire dès le premier lancement.
 | **1** | Socle : projet, Supabase, authentification, rôles, RLS, mise en page, navigation desktop et mobile, paramètres, données de démonstration | Je me connecte avec chacun des 4 rôles et je vois des menus différents |
 | **2** | Immobilier : opérations, calculateur, kanban, vérifications, scénarios, contacts, agences | Je crée une opération et la marge se calcule en direct |
 | **3** | Chantiers : chantiers, lots, tâches, Gantt, photos mobiles (compression et hors-ligne), journal, problèmes | Depuis mon téléphone, j'ajoute une photo en 2 clics, et elle apparaît sur le tableau de bord de la direction |
-| **4** | Rénovation et finances : leads, visite technique, devis et PDF, dépenses avec validation, factures, encaissements | Une dépense de 2 000 € HT attend les 2 validations |
+| **4** | Rénovation et finances : leads, visite technique, devis et PDF, dépenses avec validation, factures, encaissements | Une dépense de 2 000 € HT proposée depuis un téléphone attend la validation de la direction et apparaît aussitôt sur son écran |
 | **5** | Pilotage : tableaux de bord par rôle, alertes, automatisations, relances, comptes rendus, objectifs, rapports PDF | Toutes les règles de la section 5 déclenchent une alerte |
 | **6** | Serveur MCP, export CSV, déploiement sur Cloudflare, tâche planifiée qui empêche la pause, README | L'application est accessible par lien depuis un téléphone, et Claude répond à « état du chantier CH-002 » |
 

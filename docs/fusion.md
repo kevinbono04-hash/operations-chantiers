@@ -6,7 +6,7 @@ Date : 09/12/2026. Ce document s'appuie sur [`recon/mabrik.md`](recon/mabrik.md)
 
 - **MaBrik** est très bon pour **décider d'un achat** : une seule saisie alimente la simulation, l'offre, le dossier bancaire et le bilan. Il est faible **sur le terrain** : aucune appli mobile, aucun vrai suivi de chantier, aucune prospection d'agences.
 - **Réa** est très bon **sur le chantier** : tâches par lot, planning qui se décale tout seul, photos annotées, réserves sur plan, devis en 2 colonnes coût / prix. Il est faible **hors ligne**, sur les comptes rendus, et il ne connaît pas l'achat-revente.
-- **Notre plateforme** prend le meilleur des deux et ajoute ce qu'aucun des deux ne fait : **le lien automatique opération ↔ chantier**, les **contrôles** (39 vérifications, 23 points de visite, règles d'alerte, double validation des dépenses), la **prospection** (agences, relances, comptes rendus du soir) et des **droits par rôle** qui cachent les marges à ceux qui n'ont pas à les voir.
+- **Notre plateforme** prend le meilleur des deux et ajoute ce qu'aucun des deux ne fait : **le lien automatique opération ↔ chantier**, les **contrôles** (39 vérifications, 23 points de visite, règles d'alerte, validation des dépenses), la **prospection** (agences, relances, comptes rendus du soir) et des **droits par rôle** qui cachent les marges à ceux qui n'ont pas à les voir.
 
 ### Ce que la fusion change par rapport au CLAUDE.md
 
@@ -63,10 +63,10 @@ Aucun de ces ajouts ne coûte d'argent ni n'alourdit les parcours terrain. Si tu
 | Cycle de vie | Statut (À l'étude / En cours / Terminée / Abandonnée) + étapes (Simulation, Offre, Notaire achat, Urbanisme, Travaux, Commercialisation, Notaire vente) | — | Nos 12 statuts en kanban (glisser-déposer) **+ une barre d'avancement par phase** (Étude, Achat, Travaux, Vente) | **On adapte** | 2 |
 | Calculateur | 4 blocs (acquisition, dépenses, financement, revente) ; formule du % non publique | — | Formules écrites et **testées** (section 4) ; curseurs sur l'offre, la revente **et la durée de portage** ; pastilles vertes ou rouges selon les règles | **On adapte** | 2 |
 | Coût du financement | Calculé au réel : commission, intérêts × durée, frais (dossier, hypothèque, assurance) | — | Un champ « financement » + un **mini-calculateur facultatif** (montant, taux, durée, frais) qui le remplit | **On améliore** | 2 |
-| Frais de notaire | Calcul « au réel » | — | Pré-remplis avec un **% paramétrable** (voir Q2), toujours modifiables | **On adapte** | 2 |
-| TVA immobilière | TVA sur marge ou sur le prix total, TVA récupérable | — | Absente du CLAUDE.md → **question Q1** | **On adapte** (selon ta réponse) | 2 |
+| Frais de notaire et autres taux | Calcul « au réel » | — | **Hypothèses par défaut** réglables dans Paramètres (notaire 3 %, frais de vente, taux de crédit, TVA), toujours modifiables sur l'opération (réponse Q2) | **On adapte** | 2 |
+| TVA immobilière | TVA sur marge ou sur le prix total, TVA récupérable | — | **Double lecture : bénéfice sans TVA / avec TVA**, régime choisi sur l'opération (réponse Q1, formules en D-011) | **On améliore** | 2 |
 | Scénarios | Comparaison de plusieurs hypothèses | — | Prudent / Cible / Optimiste, **côte à côte**, chacun avec ses pastilles de règles | **On reprend** + on améliore | 2 |
-| Lots de revente (division) | Lots avec pondération des coûts, statut par lot | — | Revente globale ; lots en option → **question Q3** | **On adapte** | 2 (si oui) |
+| Lots de revente (division) | Lots avec pondération des coûts, statut par lot | — | Revente globale ; lots en option → **question Q3** (reformulée plus bas) | **On adapte** | 2 (si oui) |
 | Vérifications avant achat | Étapes Notaire et Urbanisme seulement | — | **39 points** créés automatiquement, barre de progression, preuve jointe | **À nous** | 2 |
 | Échéances | Signatures, conditions suspensives, autorisations, actes | — | Un seul champ « échéance » → **dates clés** + alertes avant la date | **On améliore** | 2 |
 | Offre d'achat | Lettre générée avec des modèles et des conditions suspensives | — | **Lettre d'offre en PDF** depuis l'opération (modèle modifiable dans Paramètres) | **On reprend** | 2 |
@@ -76,7 +76,7 @@ Aucun de ces ajouts ne coûte d'argent ni n'alourdit les parcours terrain. Si tu
 | Planning global | Planning macro : une ligne par opération, couleurs par phase | — | Frise « portefeuille » dans Immobilier | **On reprend** | 5 |
 | Agences et apporteurs | Annuaire de contacts filtrable | — | Fiche agence (statut, résultat, biens transmis, prochaine action), relance à J+3 | **À nous** | 2 |
 | Estimation (données publiques DVF, INSEE, cadastre) | Comparables, prix au m², fiche quartier | — | Prix au m² simple en V1 | **On écarte** en V1 (plus tard possible : les données DVF sont gratuites) | après 6 |
-| Multi-sociétés | Profils (SAS, SCI…) rattachés aux opérations | — | **Question Q4** | **On adapte** | 2 |
+| Multi-sociétés | Profils (SAS, SCI…) rattachés aux opérations | — | Pas besoin (réponse Q4) | **On écarte** | — |
 | Commercialisation (annonces, site web, newsletters, visites acquéreurs) | Oui, en options payantes | — | Seulement le statut « En vente » et les photos | **On écarte** (outil interne) | — |
 | Trésorerie, synchronisation bancaire, comptabilité | Oui | — | Encaissements et dépenses saisis ; export CSV pour le comptable | **On écarte** (API bancaires payantes) | — |
 
@@ -109,10 +109,10 @@ Aucun de ces ajouts ne coûte d'argent ni n'alourdit les parcours terrain. Si tu
 | Problèmes et réserves | — | Réserves pointées sur un plan, suivi de la levée | Gravité, photos, statut + **repère facultatif sur un plan** | **On améliore** | 4 |
 | Rapport de chantier | — | Compte rendu pré-formaté, « depuis le dernier CR », présents et absents | Rapport hebdomadaire en PDF : avancement, photos **depuis le dernier rapport**, problèmes, budget (sans les marges pour l'exécution) | **On reprend** | 5 |
 | Avancement | Barres par phase (opération) | Statut ou % par tâche | Avancement prévu (selon les dates) et réel (pondéré par la durée), écart, jours de retard | **On améliore** | 3 |
-| Dépenses | Dépenses face au budget | Suivi des paiements | Engagé ou payé, justificatif photo, **double validation de la direction au-dessus de 1 500 € HT** | **On améliore** | 4 |
+| Dépenses | Dépenses face au budget | Suivi des paiements | **Proposées par chacun** selon son poste (chantier ou opération), justificatif photo, **validation par une seule personne de la direction** au-dessus de 1 500 € HT, mise à jour **en temps réel** sur les autres écrans (réponse Q6) | **On améliore** | 4 |
 | Facturation | — | Acompte, situations, solde | Factures (acompte, situation, solde) et encaissements ; le démarrage est **bloqué tant que 30 % d'acompte n'est pas encaissé** | **On reprend** + **à nous** | 4 |
 | Fournitures | — | Liste avec photo et fiche technique | — | **On écarte** en V1 (plus tard possible) | — |
-| Accès client | — | Invités gratuits (clients, partenaires) | **Question Q5** | **On écarte** en V1 | — |
+| Accès client | — | Invités gratuits (clients, partenaires) | Pas besoin : l'outil ne sert qu'à nous (réponse Q5) | **On écarte** | — |
 | Visibilité des notes | — | Destinataires choisis pour chaque commentaire | Note visible par l'« équipe » ou par la « direction seulement » | **On adapte** | 3 |
 
 ## E. Pilotage et outils transverses
@@ -144,18 +144,16 @@ Les clics de MaBrik et de Réa sont **estimés** à partir de leurs tutoriels (v
 
 ---
 
-## Questions métier pour toi
+## Questions métier : tes réponses (09/12/2026)
 
-Chaque question a une **réponse par défaut** : si tu réponds simplement « go », j'applique les défauts et je les note dans [`decisions.md`](decisions.md). Tu pourras changer d'avis plus tard : tous ces réglages restent modifiables.
-
-| # | Question | Pourquoi je la pose | Défaut si tu ne réponds pas |
+| # | Question | Ta réponse | Ce qui est retenu |
 |---|---|---|---|
-| **Q1** | Tes reventes sont-elles **sans TVA** (biens anciens) ou t'arrive-t-il de vendre avec **TVA sur marge** (terrain à bâtir) ou **sur le prix total** (rénovation lourde assimilée à du neuf) ? | MaBrik en fait un point central : la TVA peut réduire fortement la marge. Le CLAUDE.md n'en parle pas. | Un champ « Régime de TVA » sur l'opération, réglé sur **Aucune** par défaut. Les options « sur marge » et « sur prix total » calculent la TVA due et la retirent du bénéfice. |
-| **Q2** | Quel **taux de frais de notaire** pré-remplir à l'achat ? | Frais réduits en marchand de biens (engagement de revendre sous 5 ans) contre droit commun (environ 7 à 8 %). | Paramètre `immo_frais_notaire_pct` = **3 %**, modifiable par opération (à confirmer avec ton notaire). |
-| **Q3** | Faites-vous des **divisions** (un achat revendu en plusieurs lots) assez souvent pour suivre **chaque lot** (prix, statut, acheteur) ? | MaBrik gère des lots, avec la répartition des coûts. | **Non en V1** : une revente globale par opération. Le suivi par lot s'ajoute en phase 2 si tu réponds oui. |
-| **Q4** | Utilisez-vous **plusieurs sociétés** (SAS, SCI…) pour porter les opérations et les chantiers ? | MaBrik rattache chaque opération à une société (trésorerie et dossier bancaire). | Un champ « Société » (liste gérée dans Paramètres) sur les opérations et les chantiers. |
-| **Q5** | Veux-tu un jour donner à tes **clients de rénovation** un lien de suivi (photos et avancement, sans les prix) ? | Réa invite les clients gratuitement. | **Pas en V1** ; à reconsidérer après la phase 6. |
-| **Q6** | La règle de dépense au-dessus du seuil exige **2 validations de la direction**. Êtes-vous bien **deux directeurs** ? | Les données de démonstration prévoient « 4 utilisateurs, un par rôle », donc un seul directeur : le test de la phase 4 serait impossible. | Les données de démo comptent **5 utilisateurs (2 directeurs)**. Si un seul directeur est actif, sa validation suffit, avec une mention « validation unique ». |
+| **Q1** | TVA à la revente | « Une visibilité avec et sans TVA » | Chaque opération affiche le bénéfice **sans TVA** et **avec TVA** (TVA sur marge par défaut, ou sur prix total). Formules et exemple chiffré dans [`decisions.md`](decisions.md) (D-011). |
+| **Q2** | Frais de notaire | « 3 %, modifiable, et pas seulement pour le notaire » | Tous les taux par défaut sont réglables dans Paramètres et modifiables sur chaque opération (D-012). Frais de vente mis à 3 % aussi : **à confirmer**. |
+| **Q3** | Divisions | Question pas claire | Reformulée : veux-tu suivre **chaque lot revendu** (par exemple 3 appartements issus d'une maison) avec son prix et son statut, ou **un seul montant de revente** ? Par défaut, un seul montant (D-013). |
+| **Q4** | Plusieurs sociétés | Pas besoin | Pas de champ « Société ». |
+| **Q5** | Accès client | L'application ne sert qu'à nous | Pas d'accès client. |
+| **Q6** | Validation des dépenses | Une seule personne valide ; chacun propose selon son poste ; mise à jour sur les autres écrans | Validation unique par la direction au-dessus du seuil, propositions par tous les rôles, **temps réel** (D-014). |
 
 ---
 

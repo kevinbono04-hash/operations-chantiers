@@ -11,8 +11,8 @@ Création d'opération en 5 champs sans blocage,immobilier,must,yes,no,source: M
 Calculateur en direct + pastilles de règles,immobilier,must,yes,no,source: MaBrik (adapte) ; phase 2
 Curseurs offre / revente / durée de portage,immobilier,should,yes,no,source: MaBrik ; phase 2
 Mini-calculateur du coût du financement,immobilier,should,yes,no,source: MaBrik ; phase 2
-Frais de notaire pré-remplis par % paramétrable,immobilier,should,yes,no,source: MaBrik (adapte) ; Q2 ; phase 2
-Régime de TVA de l'opération,immobilier,should,yes,no,source: MaBrik ; Q1 ; phase 2
+Hypothèses par défaut réglables (notaire 3 % / frais de vente / crédit / TVA),immobilier,must,yes,no,source: MaBrik (adapte) ; Q2 validée ; phase 2
+Bénéfice et marge sans TVA / avec TVA (sur marge ou prix total),immobilier,must,yes,no,source: MaBrik (améliore) ; Q1 validée ; D-011 ; phase 2
 Kanban des 12 statuts (glisser-déposer),immobilier,must,yes,no,source: nous ; phase 2
 Barre d'avancement par phase,immobilier,should,yes,no,source: MaBrik ; D-008 ; phase 2
 Vue tableau filtrable + export CSV,immobilier,must,yes,no,source: MaBrik (filtres) ; phase 2
@@ -20,8 +20,8 @@ Scénarios Prudent / Cible / Optimiste côte à côte,immobilier,must,yes,no,sou
 39 vérifications générées automatiquement,immobilier,must,yes,no,source: nous ; phase 2
 Dates clés + alertes d'échéance,immobilier,should,yes,no,source: MaBrik (améliore) ; phase 2
 Lettre d'offre d'achat PDF,immobilier,should,yes,no,source: MaBrik ; phase 2
-Lots de revente (division),immobilier,could,yes,no,source: MaBrik ; seulement si Q3 = oui
-Champ société,immobilier,should,yes,no,source: MaBrik ; Q4 ; phase 2
+Lots de revente (division),immobilier,could,yes,no,source: MaBrik ; seulement si Q3 = oui (reformulée)
+Champ société,hors-perimetre,could,yes,skip,MaBrik ; Q4 : pas besoin
 Agences : fiche + statut + prochaine action,crm,must,yes,no,source: nous ; phase 2
 Contacts : fiche unique avec tout l'historique,crm,must,yes,no,source: MaBrik (annuaire) + nous ; phase 2
 Interactions (appel / email / WhatsApp / visite),crm,must,yes,no,source: nous ; phase 2
@@ -51,7 +51,8 @@ Bibliothèque de prix,renovation,must,yes,no,source: Réa ; phase 4
 Devis PDF à notre en-tête,renovation,must,yes,no,source: Réa ; phase 4
 Lead Signé crée le chantier,renovation,must,yes,no,source: nous ; phase 4
 Avenants,renovation,could,yes,no,source: Réa ; phase 4
-Dépenses + double validation au-dessus du seuil,finances,must,yes,no,source: nous ; phase 4
+Dépenses proposées par tous les rôles + validation unique au-dessus du seuil,finances,must,yes,no,source: nous ; Q6 validée ; D-014 ; phase 4
+Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,no,source: Q6 ; phase 1 (socle) puis 4
 Factures acompte / situation / solde + encaissements,finances,must,yes,no,source: Réa ; phase 4
 Blocage du démarrage sans acompte,finances,must,yes,no,source: nous ; phase 4
 Sous-traitants notés + alerte assurance,pilotage,must,yes,no,source: nous ; phase 4
@@ -69,5 +70,5 @@ Synchronisation bancaire et comptabilité,hors-perimetre,could,yes,skip,MaBrik ;
 Estimation automatique DVF / INSEE / cadastre,hors-perimetre,could,yes,skip,MaBrik ; après la phase 6
 Calcul en ouvrage,hors-perimetre,could,yes,skip,Réa ; trop complexe pour la V1
 Fournitures avec fiche technique,hors-perimetre,could,yes,skip,Réa ; plus tard
-Accès client en lecture seule,hors-perimetre,could,yes,skip,Réa ; Q5
+Accès client en lecture seule,hors-perimetre,could,yes,skip,Réa ; Q5 : l'outil ne sert qu'à nous
 Marque blanche / lien de paiement / intégration Sellsy,hors-perimetre,could,yes,skip,Réa ; sans objet
