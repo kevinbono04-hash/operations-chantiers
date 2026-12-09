@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Columns2, PenLine, Undo2 } from "lucide-react";
+import { Camera, Columns2, Images, PenLine, Undo2 } from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { modifierPhoto } from "@/app/actions/chantiers";
@@ -44,7 +44,7 @@ export function Galerie({
   lots: { id: string; nom: string }[];
   terrain: boolean;
 }) {
-  const { prendrePhoto, cibles } = usePhotos();
+  const { prendrePhoto, choisirPhotos, cibles } = usePhotos();
   const [filtres, setFiltres] = useState<{ lot: string; zone: string; etiquette: string; jour: string }>({ lot: "", zone: "", etiquette: "", jour: "" });
   const [ouverte, setOuverte] = useState<PhotoChantier | null>(null);
   const [details, setDetails] = useState<PhotoChantier | null>(null);
@@ -61,9 +61,14 @@ export function Galerie({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-2">
         {terrain && cible && (
-          <Button className="h-11 gap-2" onClick={() => prendrePhoto(cible)}>
-            <Camera className="size-4" aria-hidden="true" /> Ajouter une photo
-          </Button>
+          <>
+            <Button className="h-11 gap-2" onClick={() => prendrePhoto(cible)}>
+              <Camera className="size-4" aria-hidden="true" /> Ajouter une photo
+            </Button>
+            <Button variant="outline" className="h-11 gap-2" onClick={() => choisirPhotos(cible)}>
+              <Images className="size-4" aria-hidden="true" /> Photothèque
+            </Button>
+          </>
         )}
         {paires.length > 0 && (
           <Button variant="outline" className="h-11 gap-2" aria-pressed={comparer} onClick={() => setComparer((c) => !c)}>

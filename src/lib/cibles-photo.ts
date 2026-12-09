@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { dossierChantier } from "@/lib/photos";
 import type { CiblePhoto } from "@/lib/photos-navigateur";
 import type { Profil } from "@/lib/session";
 import type { Database } from "@/lib/supabase/database.types";
@@ -17,7 +18,7 @@ export async function ciblesPhoto(supabase: SupabaseClient<Database>, profil: Pr
       .neq("statut", "Terminée")
       .order("debut");
     return (data ?? []).map((t) => ({
-      chantierId: t.chantier_id,
+      dossier: dossierChantier(t.chantier_id),
       chantierRef: t.chantiers_vue?.ref ?? "",
       objetType: "tache" as const,
       objetId: t.id,
@@ -36,5 +37,5 @@ export async function ciblesPhoto(supabase: SupabaseClient<Database>, profil: Pr
   return (data ?? [])
     .filter((c): c is typeof c & { id: string; ref: string } => !!c.id && !!c.ref)
     .sort((a, b) => ordre.indexOf(a.statut ?? "") - ordre.indexOf(b.statut ?? "") || a.ref.localeCompare(b.ref))
-    .map((c) => ({ chantierId: c.id, chantierRef: c.ref, objetType: "chantier" as const, objetId: c.id, libelle: `${c.ref} · ${c.nom ?? ""}` }));
+    .map((c) => ({ dossier: dossierChantier(c.id), chantierRef: c.ref, objetType: "chantier" as const, objetId: c.id, libelle: `${c.ref} · ${c.nom ?? ""}` }));
 }

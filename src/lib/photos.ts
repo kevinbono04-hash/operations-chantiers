@@ -16,9 +16,13 @@ export function dimensionsCibles(largeur: number, hauteur: number, max: number):
   };
 }
 
-/** Chemin de rangement dans le bucket « photos » (verrouillé par la base, migration 000013). */
-export function cheminsPhoto(chantierId: string, identifiant: string): { photo: string; miniature: string } {
-  const base = `chantiers/${chantierId}/${identifiant}`;
+/** Dossiers du bucket « photos » (verrouillés par la base, migrations 000013 et 000014). */
+export const dossierChantier = (chantierId: string) => `chantiers/${chantierId}`;
+export const dossierOperation = (operationId: string) => `operations/${operationId}`;
+
+/** Chemin de rangement d'une photo et de sa miniature dans un dossier. */
+export function cheminsPhoto(dossier: string, identifiant: string): { photo: string; miniature: string } {
+  const base = `${dossier}/${identifiant}`;
   return { photo: `${base}.jpg`, miniature: `${base}-mini.jpg` };
 }
 

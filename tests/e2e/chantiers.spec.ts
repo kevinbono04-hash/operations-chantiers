@@ -34,7 +34,7 @@ test.describe("critère de la phase 3", () => {
       await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: "Ajouter" }).click(); // clic 1
       await page.getByLabel("Chantier concerné").selectOption(CH1);
-      await prendrePhoto(page, () => page.getByRole("button", { name: "Photo" }).click()); // clic 2
+      await prendrePhoto(page, () => page.getByRole("button", { name: "Photo", exact: true }).click()); // clic 2
       await expect(page.getByText("Photo envoyée · CH-001")).toBeVisible({ timeout: 20_000 });
 
       // Sans recharger : la photo arrive en direct chez la direction.

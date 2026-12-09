@@ -350,3 +350,31 @@ export async function archiverLot(id: string): Promise<Retour> {
   rafraichir();
   return { ok: true, message: "Lot retiré." };
 }
+
+// -----------------------------------------------------------------------------
+// Photos de l'opération (annonce, visite)
+// -----------------------------------------------------------------------------
+
+/** La photo choisie représente l'opération dans les listes (une seule à la fois). */
+export async function choisirCouverture(mediaId: string): Promise<Retour> {
+  const { supabase } = await exigerRole(ROLES_IMMO);
+  if (!z.uuid().safeParse(mediaId).success) return { ok: false, message: "Photo inconnue." };
+  const { error } = await supabase.rpc("choisir_couverture", { p_media: mediaId });
+  if (error) return { ok: false, message: "Photo introuvable." };
+  rafraichir();
+  return { ok: true, message: "Photo de couverture choisie." };
+}
+
+/** Retire une photo de l'opération (archivée, jamais effacée). */
+export async function retirerPhotoOperation(mediaId: string): Promise<Retour> {
+  const { supabase } = await exigerRole(ROLES_IMMO);
+  if (!z.uuid().safeParse(mediaId).success) return { ok: false, message: "Photo inconnue." };
+  const { error, count } = await supabase
+    .from("medias")
+    .update({ archived_at: new Date().toISOString() }, { count: "exact" })
+    .eq("id", mediaId)
+    .eq("objet_type", "operation");
+  if (error || !count) return { ok: false, message: "Photo introuvable." };
+  rafraichir();
+  return { ok: true, message: "Photo retirée." };
+}

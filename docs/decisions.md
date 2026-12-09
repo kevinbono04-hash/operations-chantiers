@@ -373,3 +373,10 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 - **Problèmes et notes du journal** : l'exécution les crée sur ses chantiers.
 - **Paramètres et budget** : l'exécution n'y a pas accès.
 
+
+### D-051 : photos depuis la photothèque, photos d'annonce des opérations (par défaut)
+- **Photothèque** : à côté de « Photo » (appareil photo), « Photothèque » ouvre l'app Photos de l'iPhone. On peut y choisir plusieurs photos d'un coup. Elle est proposée dans le « + », sous le bouton géant de l'exécution et dans la galerie d'un chantier. Les photos suivent le même chemin : compression dans le téléphone, file d'attente hors ligne, un seul message « N photos envoyées ».
+- **Date des photos** : une photo choisie dans la photothèque garde sa date de prise de vue (lue dans le fichier, heure de Paris si le téléphone ne précise pas le fuseau). Sans date lisible, c'est l'heure de l'envoi. Le mur « Dernières photos » de la direction est trié par date d'envoi, pour qu'une vieille photo ajoutée aujourd'hui y apparaisse.
+- **Photos d'une opération** : la direction et le développement ajoutent les photos de l'annonce ou de la visite. Elles s'affichent en bandeau en haut de la fiche, sans clic. Sur ordinateur, on peut aussi les glisser-déposer. Elles sont rangées dans un dossier propre à l'opération (verrou en base), et l'exécution et les sous-traitants ne les voient pas.
+- **Couverture** : une photo par opération sert de vignette dans le tableau, la liste du téléphone et le kanban. C'est celle marquée « couverture », sinon la plus ancienne. N'importe qui de l'équipe immobilier peut changer la couverture ou retirer une photo ; une photo retirée est archivée, pas effacée.
+- **Pas de récupération automatique depuis les sites d'annonces** : les conditions d'utilisation des portails l'interdisent en général, et les photos y sont protégées. On enregistre les photos dans l'app Photos (appui long, « Enregistrer ») ou on fait une capture d'écran, puis on les ajoute depuis la photothèque.

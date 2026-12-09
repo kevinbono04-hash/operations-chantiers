@@ -51,7 +51,7 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
       .eq("type", "photo")
       .not("chantier_id", "is", null)
       .is("archived_at", null)
-      .order("pris_le", { ascending: false })
+      .order("created_at", { ascending: false })
       .limit(8),
   ]);
 

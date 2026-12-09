@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Camera, Phone, Plus, Receipt, StickyNote, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Building2, Camera, Images, Phone, Plus, Receipt, StickyNote, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -34,11 +34,28 @@ const SUR_CHANTIER: Partial<Record<ActionRapide, string>> = {
 export function BoutonAjouter({ actions, variante = "rond" }: { actions: ActionRapide[]; variante?: "rond" | "bouton" }) {
   const [ouvert, setOuvert] = useState(false);
   const router = useRouter();
-  const { cibles, cible, choisirCible, prendrePhoto } = usePhotos();
+  const { cibles, cible, choisirCible, prendrePhoto, choisirPhotos } = usePhotos();
   // Après une action, le focus va au formulaire ouvert, pas au bouton « + ».
   const actionLancee = useRef(false);
   if (actions.length === 0) return null;
   const terrain = actions.some((a) => a === "photo" || SUR_CHANTIER[a]);
+
+  function lancer(a: ActionRapide) {
+    if (a === "photo") return prendrePhoto();
+    const onglet = SUR_CHANTIER[a];
+    if (onglet) {
+      if (!cible?.chantierRef) return toast.info("Aucun chantier en cours.");
+      return router.push(`/chantiers/${cible.chantierRef}?onglet=${onglet}&ajout=1`);
+    }
+    const lien = ACTIONS_RAPIDES[a].lien;
+    if (lien) router.push(lien);
+    else toast.info(`${ACTIONS_RAPIDES[a].libelle} : disponible en ${PHASE[a] ?? "phase suivante"}.`);
+  }
+  // « Photothèque » suit « Photo » : choisir des photos déjà prises (app Photos).
+  const tuiles = actions.flatMap((a) => {
+    const tuile = { cle: a as string, libelle: ACTIONS_RAPIDES[a].libelle, Icone: ICONES_ACTIONS[a], lancer: () => void lancer(a) };
+    return a === "photo" ? [tuile, { cle: "phototheque", libelle: "Photothèque", Icone: Images, lancer: () => choisirPhotos() }] : [tuile];
+  });
   return (
     <Sheet open={ouvert} onOpenChange={setOuvert}>
       <SheetTrigger asChild>
@@ -89,35 +106,24 @@ export function BoutonAjouter({ actions, variante = "rond" }: { actions: ActionR
           </label>
         )}
         {terrain && cibles.length === 1 && <p className="px-4 text-sm text-muted-foreground">Sur {cibles[0]!.libelle}</p>}
-        <div className={cn("grid gap-2 px-4", actions.length > 2 ? "grid-cols-3" : "grid-cols-2")}>
-          {actions.map((a) => {
-            const Icone = ICONES_ACTIONS[a];
-            return (
-              <button
-                key={a}
-                type="button"
-                onClick={() => {
-                  actionLancee.current = true;
-                  setOuvert(false);
-                  if (a === "photo") return prendrePhoto();
-                  const onglet = SUR_CHANTIER[a];
-                  if (onglet) {
-                    if (!cible) return toast.info("Aucun chantier en cours.");
-                    return router.push(`/chantiers/${cible.chantierRef}?onglet=${onglet}&ajout=1`);
-                  }
-                  const lien = ACTIONS_RAPIDES[a].lien;
-                  if (lien) router.push(lien);
-                  else toast.info(`${ACTIONS_RAPIDES[a].libelle} : disponible en ${PHASE[a] ?? "phase suivante"}.`);
-                }}
-                className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-center text-sm font-medium transition-colors hover:bg-accent active:scale-[0.98]"
-              >
-                <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Icone className="size-5" aria-hidden="true" />
-                </span>
-                {ACTIONS_RAPIDES[a].libelle}
-              </button>
-            );
-          })}
+        <div className={cn("grid gap-2 px-4", tuiles.length > 2 ? "grid-cols-3" : "grid-cols-2")}>
+          {tuiles.map(({ cle, libelle, Icone, lancer }) => (
+            <button
+              key={cle}
+              type="button"
+              onClick={() => {
+                actionLancee.current = true;
+                setOuvert(false);
+                lancer();
+              }}
+              className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-center text-sm font-medium transition-colors hover:bg-accent active:scale-[0.98]"
+            >
+              <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Icone className="size-5" aria-hidden="true" />
+              </span>
+              {libelle}
+            </button>
+          ))}
         </div>
       </SheetContent>
     </Sheet>

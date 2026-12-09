@@ -2,7 +2,8 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { cheminsPhoto, COTE_MINIATURE, COTE_PHOTO, dimensionsCibles, QUALITE_JPEG } from "@/lib/photos";
+import { datePriseDeVue } from "@/lib/exif";
+import { cheminsPhoto, COTE_MINIATURE, COTE_PHOTO, dimensionsCibles, dossierChantier, QUALITE_JPEG } from "@/lib/photos";
 
 // Photos prises sur le téléphone : compression dans le navigateur, puis file
 // d'attente dans le téléphone (IndexedDB) tant que l'envoi n'a pas réussi.
@@ -10,11 +11,13 @@ import { cheminsPhoto, COTE_MINIATURE, COTE_PHOTO, dimensionsCibles, QUALITE_JPE
 // réseau, elle attend et part toute seule au retour de la connexion (D-048).
 
 export type CiblePhoto = {
-  chantierId: string;
-  chantierRef: string;
-  objetType: "chantier" | "tache";
+  /** Dossier du bucket : chantiers/<id> ou operations/<id>. */
+  dossier: string;
+  objetType: "chantier" | "tache" | "operation";
   objetId: string;
   libelle: string;
+  /** Pour les raccourcis Note et Problème (cibles de chantier seulement). */
+  chantierRef?: string;
 };
 
 export type EnvoiPhoto = CiblePhoto & {
@@ -23,6 +26,8 @@ export type EnvoiPhoto = CiblePhoto & {
   miniature: Blob;
   prisLe: string;
   erreur?: string;
+  /** Envois mis en file avant la version 14 : pas de dossier, seulement le chantier. */
+  chantierId?: string;
 };
 
 // -----------------------------------------------------------------------------
@@ -70,6 +75,15 @@ export async function compresserPhoto(fichier: Blob): Promise<{ photo: Blob; min
     return { photo, miniature };
   } finally {
     image.liberer();
+  }
+}
+
+/** Date de prise de vue (EXIF) si le fichier la porte, sinon maintenant. */
+export async function datePhoto(fichier: Blob): Promise<string> {
+  try {
+    return datePriseDeVue(await fichier.slice(0, 256 * 1024).arrayBuffer()) ?? new Date().toISOString();
+  } catch {
+    return new Date().toISOString();
   }
 }
 
@@ -129,7 +143,7 @@ function horsLigne(e: { message: string } | null): boolean {
  * présents et la ligne déjà créée (même identifiant) comptent comme réussis.
  */
 export async function envoyerPhoto(supabase: SupabaseClient<Database>, e: EnvoiPhoto): Promise<ResultatEnvoi> {
-  const chemins = cheminsPhoto(e.chantierId, e.id);
+  const chemins = cheminsPhoto(e.dossier ?? dossierChantier(e.chantierId ?? ""), e.id);
   for (const [chemin, contenu] of [
     [chemins.photo, e.photo],
     [chemins.miniature, e.miniature],

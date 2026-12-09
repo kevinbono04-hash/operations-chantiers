@@ -193,6 +193,12 @@ isOneToOne: false
       foreignKeyName: "depenses_justificatif_media_id_fkey"
       columns: ["justificatif_media_id"]
 isOneToOne: false
+      referencedRelation: "couvertures_operations"
+      referencedColumns: ["media_id"]
+    },{
+      foreignKeyName: "depenses_justificatif_media_id_fkey"
+      columns: ["justificatif_media_id"]
+isOneToOne: false
       referencedRelation: "medias"
       referencedColumns: ["id"]
     },{
@@ -1005,6 +1011,12 @@ isOneToOne: false
       foreignKeyName: "verifications_media_fk"
       columns: ["media_id"]
 isOneToOne: false
+      referencedRelation: "couvertures_operations"
+      referencedColumns: ["media_id"]
+    },{
+      foreignKeyName: "verifications_media_fk"
+      columns: ["media_id"]
+isOneToOne: false
       referencedRelation: "medias"
       referencedColumns: ["id"]
     },{
@@ -1150,6 +1162,14 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"couvertures_operations": {
+                  Row: {
+                    "bucket_path": string,"media_id": string,"miniature_path": string | null,"operation_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
                 },"leads_vue": {
                   Row: {
                     "adresse": string | null,"archived_at": string | null,"autres_couts": number | null,"besoin": string | null,"budget_estime": number | null,"client_id": string | null,"cout_direct": number | null,"created_at": string,"created_by": string | null,"date_lead": string,"date_visite_prevue": string | null,"devis_attendu_avant": string | null,"devis_ht": number | null,"echeance": string | null,"etape": string,"id": string,"main_oeuvre": number | null,"marge_brute": number | null,"marge_pct": number | null,"marge_ponderee": number | null,"materiaux": number | null,"motif_perte": string | null,"probabilite": number | null,"prochaine_action": string | null,"ref": string | null,"responsable_id": string | null,"segment": string | null,"sous_traitance": number | null,"updated_at": string,"ville": string | null,"visite_faite_le": string | null
@@ -1233,6 +1253,9 @@ isOneToOne: false
           Functions: {
             "anonymiser_contact":
 { Args: { "p_contact": string }; Returns: undefined
+                           },
+"choisir_couverture":
+{ Args: { "p_media": string }; Returns: number
                            },
 "creer_chantier":
 { Args: { "p_adresse"?: string,"p_budget"?: number,"p_date_debut"?: string,"p_date_fin_prevue"?: string,"p_lots_types"?: boolean,"p_nom": string,"p_responsable"?: string,"p_ville"?: string }; Returns: string

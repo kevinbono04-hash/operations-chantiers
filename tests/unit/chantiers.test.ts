@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { construireFil } from "@/lib/fil-chantier";
-import { cheminsPhoto, dimensionsCibles, filtrerGalerie, pairesAvantApres } from "@/lib/photos";
+import { cheminsPhoto, dimensionsCibles, dossierChantier, dossierOperation, filtrerGalerie, pairesAvantApres } from "@/lib/photos";
 import {
   ajouterJoursOuvres,
   bornesPlanning,
@@ -111,7 +111,8 @@ describe("photos", () => {
   });
 
   it("range la photo et sa miniature dans le dossier du chantier", () => {
-    expect(cheminsPhoto("c1", "abc")).toEqual({ photo: "chantiers/c1/abc.jpg", miniature: "chantiers/c1/abc-mini.jpg" });
+    expect(cheminsPhoto(dossierChantier("c1"), "abc")).toEqual({ photo: "chantiers/c1/abc.jpg", miniature: "chantiers/c1/abc-mini.jpg" });
+    expect(cheminsPhoto(dossierOperation("o1"), "abc").photo).toBe("operations/o1/abc.jpg");
   });
 
   const photos = [

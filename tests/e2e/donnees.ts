@@ -35,7 +35,11 @@ export async function supprimerOperations(titre: string) {
       base.from("lots_revente").select("id").eq("operation_id", id),
       base.from("scenarios").select("id").eq("operation_id", id),
     ]);
-    const ids = [id, ...(lots ?? []).map((l) => l.id), ...(scenarios ?? []).map((s) => s.id)];
+    const { data: medias } = await base.from("medias").select("id, bucket_path, miniature_path").eq("objet_type", "operation").eq("objet_id", id);
+    const fichiers = (medias ?? []).flatMap((m) => [m.bucket_path, m.miniature_path]).filter((f): f is string => !!f);
+    if (fichiers.length) await base.storage.from("photos").remove(fichiers);
+    if (medias?.length) await base.from("medias").delete().in("id", medias.map((m) => m.id));
+    const ids = [id, ...(lots ?? []).map((l) => l.id), ...(scenarios ?? []).map((s) => s.id), ...(medias ?? []).map((m) => m.id)];
     await base.from("journal_activite").delete().in("record_id", ids);
     await base.from("operations").delete().eq("id", id);
   }

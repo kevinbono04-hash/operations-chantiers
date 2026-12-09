@@ -1,4 +1,4 @@
-import { Building2, Columns3, Download, List, Plus, TriangleAlert } from "lucide-react";
+import { Building2, Columns3, Download, Image as ImageIcon, List, Plus, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnTetePage } from "@/components/commun/en-tete-page";
@@ -13,6 +13,7 @@ import { date, euros, pourcent } from "@/lib/format";
 import { filtrerOperations, lireFiltres, paramsFiltres, valeursDistinctes, type FiltresOperations } from "@/lib/liste-operations";
 import { STATUTS_OPERATION } from "@/lib/operations";
 import { lireParametres } from "@/lib/parametres";
+import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +51,7 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
   const vue = params.vue === "kanban" ? "kanban" : "tableau";
   const margeMin = (await lireParametres()).valeur("immo_marge_min");
 
-  const [{ data }, { data: equipe }] = await Promise.all([
+  const [{ data }, { data: equipe }, { data: couvertures }] = await Promise.all([
     supabase
       .from("operations_vue")
       .select(
@@ -58,7 +59,16 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
       )
       .is("archived_at", null),
     supabase.from("profiles").select("id, nom").in("role", ["direction", "developpement"]).order("nom"),
+    supabase.from("couvertures_operations").select("operation_id, miniature_path, bucket_path"),
   ]);
+  // Une photo par opération (couverture, sinon la première) : reconnaître le bien d'un coup d'œil.
+  const liens = await liensPhotos(supabase, (couvertures ?? []).map((c) => c.miniature_path ?? c.bucket_path));
+  const photoDe = new Map(
+    (couvertures ?? []).flatMap((c) => {
+      const url = liens.get(c.miniature_path ?? c.bucket_path ?? "");
+      return c.operation_id && url ? [[c.operation_id, url] as const] : [];
+    }),
+  );
 
   const toutes = (data ?? []).flatMap((o) => (o.id && o.ref && o.statut ? [{ ...o, id: o.id, ref: o.ref, statut: o.statut }] : []));
   const nomDe = new Map((equipe ?? []).map((p) => [p.id, p.nom]));
@@ -146,6 +156,7 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
               nb_verifications: o.nb_verifications ?? 0,
               nb_verifications_faites: o.nb_verifications_faites ?? 0,
               nb_verifications_probleme: o.nb_verifications_probleme ?? 0,
+              photo: photoDe.get(o.id) ?? null,
             }),
           )}
         />
@@ -181,18 +192,23 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
               <TableBody>
                 {filtrees.map((o) => (
                   <TableRow key={o.id} className="relative">
-                    <TableCell className="max-w-72">
-                      <Link
-                        href={`/immobilier/${o.ref}`}
-                        className="block truncate font-medium after:absolute after:inset-0 hover:underline"
-                      >
-                        {o.ref} · {o.titre}
-                      </Link>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {o.type} · {o.ville}
-                        {o.mode_revente === "lots" && ` · ${o.nb_lots} lots`}
-                        {o.echeance && ` · échéance ${date(o.echeance)}`}
-                      </span>
+                    <TableCell className="max-w-80">
+                      <div className="flex items-center gap-3">
+                        <Vignette url={photoDe.get(o.id)} className="h-10 w-14" />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/immobilier/${o.ref}`}
+                            className="block truncate font-medium after:absolute after:inset-0 hover:underline"
+                          >
+                            {o.ref} · {o.titre}
+                          </Link>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {o.type} · {o.ville}
+                            {o.mode_revente === "lots" && ` · ${o.nb_lots} lots`}
+                            {o.echeance && ` · échéance ${date(o.echeance)}`}
+                          </span>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <Pastille ton={TON_STATUT_OPERATION[o.statut]}>{o.statut}</Pastille>
@@ -231,7 +247,8 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
               <li key={o.id}>
                 <Link href={`/immobilier/${o.ref}`} className="block rounded-xl border bg-card p-3.5 active:bg-accent">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    <Vignette url={photoDe.get(o.id)} className="size-14" />
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">
                         {o.ref} · {o.titre}
                       </p>
@@ -315,5 +332,17 @@ function PucesStatut({ filtres, nombres }: { filtres: FiltresOperations; nombres
         );
       })}
     </nav>
+  );
+}
+
+/** Miniature de la photo de couverture, ou une case neutre pour garder l'alignement. */
+function Vignette({ url, className }: { url: string | undefined; className: string }) {
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- lien signé temporaire du bucket privé
+    <img src={url} alt="" loading="lazy" data-photo-operation className={cn("shrink-0 rounded-md bg-muted object-cover", className)} />
+  ) : (
+    <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground/60", className)}>
+      <ImageIcon className="size-4" />
+    </span>
   );
 }

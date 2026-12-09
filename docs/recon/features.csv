@@ -72,3 +72,5 @@ Calcul en ouvrage,hors-perimetre,could,yes,skip,Réa ; trop complexe pour la V1
 Fournitures avec fiche technique,hors-perimetre,could,yes,skip,Réa ; plus tard
 Accès client en lecture seule,hors-perimetre,could,yes,skip,Réa ; Q5 : l'outil ne sert qu'à nous
 Marque blanche / lien de paiement / intégration Sellsy,hors-perimetre,could,yes,skip,Réa ; sans objet
+Photos depuis la photothèque (plusieurs à la fois),chantiers,should,yes,yes,"source: demande du client ; livré après la phase 3 (D-051), date de prise de vue conservée"
+Photos d'annonce sur l'opération + vignette de couverture,immobilier,should,yes,yes,"source: demande du client ; livré après la phase 3 (D-051) : bandeau sur la fiche, vignettes tableau, liste et kanban"

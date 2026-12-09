@@ -11,6 +11,7 @@ import { Pastille, TON_STATUT_CHANTIER, TON_STATUT_OPERATION } from "@/component
 import { BarrePhases } from "@/components/immobilier/barre-phases";
 import { BoutonLettreOffre } from "@/components/immobilier/bouton-lettre-offre";
 import { Calculateur } from "@/components/immobilier/calculateur";
+import { type PhotoOperation, PhotosOperation } from "@/components/immobilier/photos-operation";
 import { ChangerStatut } from "@/components/immobilier/changer-statut";
 import { EditeurLots } from "@/components/immobilier/editeur-lots";
 import { Decision, FormulaireInfos } from "@/components/immobilier/infos-operation";
@@ -21,6 +22,7 @@ import { Card } from "@/components/ui/card";
 import { echeancesProches } from "@/lib/calculs/echeances";
 import { aujourdhuiParis, date, euros, nombre, plusJours } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
+import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
 import type { Database } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
@@ -56,7 +58,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
   if (!op?.id) notFound();
   const id = op.id;
 
-  const [p, lots, scenarios, verifications, profils, nbEchanges, chantiers] = await Promise.all([
+  const [p, lots, scenarios, verifications, profils, nbEchanges, chantiers, medias] = await Promise.all([
     lireParametres(),
     supabase.from("lots_revente").select("id, nom, surface_m2, prix_vente_fai, frais_vente, statut").eq("operation_id", id).is("archived_at", null).order("ordre"),
     supabase.from("scenarios").select("id, nom, prix_achat, frais_notaire, travaux, financement, portage, revente_fai, frais_vente, duree_mois").eq("operation_id", id).is("archived_at", null),
@@ -64,7 +66,23 @@ export default async function PageOperation({ params, searchParams }: PageProps<
     supabase.from("profiles").select("id, nom, role").in("role", ["direction", "developpement"]).eq("actif", true).order("nom"),
     supabase.from("interactions").select("*", { count: "exact", head: true }).eq("objet_type", "operation").eq("objet_id", id),
     supabase.from("chantiers_vue").select("id, ref, nom, statut, avancement_reel, avancement_prevu, jours_retard, budget, depense_ht, engage_ht, date_debut, date_fin_prevue").eq("operation_id", id),
+    supabase
+      .from("medias")
+      .select("id, bucket_path, miniature_path, tags, legende")
+      .eq("objet_type", "operation")
+      .eq("objet_id", id)
+      .eq("type", "photo")
+      .is("archived_at", null)
+      .order("created_at")
+      .order("id"),
   ]);
+  const liens = await liensPhotos(supabase, (medias.data ?? []).flatMap((m) => [m.miniature_path, m.bucket_path]));
+  const photos: PhotoOperation[] = (medias.data ?? []).flatMap((m) => {
+    const grande = liens.get(m.bucket_path);
+    return grande
+      ? [{ id: m.id, grande, miniature: liens.get(m.miniature_path ?? "") ?? grande, couverture: m.tags?.includes("couverture") ?? false, legende: m.legende }]
+      : [];
+  });
 
   const modifiable = profil.role === "direction" || profil.role === "developpement";
   const estDirection = profil.role === "direction";
@@ -124,6 +142,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
               ))}
           </div>
         </div>
+        <PhotosOperation operationId={id} reference={op.ref ?? ""} photos={photos} modifiable={modifiable} />
         <div className="max-w-xl">
           <BarrePhases statut={op.statut ?? "Nouveau"} />
         </div>
@@ -294,13 +313,19 @@ async function SectionSynthese({
 
 async function SectionDocuments({ id }: { id: string }) {
   const { supabase } = await exigerAcces("/immobilier");
-  const { data } = await supabase.from("medias").select("id, type, legende, pris_le").eq("objet_type", "operation").eq("objet_id", id).is("archived_at", null);
+  const { data } = await supabase
+    .from("medias")
+    .select("id, type, legende, pris_le")
+    .eq("objet_type", "operation")
+    .eq("objet_id", id)
+    .neq("type", "photo")
+    .is("archived_at", null);
   if (!data?.length)
     return (
       <EtatVide
         Icone={ImageIcon}
-        titre="Pas encore de documents ni de photos"
-        description="L'envoi de photos (compressées sur le téléphone) et de documents arrive en phase 3. Les photos du chantier lié s'afficheront aussi ici."
+        titre="Pas encore de documents"
+        description="Les photos de l'annonce et de la visite s'ajoutent en haut de la fiche. Le dépôt de documents (diagnostics, titre de propriété, compromis) arrive dans une prochaine phase."
       />
     );
   return (

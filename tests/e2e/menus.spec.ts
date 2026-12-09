@@ -69,8 +69,8 @@ test.describe("bouton « + » sur téléphone", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Ajouter" }).click();
     const feuille = page.getByRole("dialog", { name: "Ajouter" });
-    for (const action of ["Photo", "Note", "Problème", "Dépense"]) {
-      await expect(feuille.getByRole("button", { name: action })).toBeVisible();
+    for (const action of ["Photo", "Photothèque", "Note", "Problème", "Dépense"]) {
+      await expect(feuille.getByRole("button", { name: action, exact: true })).toBeVisible();
     }
     await expect(feuille.getByRole("button", { name: "Contact" })).toHaveCount(0);
     await expect(feuille.getByRole("button", { name: "Opération" })).toHaveCount(0);

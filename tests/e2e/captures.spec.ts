@@ -48,7 +48,7 @@ const PHASES: Record<string, Record<RoleDemo, string[]>> = {
       "/chantiers/CH-004",
       "/parametres#Lots types",
     ],
-    developpement: ["/chantiers/CH-001?onglet=planning"],
+    developpement: ["/chantiers/CH-001?onglet=planning", "/immobilier", "/immobilier?vue=kanban", "/immobilier/IM-001"],
     execution: ["/", "/chantiers/CH-001?onglet=journal", "/chantiers/CH-002?onglet=taches", "/taches"],
     sous_traitant: ["/taches"],
   },

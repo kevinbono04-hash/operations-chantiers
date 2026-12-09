@@ -48,6 +48,8 @@ export type CarteOperation = {
   nb_verifications: number;
   nb_verifications_faites: number;
   nb_verifications_probleme: number;
+  /** Lien temporaire vers la photo de couverture (miniature), s'il y en a une. */
+  photo?: string | null;
 };
 
 /** Flèches gauche / droite : une colonne à la fois (le déplacement au clavier). */
@@ -330,6 +332,17 @@ function ContenuCarte({
   const sousSeuil = op.marge_pct !== null && margeMin !== null && op.marge_pct < margeMin;
   return (
     <article className={cn("relative rounded-lg border bg-card p-3 text-sm shadow-xs", className)}>
+      {op.photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- lien signé temporaire du bucket privé
+        <img
+          src={op.photo}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          data-photo-operation
+          className="-mx-3 -mt-3 mb-2.5 h-24 w-[calc(100%+1.5rem)] max-w-none rounded-t-lg bg-muted object-cover"
+        />
+      )}
       <div className="flex items-start justify-between gap-1">
         <h3 className="line-clamp-2 min-w-0 font-medium">{lien ?? `${op.ref}${op.titre ? ` · ${op.titre}` : ""}`}</h3>
         {menu}

@@ -545,6 +545,26 @@ group by 1
 on conflict (prefixe) do update set valeur = excluded.valeur;
 
 -- -----------------------------------------------------------------------------
+-- Photos d'annonce de démonstration (dessins) : elles servent de vignette dans
+-- la liste et le kanban. La façade de IM-001 est choisie comme couverture.
+insert into public.medias (bucket_path, miniature_path, objet_type, objet_id, legende, tags, created_at, pris_le, auteur_id)
+select 'operations/' || op || '/' || f || '.jpg', 'operations/' || op || '/' || f || '-mini.jpg',
+       'operation', op::uuid, legende, tags, now() - make_interval(hours => h), now() - make_interval(hours => h),
+       '22222222-2222-4222-8222-222222222222'::uuid
+from (values
+  ('0b000000-0000-4000-8000-000000000001', 'annonce-sejour', 'Séjour avec vue mer (annonce)', '{}'::text[], 200),
+  ('0b000000-0000-4000-8000-000000000001', 'annonce-facade', 'Façade de la résidence', '{couverture}'::text[], 190),
+  ('0b000000-0000-4000-8000-000000000002', 'annonce-facade', 'Façade sur rue', '{}'::text[], 180),
+  ('0b000000-0000-4000-8000-000000000003', 'annonce-facade', 'Maison de ville côté rue', '{}'::text[], 170),
+  ('0b000000-0000-4000-8000-000000000003', 'annonce-jardin', 'Le jardin', '{}'::text[], 160),
+  ('0b000000-0000-4000-8000-000000000004', 'annonce-facade', 'Résidence et terrasses', '{}'::text[], 150),
+  ('0b000000-0000-4000-8000-000000000005', 'annonce-facade', 'Villa et piscine', '{}'::text[], 140),
+  ('0b000000-0000-4000-8000-000000000006', 'annonce-facade', 'Maison de village', '{}'::text[], 130),
+  ('0b000000-0000-4000-8000-000000000007', 'annonce-facade', 'Immeuble près de la plage', '{}'::text[], 120),
+  ('0b000000-0000-4000-8000-000000000008', 'annonce-facade', 'Immeuble vue baie', '{}'::text[], 110),
+  ('0b000000-0000-4000-8000-000000000010', 'annonce-facade', 'Maison avec piscine', '{}'::text[], 100)
+) as p (op, f, legende, tags, h);
+
 -- 11. IM-010 est achetée : son chantier est créé comme le ferait l'application
 --     (règle « Acheté → chantier », migration 000013), avec les lots types.
 -- -----------------------------------------------------------------------------
