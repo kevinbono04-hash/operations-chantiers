@@ -1,0 +1,73 @@
+feature,area,priority,original,clone,notes
+Connexion par lien et identifiant,socle,must,yes,no,source: nous (CLAUDE.md §0) ; phase 1
+4 rôles appliqués en RLS sur toutes les tables,socle,must,yes,no,source: nous ; phase 1
+Barre latérale desktop 9 entrées,socle,must,yes,no,source: MaBrik (reprend) ; phase 1
+Recherche globale Ctrl+K,socle,should,yes,no,source: nous ; phase 1
+Barre d'onglets mobile + bouton + central,socle,must,yes,no,source: nous ; phase 1
+PWA installable,socle,must,yes,no,source: nous (Réa = applis natives) ; phase 1
+Paramètres métier modifiables (table parametres),socle,must,yes,no,source: nous ; phase 1
+Mode clair et sombre,socle,should,yes,no,source: nous ; phase 1
+Création d'opération en 5 champs sans blocage,immobilier,must,yes,no,source: MaBrik (améliore) ; phase 2
+Calculateur en direct + pastilles de règles,immobilier,must,yes,no,source: MaBrik (adapte) ; phase 2
+Curseurs offre / revente / durée de portage,immobilier,should,yes,no,source: MaBrik ; phase 2
+Mini-calculateur du coût du financement,immobilier,should,yes,no,source: MaBrik ; phase 2
+Frais de notaire pré-remplis par % paramétrable,immobilier,should,yes,no,source: MaBrik (adapte) ; Q2 ; phase 2
+Régime de TVA de l'opération,immobilier,should,yes,no,source: MaBrik ; Q1 ; phase 2
+Kanban des 12 statuts (glisser-déposer),immobilier,must,yes,no,source: nous ; phase 2
+Barre d'avancement par phase,immobilier,should,yes,no,source: MaBrik ; D-008 ; phase 2
+Vue tableau filtrable + export CSV,immobilier,must,yes,no,source: MaBrik (filtres) ; phase 2
+Scénarios Prudent / Cible / Optimiste côte à côte,immobilier,must,yes,no,source: MaBrik + nous ; phase 2
+39 vérifications générées automatiquement,immobilier,must,yes,no,source: nous ; phase 2
+Dates clés + alertes d'échéance,immobilier,should,yes,no,source: MaBrik (améliore) ; phase 2
+Lettre d'offre d'achat PDF,immobilier,should,yes,no,source: MaBrik ; phase 2
+Lots de revente (division),immobilier,could,yes,no,source: MaBrik ; seulement si Q3 = oui
+Champ société,immobilier,should,yes,no,source: MaBrik ; Q4 ; phase 2
+Agences : fiche + statut + prochaine action,crm,must,yes,no,source: nous ; phase 2
+Contacts : fiche unique avec tout l'historique,crm,must,yes,no,source: MaBrik (annuaire) + nous ; phase 2
+Interactions (appel / email / WhatsApp / visite),crm,must,yes,no,source: nous ; phase 2
+Dossier bancaire PDF + Nos réalisations,immobilier,must,yes,no,source: MaBrik (améliore) ; phase 5
+Bilan réel face au prévisionnel,immobilier,should,yes,no,source: MaBrik ; phase 5
+Frise portefeuille des opérations,immobilier,could,yes,no,source: MaBrik ; phase 5
+Carte des opérations et chantiers colorée par statut,pilotage,should,yes,no,source: MaBrik ; phase 5
+Chantier créé automatiquement depuis opération Achetée,chantiers,must,yes,no,source: nous ; phase 3
+Lots et tâches (statut / % / priorité / dépendance),chantiers,must,yes,no,source: Réa ; phase 3
+Localisation pièce / zone,chantiers,should,yes,no,source: Réa ; phase 3
+Checklist par tâche,chantiers,should,yes,no,source: Réa ; phase 3
+Gantt par lot avec week-ends exclus et décalage en cascade,chantiers,must,yes,no,source: Réa ; phase 3
+Photo en 2 clics avec compression + miniature,chantiers,must,yes,no,source: Réa (améliore) ; phase 3
+File d'attente hors ligne photos et notes,chantiers,must,yes,no,source: nous (manque chez Réa) ; phase 3
+Annotation simple de photo,chantiers,should,yes,no,source: Réa ; phase 3
+Galerie filtrable + comparateur avant / après,chantiers,should,yes,no,source: nous ; phase 3
+Fil d'activité unique du chantier,chantiers,must,yes,no,source: Réa ; phase 3
+Journal de chantier,chantiers,must,yes,no,source: nous ; phase 3
+Problèmes et réserves,chantiers,must,yes,no,source: Réa + nous ; phase 3
+Repère sur plan pour une réserve,chantiers,could,yes,no,source: Réa ; phase 4
+Avancement prévu / réel / retard,chantiers,must,yes,no,source: nous ; phase 3
+Pipeline des leads + marge pondérée,renovation,must,yes,no,source: nous ; phase 4
+Budget estimé en fourchette,renovation,could,yes,no,source: Réa ; phase 4
+Visite technique 23 points mobile,renovation,must,yes,no,source: nous ; phase 4
+Éditeur de devis 2 colonnes + marge en direct,renovation,must,yes,no,source: Réa ; phase 4
+Bibliothèque de prix,renovation,must,yes,no,source: Réa ; phase 4
+Devis PDF à notre en-tête,renovation,must,yes,no,source: Réa ; phase 4
+Lead Signé crée le chantier,renovation,must,yes,no,source: nous ; phase 4
+Avenants,renovation,could,yes,no,source: Réa ; phase 4
+Dépenses + double validation au-dessus du seuil,finances,must,yes,no,source: nous ; phase 4
+Factures acompte / situation / solde + encaissements,finances,must,yes,no,source: Réa ; phase 4
+Blocage du démarrage sans acompte,finances,must,yes,no,source: nous ; phase 4
+Sous-traitants notés + alerte assurance,pilotage,must,yes,no,source: nous ; phase 4
+Tableaux de bord par rôle,pilotage,must,yes,no,source: nous ; phase 5
+Vue alertes + cloche,pilotage,must,yes,no,source: nous ; phase 5
+Relances J+1 J+4 J+10 et J+3,pilotage,must,yes,no,source: nous ; phase 5
+Compte rendu du soir prérempli,pilotage,must,yes,no,source: nous ; phase 5
+Objectifs face au réalisé,pilotage,must,yes,no,source: MaBrik (synthèse) + nous ; phase 5
+Rapport de chantier PDF hebdomadaire,pilotage,must,yes,no,source: Réa ; phase 5
+Journal d'activité (audit),pilotage,should,yes,no,source: nous ; phase 5
+Serveur MCP,outils,must,yes,no,source: nous ; phase 6
+Export RGPD d'un contact + sauvegarde JSON,outils,must,yes,no,source: nous ; phase 6
+Multidiffusion d'annonces / site vitrine / newsletters,hors-perimetre,could,yes,skip,MaBrik ; outil interne
+Synchronisation bancaire et comptabilité,hors-perimetre,could,yes,skip,MaBrik ; API payantes (budget 0 €)
+Estimation automatique DVF / INSEE / cadastre,hors-perimetre,could,yes,skip,MaBrik ; après la phase 6
+Calcul en ouvrage,hors-perimetre,could,yes,skip,Réa ; trop complexe pour la V1
+Fournitures avec fiche technique,hors-perimetre,could,yes,skip,Réa ; plus tard
+Accès client en lecture seule,hors-perimetre,could,yes,skip,Réa ; Q5
+Marque blanche / lien de paiement / intégration Sellsy,hors-perimetre,could,yes,skip,Réa ; sans objet
