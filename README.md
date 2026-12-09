@@ -13,6 +13,19 @@ Les règles du projet sont dans [`CLAUDE.md`](CLAUDE.md).
 | 2 | Immobilier : opérations, calculateur, kanban, vérifications, scénarios, contacts, agences | ✅ Livrée le 09/12/2026 |
 | 3 à 6 | Chantiers, rénovation et finances, pilotage, MCP et déploiement | — |
 
+## Version en ligne (démonstration)
+
+**https://operations-chantiers.gd-913a2d.workers.dev** : données fictives, mêmes 4 comptes que ci-dessous. Le mot de passe en ligne n'est **pas** `demo-2026` : il t'a été donné dans la conversation et n'est écrit nulle part dans le dépôt. Détails dans `docs/decisions.md` (D-043).
+
+Remettre en ligne après une modification :
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=… NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=… NEXT_PUBLIC_SITE_URL=… \
+CLOUDFLARE_API_TOKEN=… npm run deploy
+```
+
+Les migrations de `supabase/migrations/` s'appliquent à la base en ligne avant la mise en ligne du site.
+
 ## Lancer l'application sur ton ordinateur
 
 Il faut [Node.js](https://nodejs.org) 22 ou plus récent, et [Docker](https://www.docker.com) (il fait tourner la base Supabase locale).

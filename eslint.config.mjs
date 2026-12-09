@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Fichiers générés ou de test
+    ".open-next/**",
+    ".wrangler/**",
     "src/lib/supabase/database.types.ts",
     "captures/**",
     "playwright-report/**",

@@ -107,11 +107,15 @@ test.describe("direction : opérations", () => {
   test("lettre d'offre en PDF", async ({ page }) => {
     await page.goto("/immobilier/IM-008");
     const telechargement = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Lettre d'offre (PDF)" }).click();
+    await page.getByRole("button", { name: "Lettre d'offre (PDF)" }).click();
     const fichier = await telechargement;
     expect(fichier.suggestedFilename()).toBe("Offre IM-008.pdf");
     const contenu = await readFile((await fichier.path())!);
     expect(contenu.subarray(0, 5).toString()).toBe("%PDF-");
+    // Le PDF est fabriqué dans le navigateur (D-044) : le serveur ne renvoie que les données.
+    const reponse = await page.request.get("/immobilier/IM-008/offre");
+    expect(reponse.headers()["content-type"]).toContain("application/json");
+    expect((await reponse.json()).destinataire).toContain("pour transmission au vendeur");
   });
 
   test("vérifications : cocher un point fait avancer la barre", async ({ page }, info) => {

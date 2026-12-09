@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { modifierParametre } from "@/app/actions/parametres";
 import { Input } from "@/components/ui/input";
@@ -21,10 +21,16 @@ export function RegleEditable({
   const [enregistre, setEnregistre] = useState(initiale);
   const [enCours, demarrer] = useTransition();
 
+  // Valeur en cours d'envoi : Entrée puis perte du focus ne doivent pas enregistrer deux fois.
+  const enVol = useRef<string | null>(null);
+
   function enregistrer() {
-    if (texte.trim() === enregistre.trim()) return;
+    const valeurTexte = texte.trim();
+    if (valeurTexte === enregistre.trim() || valeurTexte === enVol.current) return;
+    enVol.current = valeurTexte;
     demarrer(async () => {
       const r = await modifierParametre(cle, texte);
+      enVol.current = null;
       if (r.ok) {
         setEnregistre(texte);
         toast.success(r.message);
@@ -49,7 +55,8 @@ export function RegleEditable({
           inputMode="decimal"
           value={texte}
           placeholder="À définir"
-          disabled={enCours}
+          readOnly={enCours}
+          aria-busy={enCours}
           onChange={(e) => setTexte(e.target.value)}
           onBlur={enregistrer}
           onKeyDown={(e) => {

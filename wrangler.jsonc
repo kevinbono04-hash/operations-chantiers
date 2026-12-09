@@ -1,0 +1,31 @@
+// Hébergement Cloudflare (Workers, offre gratuite) via OpenNext. Mise en ligne : scripts/deployer-cloudflare.sh
+// Les clés ne sont jamais ici : NEXT_PUBLIC_* sont lues au moment de la construction,
+// SUPABASE_SECRET_KEY est un « secret » Cloudflare (wrangler secret put).
+// Les fichiers statiques sont servis depuis Workers KV par cloudflare/worker.mjs (D-043).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "cloudflare/worker.mjs",
+  "name": "operations-chantiers",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Sans cela, esbuild ajoute des appels __name() jusque dans les scripts envoyés au navigateur
+  // (ex. le script du thème clair/sombre), qui plantent avec « __name is not defined ».
+  "keep_names": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "kv_namespaces": [
+    {
+      // Fichiers statiques (JS, CSS, polices, icônes), envoyés par scripts/fichiers-statiques.mjs.
+      "binding": "FICHIERS",
+      "id": "44219cedb8f547078389f62465645bfa"
+    }
+  ],
+  "services": [
+    {
+      // Référence à lui-même, demandée par OpenNext (le nom doit être celui du worker).
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "operations-chantiers"
+    }
+  ],
+  "observability": { "enabled": true }
+}

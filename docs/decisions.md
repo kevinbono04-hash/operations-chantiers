@@ -306,3 +306,30 @@ La direction modifie les textes dans Paramètres → Modèles : en-tête des doc
 ### D-042 : saisie conservée en cas d'erreur (technique)
 Quand un formulaire est refusé (doublon, champ manquant…), ce qui a été tapé reste en place pour être corrigé, au lieu d'être effacé. Un test refuse aussi tout fichier d'actions serveur qui exporterait autre chose que des fonctions : une telle erreur faisait planter les pages concernées.
 
+## Mise en ligne de la démonstration (avancée de la phase 6)
+
+### D-043 : une version de démonstration en ligne dès la phase 2 (validée le 09/12/2026)
+Tu voulais un lien pour essayer l'application. Une partie de la phase 6 est donc avancée.
+- **Hébergement** : Cloudflare Workers, offre gratuite (via OpenNext), comme prévu dans CLAUDE.md.
+- **Base** : ton projet Supabase gratuit `operations-chantiers` (région Irlande).
+- **Contenu** : les données fictives de démonstration et les 4 comptes de test.
+- **Mot de passe** : il n'est pas `demo-2026` en ligne ; il a été donné dans la conversation et n'est écrit nulle part dans le dépôt.
+- **Avant les vraies données** (phase 6) : vider cette base, créer vos vrais comptes, puis brancher un service d'envoi d'emails gratuit. Supabase gratuit refuse les modèles d'email personnalisés (invitation, mot de passe oublié) sans ce service.
+
+Trois réglages techniques découverts en route :
+- **Fichiers statiques** (JS, CSS, polices, icônes) : ils sont servis depuis Workers KV, gratuit, par `cloudflare/worker.mjs`. L'envoi des « Static Assets » de Cloudflare exige un jeton temporaire que l'environnement de travail ne peut pas transmettre. Si la mise en ligne passe un jour par GitHub Actions, on pourra revenir aux Static Assets.
+- **Droits sur les tables** : les nouveaux projets Supabase n'accordent plus de droits par défaut sur les tables. La migration `20261209000012_privileges_explicites.sql` les écrit noir sur blanc, à l'identique de la base locale. La RLS reste la vraie protection.
+- **Clés** : aucune clé secrète n'entre dans le paquet envoyé à Cloudflare. Le script de mise en ligne écarte `.env.local` et vérifie le paquet. La clé secrète Supabase est un « secret » Cloudflare.
+
+Mise en ligne : `npm run deploy` (voir `scripts/deployer-cloudflare.sh`).
+
+### D-044 : les PDF sont fabriqués dans le navigateur (technique)
+Cloudflare interdit à `@react-pdf/renderer` de charger son moteur de mise en page côté serveur. De plus, l'offre gratuite limite le temps de calcul de chaque page. Le partage des rôles est donc :
+- **le serveur** vérifie les droits et renvoie les **données** du document ;
+- **le navigateur** (téléphone ou ordinateur) met en page le PDF et le télécharge.
+
+Le moteur PDF n'est chargé qu'au premier clic. Ce sera la règle pour les devis et le dossier bancaire.
+
+### D-045 : une validation, un enregistrement (technique)
+Dans Paramètres → Règles, valider avec Entrée enregistrait parfois deux fois : le champ se verrouillait, perdait le focus, et la perte de focus relançait l'enregistrement. C'est corrigé, et un test le vérifie.
+

@@ -1,7 +1,10 @@
-import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Page, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
+import type { DonneesLettre } from "@/lib/lettre-offre";
 
 // Lettre d'offre d'achat (docs/fusion.md : « On reprend »). Le texte vient du modèle
 // « lettre_offre_achat » et l'en-tête du modèle « entete_documents » (Paramètres → Modèles).
+// Le PDF est fabriqué dans le navigateur (D-044) : Cloudflare ne peut pas exécuter le moteur
+// de mise en page de @react-pdf/renderer côté serveur. Ce module n'est chargé qu'au clic.
 
 const styles = StyleSheet.create({
   page: { paddingTop: 56, paddingBottom: 56, paddingHorizontal: 64, fontSize: 10.5, fontFamily: "Helvetica", lineHeight: 1.5, color: "#1a1a1a" },
@@ -15,23 +18,14 @@ const styles = StyleSheet.create({
   pied: { position: "absolute", bottom: 28, left: 64, right: 64, fontSize: 8, color: "#888", textAlign: "center" },
 });
 
-export type DonneesLettre = {
-  entete: string;
-  destinataire: string[];
-  lieuDate: string;
-  objet: string;
-  corps: string;
-  reference: string;
-};
-
 /** Le texte des polices PDF standard ne connaît pas les espaces fines insécables. */
 export function nettoyer(texte: string): string {
   return texte.replace(/[  ]/g, " ");
 }
 
-/** Construit le PDF de la lettre (Buffer prêt à être renvoyé). */
-export function pdfLettreOffre(d: DonneesLettre): Promise<Buffer> {
-  return renderToBuffer(lettre(d));
+/** Construit le PDF de la lettre, dans le navigateur. */
+export function blobLettreOffre(d: DonneesLettre): Promise<Blob> {
+  return pdf(lettre(d)).toBlob();
 }
 
 function lettre(d: DonneesLettre) {

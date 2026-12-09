@@ -9,6 +9,7 @@ import { EtatVide } from "@/components/commun/etat-vide";
 import { Historique } from "@/components/commun/historique";
 import { Pastille, TON_STATUT_CHANTIER, TON_STATUT_OPERATION } from "@/components/commun/pastille";
 import { BarrePhases } from "@/components/immobilier/barre-phases";
+import { BoutonLettreOffre } from "@/components/immobilier/bouton-lettre-offre";
 import { Calculateur } from "@/components/immobilier/calculateur";
 import { ChangerStatut } from "@/components/immobilier/changer-statut";
 import { EditeurLots } from "@/components/immobilier/editeur-lots";
@@ -114,12 +115,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
             )}
             {modifiable &&
               (op.offre_cible ? (
-                <Button asChild variant="outline" className="h-11 gap-2 lg:h-10">
-                  <a href={`/immobilier/${op.ref}/offre`} download={`Offre ${op.ref}.pdf`}>
-                    <FileText className="size-4" aria-hidden="true" />
-                    Lettre d&apos;offre (PDF)
-                  </a>
-                </Button>
+                <BoutonLettreOffre reference={op.ref ?? ""} />
               ) : (
                 <Button variant="outline" className="h-11 gap-2 lg:h-10" disabled title="Renseignez l'offre cible pour générer la lettre">
                   <FileText className="size-4" aria-hidden="true" />

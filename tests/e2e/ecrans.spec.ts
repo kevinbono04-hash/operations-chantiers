@@ -33,6 +33,9 @@ test.describe("tableau de bord de la direction", () => {
       await champ.fill("16");
       await champ.press("Enter");
       await expect(page.getByText("Règle enregistrée.")).toBeVisible();
+      // Une seule écriture par validation : Entrée puis perte du focus n'enregistre pas deux fois.
+      await page.waitForLoadState("networkidle");
+      expect(await page.getByText("Règle enregistrée.").count()).toBeLessThanOrEqual(1);
       await champ.fill("15");
       await champ.press("Enter");
       await expect(page.getByText("Règle enregistrée.").first()).toBeVisible();

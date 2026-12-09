@@ -1,13 +1,10 @@
 import { aujourdhuiParis, date, euros } from "@/lib/format";
+import { type DonneesLettre, destinataireLettre, remplir, vendeurLettre } from "@/lib/lettre-offre";
 import { lireParametres } from "@/lib/parametres";
-import { pdfLettreOffre } from "@/lib/pdf/lettre-offre";
 import { lireSession } from "@/lib/session";
 
-// Lettre d'offre d'achat en PDF, générée à la demande (direction et développement).
-
-function remplir(modele: string, variables: Record<string, string>): string {
-  return modele.replace(/\{(\w+)\}/g, (tout, cle: string) => variables[cle] ?? tout);
-}
+// Données de la lettre d'offre d'achat (direction et développement). Le PDF est mis en page
+// dans le navigateur à partir de ces données (D-044).
 
 export async function GET(_requete: Request, { params }: RouteContext<"/immobilier/[ref]/offre">) {
   const session = await lireSession();
@@ -31,39 +28,24 @@ export async function GET(_requete: Request, { params }: RouteContext<"/immobili
   if (op.offre_cible === null) return new Response("Renseignez l'offre cible avant de générer la lettre.", { status: 409 });
 
   const modele = (code: string) => modeles?.find((m) => m.code === code)?.texte ?? "";
-  const c = op.contacts;
   const jour = date(aujourdhuiParis());
   const adresse = op.adresse ?? "(adresse à compléter)";
   const ville = op.ville ?? "";
-  const corps = remplir(modele("lettre_offre_achat"), {
-    adresse,
-    ville,
-    prix_offre: euros(op.offre_cible),
-    validite: String(p.valeur("immo_offre_validite_jours") ?? 10),
-    date: jour,
-    signataire: profil.nom,
-    vendeur: c ? [c.prenom, c.nom].filter(Boolean).join(" ") : "",
-  });
-  const destinataire =
-    c?.type === "agence"
-      ? [c.societe ?? c.nom, `À l'attention de ${[c.prenom, c.nom].filter(Boolean).join(" ")}`, "pour transmission au vendeur"]
-      : c
-        ? [[c.prenom, c.nom].filter(Boolean).join(" "), ...(c.societe ? [c.societe] : [])]
-        : ["À l'attention du vendeur"];
-
-  const pdf = await pdfLettreOffre({
+  const donnees: DonneesLettre = {
     entete: modele("entete_documents") || "Opérations & Chantiers",
-    destinataire,
+    destinataire: destinataireLettre(op.contacts),
     lieuDate: `Le ${jour}`,
     objet: `Objet : offre d'achat, ${adresse}, ${ville}`,
-    corps,
+    corps: remplir(modele("lettre_offre_achat"), {
+      adresse,
+      ville,
+      prix_offre: euros(op.offre_cible),
+      validite: String(p.valeur("immo_offre_validite_jours") ?? 10),
+      date: jour,
+      signataire: profil.nom,
+      vendeur: vendeurLettre(op.contacts),
+    }),
     reference: op.ref ?? ref,
-  });
-  return new Response(new Uint8Array(pdf), {
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="Offre ${op.ref}.pdf"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  };
+  return Response.json(donnees, { headers: { "Cache-Control": "no-store" } });
 }
