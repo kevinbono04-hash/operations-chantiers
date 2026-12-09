@@ -19,3 +19,6 @@ supabase/.branches/
 # Tests
 /playwright/.auth/
 /captures/
+
+# Carte du code graphify (se reconstruit : graphify extract . --code-only)
+graphify-out/
