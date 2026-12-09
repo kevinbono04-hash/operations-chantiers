@@ -323,6 +323,8 @@ Trois réglages techniques découverts en route :
 
 Mise en ligne : `npm run deploy` (voir `scripts/deployer-cloudflare.sh`).
 
+**Limite à surveiller.** L'offre gratuite de Cloudflare limite le temps de calcul de chaque requête. Le jour de la mise en ligne, sur 2 000 requêtes, 2 ont été refusées (une page en erreur, qui se recharge normalement). Si cela devient gênant à l'usage, l'offre Workers Paid (5 $ par mois) lève la limite. Cette décision t'appartient, car le budget prévu est de 0 €.
+
 ### D-044 : les PDF sont fabriqués dans le navigateur (technique)
 Cloudflare interdit à `@react-pdf/renderer` de charger son moteur de mise en page côté serveur. De plus, l'offre gratuite limite le temps de calcul de chaque page. Le partage des rôles est donc :
 - **le serveur** vérifie les droits et renvoie les **données** du document ;
