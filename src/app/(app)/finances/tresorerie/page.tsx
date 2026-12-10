@@ -1,5 +1,6 @@
-import { ArrowDownLeft, ArrowUpRight, Landmark, TriangleAlert } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Landmark } from "lucide-react";
 import type { Metadata } from "next";
+import { Point } from "@/components/commun/point";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Pastille } from "@/components/commun/pastille";
@@ -80,7 +81,12 @@ export default async function PageTresorerie() {
                           tonBas === "alerte" && "text-warning-foreground dark:text-warning",
                         )}
                       >
-                        {tonBas !== "bon" && <TriangleAlert className="mr-1 inline size-3.5" aria-label="Sous le seuil" />}
+                        {tonBas !== "bon" && (
+                          <>
+                            <Point className="mr-1 size-3.5 align-[-2px]" />
+                            <span className="sr-only">Sous le seuil : </span>
+                          </>
+                        )}
                         {euros(bas.solde)} · {date(bas.date).slice(0, 5)}
                       </dd>
                       <dt className="flex items-center gap-1 text-muted-foreground">

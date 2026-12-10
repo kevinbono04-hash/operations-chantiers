@@ -1,10 +1,11 @@
 "use client";
 
-import { BookOpen, Check, CopyPlus, FileDown, Loader2, Plus, Send, Trash2, TriangleAlert, X } from "lucide-react";
+import { BookOpen, Check, CopyPlus, FileDown, Loader2, Plus, Send, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changerStatutDevis, enregistrerDevis, nouvelleVersionDevis } from "@/app/actions/renovation";
+import { Point } from "@/components/commun/point";
 import { Champ, CLASSE_CHAMP, lireNombre, SelectNatif } from "@/components/commun/champs";
 import { Pastille, TON_DEVIS } from "@/components/commun/pastille";
 import { Button } from "@/components/ui/button";
@@ -398,7 +399,7 @@ export function EditeurDevis({
           )}
           {sousSeuil && (
             <p role="alert" className="flex gap-2 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">
-              <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+              <Point className="mt-px" />
               Marge sous le minimum de {pourcent(margeMin, 0)} (Paramètres).
             </p>
           )}

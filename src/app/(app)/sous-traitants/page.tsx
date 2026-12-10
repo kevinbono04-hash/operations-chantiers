@@ -1,5 +1,6 @@
-import { Handshake, ShieldAlert } from "lucide-react";
+import { Handshake } from "lucide-react";
 import type { Metadata } from "next";
+import { Point } from "@/components/commun/point";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Filtre, texteParam } from "@/components/commun/filtre";
@@ -40,7 +41,7 @@ export default async function PageSousTraitants({ searchParams }: PageProps<"/so
         description={
           alertes > 0 ? (
             <span className="inline-flex items-center gap-1.5">
-              <ShieldAlert className="size-4 text-warning" aria-hidden="true" />
+              <Point className="text-warning" />
               {alertes} sous-traitant(s) avec un document manquant ou à renouveler (alerte à {jours} jours)
             </span>
           ) : (

@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertTriangle, Bell, CircleCheck } from "lucide-react";
+import { Bell, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Point } from "@/components/commun/point";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { createClient } from "@/lib/supabase/client";
@@ -99,7 +100,7 @@ export function Cloche({ profilId }: { profilId: string }) {
             {alertes.slice(0, 12).map((a) => (
               <li key={a.cle}>
                 <Link href={a.href} onClick={() => setOuvert(false)} className="flex gap-3 px-4 py-2.5 text-sm hover:bg-muted/60">
-                  <AlertTriangle className={cn("mt-0.5 size-4 shrink-0", a.gravite === "haute" ? "text-destructive" : "text-warning")} aria-hidden="true" />
+                  <Point className={cn("mt-0.5", a.gravite === "haute" ? "text-destructive" : "text-warning")} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{a.titre}</span>
                     <span className="block truncate text-xs text-muted-foreground">{a.detail}</span>

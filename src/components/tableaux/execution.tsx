@@ -1,4 +1,5 @@
-import { MapPin, TriangleAlert } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { Point } from "@/components/commun/point";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { BoutonPhotoGeant } from "@/components/tableaux/bouton-photo";
 import { Pastille, TON_STATUT_TACHE } from "@/components/commun/pastille";
@@ -93,10 +94,7 @@ export async function TableauExecution({ supabase, profil }: { supabase: Client;
           ) : (
             (problemes.data ?? []).map((p) => (
               <Ligne key={p.id}>
-                <TriangleAlert
-                  className={p.gravite === "Bloquante" || p.gravite === "Haute" ? "size-4 shrink-0 text-destructive" : "size-4 shrink-0 text-warning"}
-                  aria-hidden="true"
-                />
+                <Point className={p.gravite === "Bloquante" || p.gravite === "Haute" ? "text-destructive" : "text-warning"} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{p.titre}</span>
                   <span className="block truncate text-xs text-muted-foreground">

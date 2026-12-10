@@ -14,11 +14,12 @@ import {
   type DragEndEvent,
   type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
-import { ArrowRightLeft, CalendarClock, ClipboardCheck, TriangleAlert } from "lucide-react";
+import { ArrowRightLeft, CalendarClock, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changerStatut } from "@/app/actions/operations";
+import { Point } from "@/components/commun/point";
 import { Pastille, TON_ETAPE_OPERATION } from "@/components/commun/pastille";
 import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { Button } from "@/components/ui/button";
@@ -412,7 +413,7 @@ function ContenuCarte({
           </span>
           {op.nb_verifications_probleme > 0 && (
             <span className="chiffres flex items-center gap-1 text-destructive">
-              <TriangleAlert className="size-3.5" aria-hidden="true" />
+              <Point className="size-3.5" />
               {op.nb_verifications_probleme}
               <span className="sr-only">problème{op.nb_verifications_probleme > 1 ? "s" : ""}</span>
             </span>

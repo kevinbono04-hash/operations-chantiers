@@ -1,4 +1,4 @@
-import { HandCoins, Pencil, Percent, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Clock, HandCoins, Pencil, Percent, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
@@ -67,7 +67,7 @@ export default async function PageFinancements() {
         <CarteChiffre
           libelle="À vérifier"
           valeur={euros(somme(aVerifier))}
-          Icone={TriangleAlert}
+          Icone={Clock}
           ton={aVerifier.length ? "alerte" : "neutre"}
           detail={`${aVerifier.length} ligne${aVerifier.length > 1 ? "s" : ""} à confirmer`}
         />

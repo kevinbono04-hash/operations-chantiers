@@ -1,6 +1,7 @@
-import { Building2, Columns3, Download, Image as ImageIcon, List, Plus, TriangleAlert } from "lucide-react";
+import { Building2, Columns3, Download, Image as ImageIcon, List, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Point } from "@/components/commun/point";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Pastille, TON_ETAPE_OPERATION, type Ton } from "@/components/commun/pastille";
@@ -33,7 +34,7 @@ function Verifications({ faites, total, problemes }: { faites: number; total: nu
       {faites}/{total}
       {problemes > 0 && (
         <span className="inline-flex items-center gap-0.5 text-destructive" title={`${problemes} problème(s)`}>
-          <TriangleAlert className="size-3.5" aria-hidden="true" />
+          <Point className="size-3.5" />
           {problemes}
           <span className="sr-only">problème{problemes > 1 ? "s" : ""}</span>
         </span>

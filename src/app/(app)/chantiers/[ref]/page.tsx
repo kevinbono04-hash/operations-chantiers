@@ -1,7 +1,8 @@
-import { AlertTriangle, Camera, CheckCircle2, HardHat, ListChecks, MapPin, NotebookPen, Paperclip, Plus, TriangleAlert } from "lucide-react";
+import { Camera, CheckCircle2, HardHat, ListChecks, MapPin, NotebookPen, Paperclip, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Point } from "@/components/commun/point";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { EtatVide } from "@/components/commun/etat-vide";
@@ -715,7 +716,7 @@ async function SectionProblemes({ ctx: { supabase }, id, terrain, ouvrir }: { ct
       <section aria-label="Problèmes et réserves" className="space-y-3">
         <PlanReserves chantierId={id} plan={urlPlan} reperes={reperes} peutModifier={terrain} />
         {liste.length === 0 ? (
-          <EtatVide Icone={TriangleAlert} titre="Aucun problème" description="Rien à signaler sur ce chantier." />
+          <EtatVide Icone={CheckCircle2} titre="Aucun problème" description="Rien à signaler sur ce chantier." />
         ) : (
           liste.map((p) => (
             <Card key={p.id} className={cn("gap-2 p-4", p.statut === "Résolu" && "opacity-70")}>
@@ -803,7 +804,7 @@ async function SectionFil({ ctx: { supabase }, id, chantierRef }: { ctx: Ctx; id
           )}
           {e.type === "probleme" && (
             <p className="text-sm">
-              <AlertTriangle className="mr-1 inline size-3.5 text-warning" aria-hidden="true" />
+              <Point className="mr-1 size-3.5 align-[-2px] text-warning" />
               Problème signalé par {e.auteur ?? "—"} : <span className="font-medium">{e.titre}</span> ({e.gravite.toLowerCase()})
             </p>
           )}

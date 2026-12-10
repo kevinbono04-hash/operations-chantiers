@@ -1,17 +1,8 @@
+import { Point } from "@/components/commun/point";
 import { DecisionDepense } from "@/components/finances/decision-depense";
 import { MurPhotos, type PhotoMur } from "@/components/photos/mur-photos";
 import { liensPhotos } from "@/lib/photos-serveur";
-import {
-  AlertTriangle,
-  Building2,
-  CircleCheck,
-  HandCoins,
-  HardHat,
-  Landmark,
-  PaintRoller,
-  PiggyBank,
-  TrendingUp,
-} from "lucide-react";
+import { Building2, CircleCheck, HandCoins, HardHat, Landmark, PaintRoller, PiggyBank, TrendingUp } from "lucide-react";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { Pastille, TON_STATUT_OPERATION } from "@/components/commun/pastille";
@@ -24,7 +15,6 @@ import { euros, ilYA, pourcent } from "@/lib/format";
 import type { Profil } from "@/lib/session";
 import { conditionChantiersSociete, lireSocieteActive, montreRenovation } from "@/lib/societes-serveur";
 import type { createClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 import { Bloc, Bonjour, Ligne } from "./commun";
 import { BlocsSemaine } from "./semaine";
 
@@ -136,10 +126,7 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
           ) : (
             alertes.filter((a) => a.gravite === "haute").slice(0, 15).map((a) => (
               <Ligne key={a.cle} href={a.href}>
-                <AlertTriangle
-                  className={cn("size-4 shrink-0", a.gravite === "haute" ? "text-destructive" : "text-warning")}
-                  aria-hidden="true"
-                />
+                <Point className={a.gravite === "haute" ? "text-destructive" : "text-warning"} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{a.titre}</span>
                   <span className="block truncate text-xs text-muted-foreground">{a.detail}</span>

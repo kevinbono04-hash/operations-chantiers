@@ -1,12 +1,12 @@
-import { AlertTriangle, CircleCheck } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
+import { Point } from "@/components/commun/point";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { FiltresStatut, texteParam } from "@/components/commun/filtre";
 import { Bloc, Ligne } from "@/components/tableaux/commun";
 import { lireAlertes } from "@/lib/alertes";
 import { exigerAcces } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Alertes" };
 
@@ -41,7 +41,7 @@ export default async function PageAlertes({ searchParams }: PageProps<"/alertes"
                   {liste.map((a) => (
                     <li key={a.cle} data-regle={a.regle}>
                       <Ligne href={a.href}>
-                        <AlertTriangle className={cn("size-4 shrink-0", a.gravite === "haute" ? "text-destructive" : "text-warning")} aria-hidden="true" />
+                        <Point className={a.gravite === "haute" ? "text-destructive" : "text-warning"} />
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium">{a.titre}</span>
                           <span className="block text-xs text-muted-foreground">{a.detail}</span>
