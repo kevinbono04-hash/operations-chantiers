@@ -33,6 +33,6 @@ npm run dev                 # http://localhost:3000, comptes fictifs *@example.c
 
 ## Phase 7 (groupe et associés)
 - 7a à 7f terminées et en ligne le 10/12/2026 (migrations 18 à 23 appliquées, plus les exemples fictifs des sections 12 à 16 du seed). Reste 7g : les vraies données du questionnaire, saisies en ligne uniquement (D-074).
-- Plan : `docs/phase7.md` (étapes 7a à 7g). Questionnaire de démarrage, rempli par les associés : https://claude.ai/artifact/X7tNXna79Lp9xryq6qk4nr
+- Plan : `docs/phase7.md` (étapes 7a à 7g). Questionnaire de démarrage, rempli par les associés : https://claude.ai/artifact/X7tNXna79Lp9xryq6qk4nr (réécrit le 10/12/2026 d'après 7a à 7f et D-096 ; parties 13 « avis sur l'application » et 14 « optimisation » ajoutées)
 - Sites de l'associé dont on reprend les catégories : https://gestion-chantiers-cargnoni-2026.goldenmandrill17.chatgpt.site et https://pilotage-immobilier-cargnoni-2026.goldenmandrill17.chatgpt.site
 - L'environnement cloud « operations-chantiers » autorise ces deux sites. Pour déployer, il faudra peut-être y ajouter les adresses de Supabase et de Cloudflare.
