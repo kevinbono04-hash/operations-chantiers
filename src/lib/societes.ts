@@ -46,3 +46,23 @@ export const COOKIE_SOCIETE = "societe";
 export function estUuid(v: unknown): v is string {
   return typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 }
+
+/**
+ * Couleur des courbes (trait de 2 px), validée pour le daltonisme et le contraste
+ * sur fond clair et sombre (skill dataviz : bleu, violet, orange, vert).
+ */
+const TRAITS: Record<CouleurSociete, { clair: string; sombre: string }> = {
+  bleu: { clair: "#0084d1", sombre: "#00a6f4" },
+  violet: { clair: "#7f22fe", sombre: "#8e51ff" },
+  orange: { clair: "#f54900", sombre: "#ff6900" },
+  vert: { clair: "#009966", sombre: "#00a670" },
+  rose: { clair: "#e60076", sombre: "#f6339a" },
+  cyan: { clair: "#0092b8", sombre: "#00b8db" },
+  ambre: { clair: "#bb4d00", sombre: "#e17100" },
+  gris: { clair: "#62748e", sombre: "#90a1b9" },
+};
+
+export function couleurTrait(couleur: string | null | undefined, sombre: boolean): string {
+  const t = TRAITS[(COULEURS_SOCIETE as readonly string[]).includes(couleur ?? "") ? (couleur as CouleurSociete) : "gris"];
+  return sombre ? t.sombre : t.clair;
+}

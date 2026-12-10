@@ -603,3 +603,75 @@ from (values
 --     (règle « Acheté → chantier », migration 000013), avec les lots types.
 -- -----------------------------------------------------------------------------
 select private.chantier_depuis_operation('0b000000-0000-4000-8000-000000000010');
+
+-- -----------------------------------------------------------------------------
+-- 12. Argent (phase 7b) : comptes, soldes datés, financements, mouvements prévus.
+--     Montants et banques FICTIFS. Les vrais chiffres se saisissent en ligne (D-074).
+-- -----------------------------------------------------------------------------
+insert into public.contacts (id, type, societe, nom, prenom, telephone, email, ville, tags) values
+  ('c0000000-0000-4000-8000-0000000000a1', 'autre', 'Famille Ravel', 'Ravel', 'Hélène', '06 70 00 00 01', 'helene.ravel@exemple.example', 'Cannes', '{investisseur}'),
+  ('c0000000-0000-4000-8000-0000000000a2', 'autre', null, 'Fontaine', 'Gérard', '06 70 00 00 02', 'gerard.fontaine@exemple.example', 'Antibes', '{investisseur}');
+
+insert into public.comptes_bancaires (id, societe_id, nom, banque, fin_iban, ordre)
+select c.id::uuid, s.id, c.nom, c.banque, c.fin, c.ordre
+from (values
+  ('cb000000-0000-4000-8000-000000000001', 'AM INVEST', 'Compte courant', 'Banque du Littoral', '4821', 10),
+  ('cb000000-0000-4000-8000-000000000002', 'AM INVEST', 'Compte travaux', 'Banque du Littoral', '0937', 20),
+  ('cb000000-0000-4000-8000-000000000003', 'Cargnoni Immobilier', 'Compte courant', 'Banque de la Riviera', '5510', 10),
+  ('cb000000-0000-4000-8000-000000000004', 'Société de rénovation', 'Compte courant', 'Banque du Littoral', '7702', 10)
+) as c (id, societe, nom, banque, fin, ordre)
+join public.societes s on s.nom = c.societe;
+
+insert into public.soldes_bancaires (compte_id, date_solde, montant, note, created_by) values
+  ('cb000000-0000-4000-8000-000000000001', current_date - 20, 142000, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000001', current_date - 9, 128500, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000001', current_date - 2, 118300, 'Relevé de la banque en ligne', '11111111-1111-4111-8111-111111111111'),
+  -- Plus de 7 jours : signalé « à actualiser ».
+  ('cb000000-0000-4000-8000-000000000002', current_date - 12, 24800, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000003', current_date - 1, 86200, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000004', current_date - 3, 31400, null, '11111111-1111-4111-8111-111111111111');
+
+-- La vente d'IM-012 est prévue dans 24 jours (acte chez le notaire).
+update public.operations set date_vente = current_date + 24 where ref = 'IM-012';
+
+insert into public.financements (operation_id, contact_id, type, libelle, montant, taux_annuel_pct, date_debut, echeance, ordre_remboursement, statut, notes, created_by)
+select ('0b000000-0000-4000-8000-0000000000' || f.op)::uuid, f.contact::uuid, f.type, f.libelle, f.montant, f.taux,
+       current_date + f.debut, current_date + f.fin, f.ordre, f.statut, f.notes, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('09', 'c0000000-0000-4000-8000-000000000044', 'Prêt bancaire', 'Prêt Banque du Littoral', 350000, 4.1, 45, 410, 1, 'À vérifier', 'Offre de prêt attendue avant la fin des conditions suspensives.'),
+  ('09', null, 'Apport', 'Apport des associés', 120000, null, 45, null, null, 'Connu', null),
+  ('10', 'c0000000-0000-4000-8000-000000000044', 'Prêt bancaire', 'Prêt Banque du Littoral', 560000, 3.8, -36, 329, 1, 'Signé', null),
+  ('10', null, 'Apport', 'Apport des associés', 160000, null, -36, null, null, 'Signé', null),
+  ('11', 'c0000000-0000-4000-8000-000000000044', 'Prêt bancaire', 'Prêt Banque du Littoral', 364000, 3.9, -84, 281, 1, 'Signé', null),
+  ('11', 'c0000000-0000-4000-8000-0000000000a2', 'Compte courant d''associé', 'Compte courant de Gérard Fontaine', 60000, 5, -84, 20, 2, 'Signé', 'Remboursé avant la fin des travaux, comme convenu.'),
+  ('12', 'c0000000-0000-4000-8000-0000000000a1', 'Prêt investisseur', 'Prêt de la famille Ravel', 200000, 7, -200, 24, 1, 'Signé', 'Remboursé le jour de la vente.'),
+  ('12', null, 'Apport', 'Apport des associés', 95000, null, -200, null, null, 'Signé', null)
+) as f (op, contact, type, libelle, montant, taux, debut, fin, ordre, statut, notes);
+
+insert into public.mouvements_prevus (societe_id, sens, libelle, montant, date_prevue, created_by)
+select s.id, m.sens, m.libelle, m.montant, current_date + m.j, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('AM INVEST', 'Sortie', 'Honoraires de l''expert-comptable', 2400, 5),
+  ('AM INVEST', 'Sortie', 'Acompte de TVA sur marge', 18500, 12),
+  ('Cargnoni Immobilier', 'Sortie', 'Loyer du bureau', 1800, 3),
+  ('Cargnoni Immobilier', 'Sortie', 'Taxe foncière IM-011', 2900, 15),
+  ('Société de rénovation', 'Sortie', 'Salaires de décembre', 14600, 18),
+  ('Société de rénovation', 'Sortie', 'Charges sociales', 6200, 22),
+  ('Société de rénovation', 'Entrée', 'Acompte d''un nouveau client', 12000, 7)
+) as m (societe, sens, libelle, montant, j)
+join public.societes s on s.nom = m.societe;
+
+-- Réel saisi sur les opérations achetées, résultat figé sur l'opération vendue (D-078).
+update public.operations set prix_achat_reel = 675000, frais_notaire_reels = 20250 where ref = 'IM-010';
+update public.operations set prix_achat_reel = 452000, frais_notaire_reels = 13600 where ref = 'IM-011';
+update public.operations
+set prix_achat_reel = 242000, frais_notaire_reels = 7300,
+    revente_reelle = revente_fai - 6000, frais_vente_reels = round((revente_fai - 6000) * 0.03)
+where ref = 'IM-013';
+update public.operations
+set cloture_benefice = revente_reelle - frais_vente_reels - (prix_achat_reel + frais_notaire_reels + coalesce(travaux, 0) + coalesce(portage, 0) + coalesce(financement, 0)),
+    cloture_marge_pct = round(
+      100 * (revente_reelle - frais_vente_reels - (prix_achat_reel + frais_notaire_reels + coalesce(travaux, 0) + coalesce(portage, 0) + coalesce(financement, 0)))
+      / (prix_achat_reel + frais_notaire_reels + coalesce(travaux, 0) + coalesce(portage, 0) + coalesce(financement, 0)), 2),
+    cloture_le = date_vente
+where ref = 'IM-013';

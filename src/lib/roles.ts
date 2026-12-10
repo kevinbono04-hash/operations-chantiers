@@ -78,11 +78,15 @@ export const MENU: readonly EntreeMenu[] = [
     ],
   },
   {
-    href: "/finances",
+    href: "/finances/tresorerie",
     libelle: "Argent",
     icone: "finances",
     roles: ["direction"],
-    onglets: [{ href: "/finances", libelle: "Dépenses et factures", roles: ["direction"] }],
+    onglets: [
+      { href: "/finances/tresorerie", libelle: "Trésorerie", roles: ["direction"] },
+      { href: "/finances/financements", libelle: "Financements", roles: ["direction"] },
+      { href: "/finances", libelle: "Dépenses et factures", roles: ["direction"] },
+    ],
   },
   {
     href: "/contacts",

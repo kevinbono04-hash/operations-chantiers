@@ -9,6 +9,7 @@ import { EtatVide } from "@/components/commun/etat-vide";
 import { Historique } from "@/components/commun/historique";
 import { Pastille, TON_ETAPE_OPERATION, TON_STATUT_CHANTIER } from "@/components/commun/pastille";
 import { ParcoursEtapes } from "@/components/immobilier/parcours-etapes";
+import { SectionFinancement } from "@/components/immobilier/section-financement";
 import { ChoixSociete } from "@/components/commun/choix-societe";
 import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { BoutonLettreOffre } from "@/components/immobilier/bouton-lettre-offre";
@@ -33,6 +34,7 @@ import { cn } from "@/lib/utils";
 
 const ONGLETS = [
   { valeur: "synthese", libelle: "Synthèse" },
+  { valeur: "financement", libelle: "Financement" },
   { valeur: "scenarios", libelle: "Scénarios" },
   { valeur: "verifications", libelle: "Vérifications" },
   { valeur: "documents", libelle: "Documents" },
@@ -196,6 +198,8 @@ export default async function PageOperation({ params, searchParams }: PageProps<
       {onglet === "synthese" && (
         <SectionSynthese op={op} id={id} lots={lots.data ?? []} seuils={seuils} modifiable={modifiable} estDirection={estDirection} nouvelle={sp.nouvelle === "1"} profils={profils.data ?? []} />
       )}
+
+      {onglet === "financement" && <SectionFinancement op={op} modifiable={modifiable} />}
 
       {onglet === "scenarios" && (
         <Scenarios
