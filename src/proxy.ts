@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
 // Pages accessibles sans être connecté.
-const PAGES_PUBLIQUES = ["/connexion", "/auth", "/mot-de-passe-oublie"];
+const PAGES_PUBLIQUES = ["/connexion", "/auth", "/mot-de-passe-oublie", "/api/sante"];
 
 /**
  * Exécuté avant chaque page : rafraîchit la session Supabase (cookies) et

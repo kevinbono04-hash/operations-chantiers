@@ -1,5 +1,6 @@
 import { HardHat, MapPin, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import { BoutonExport } from "@/components/commun/bouton-export";
 import Link from "next/link";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { EnTetePage } from "@/components/commun/en-tete-page";
@@ -47,6 +48,7 @@ export default async function PageChantiers({ searchParams }: PageProps<"/chanti
         actions={
           <>
             <Filtre q={q} placeholder="Réf., nom, adresse…" action="/chantiers" />
+            <BoutonExport href="/exports/chantiers" />
             {direction && (
               <Button asChild className="h-11 gap-1.5 lg:h-9">
                 <Link href="/chantiers/nouveau">

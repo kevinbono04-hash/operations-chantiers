@@ -1401,6 +1401,14 @@ isOneToOne: false
 "replanifier_taches":
 { Args: { "p_changements": Json }; Returns: number
                            },
+"resume_activite":
+{ Args: { "p_debut": string,"p_fin": string }; Returns: {
+              "indicateur": string,"profil": string,"valeur": number
+            }[]
+                           },
+"sante":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "stockage_utilisation":
 { Args: Record<PropertyKey, never>; Returns: {
               "octets": number,"pct": number,"quota_octets": number

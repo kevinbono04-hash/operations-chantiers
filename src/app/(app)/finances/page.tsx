@@ -1,5 +1,6 @@
 import { Paperclip, Receipt } from "lucide-react";
 import type { Metadata } from "next";
+import { BoutonExport } from "@/components/commun/bouton-export";
 import Link from "next/link";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { EnTetePage } from "@/components/commun/en-tete-page";
@@ -79,7 +80,7 @@ export default async function PageFinances() {
       <EnTetePage
         titre="Finances"
         description={`Une dépense au-dessus de ${euros(p.valeur("seuil_validation_depense_ht"))} HT attend votre validation (Paramètres → Règles).`}
-        actions={<NouvelleFacture chantiers={facturables} aujourdhui={aujourdhui} tvaDefaut={p.valeur("tva_taux") ?? 20} acompteDefaut={p.valeur("acompte_min") ?? 30} />}
+        actions={<><BoutonExport href="/exports/depenses" /><NouvelleFacture chantiers={facturables} aujourdhui={aujourdhui} tvaDefaut={p.valeur("tva_taux") ?? 20} acompteDefaut={p.valeur("acompte_min") ?? 30} /></>}
       />
       <section aria-label="Trésorerie des chantiers" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <CarteChiffre libelle="Facturé TTC" valeur={euros(somme("facture_ttc"))} />

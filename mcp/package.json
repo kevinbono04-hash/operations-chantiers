@@ -1,0 +1,27 @@
+{
+  "name": "operations-chantiers-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serveur MCP : interroger la base Opérations & Chantiers depuis Claude (lecture seule par défaut).",
+  "type": "module",
+  "bin": {
+    "operations-chantiers-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "tsc && node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

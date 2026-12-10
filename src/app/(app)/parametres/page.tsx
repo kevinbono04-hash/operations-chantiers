@@ -1,4 +1,4 @@
-import { HardDrive } from "lucide-react";
+import { DatabaseBackup, Download, HardDrive } from "lucide-react";
 import type { Metadata } from "next";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { ModeleEditable } from "@/components/parametres/modeles";
@@ -8,6 +8,7 @@ import { BibliothequePrix } from "@/components/parametres/bibliotheque-prix";
 import { LotsTypes } from "@/components/parametres/lots-types";
 import { FormulaireVille } from "@/components/parametres/villes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { estRole } from "@/lib/roles";
@@ -17,7 +18,16 @@ export const metadata: Metadata = { title: "Paramètres" };
 
 const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-traitants", "Système"];
 
-const ONGLETS = ["regles", "equipe", "villes", "modeles", "lots", "prix", "stockage"];
+const ONGLETS = ["regles", "equipe", "villes", "modeles", "lots", "prix", "stockage", "donnees"];
+
+const EXPORTS: [string, string][] = [
+  ["/immobilier/export", "Opérations immobilières"],
+  ["/exports/chantiers", "Chantiers"],
+  ["/exports/leads", "Leads de rénovation"],
+  ["/exports/contacts", "Contacts"],
+  ["/exports/depenses", "Dépenses"],
+  ["/exports/factures", "Factures"],
+];
 
 export default async function PageParametres({ searchParams }: PageProps<"/parametres">) {
   const onglet = (await searchParams).onglet;
@@ -48,6 +58,7 @@ export default async function PageParametres({ searchParams }: PageProps<"/param
           <TabsTrigger value="prix">Prix</TabsTrigger>
           <TabsTrigger value="modeles">Modèles</TabsTrigger>
           <TabsTrigger value="stockage">Stockage</TabsTrigger>
+          <TabsTrigger value="donnees">Données</TabsTrigger>
         </TabsList>
 
         <TabsContent value="regles" className="space-y-4">
@@ -192,6 +203,39 @@ export default async function PageParametres({ searchParams }: PageProps<"/param
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+        <TabsContent value="donnees">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Exports CSV</CardTitle>
+                <CardDescription>Fichiers lisibles directement par Excel (séparateur « ; », accents conservés).</CardDescription>
+              </CardHeader>
+              <CardContent className="divide-y">
+                {EXPORTS.map(([href, libelle]) => (
+                  <a key={href} href={href} download className="flex min-h-11 items-center gap-3 text-sm hover:underline">
+                    <Download className="size-4 text-muted-foreground" aria-hidden="true" />
+                    {libelle}
+                  </a>
+                ))}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Sauvegarde complète</CardTitle>
+                <CardDescription>
+                  Toutes les données en un fichier JSON (fiches, chiffres, historique). Les photos restent dans le stockage : la sauvegarde contient leurs références.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button asChild className="h-11 gap-2">
+                  <a href="/parametres/sauvegarde" download>
+                    <DatabaseBackup className="size-4" aria-hidden="true" /> Télécharger la sauvegarde
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </>

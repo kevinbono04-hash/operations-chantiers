@@ -1,6 +1,7 @@
 import { Columns3, List, PaintRoller, Plus } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { BoutonExport } from "@/components/commun/bouton-export";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Filtre, FiltresStatut, texteParam } from "@/components/commun/filtre";
@@ -56,6 +57,7 @@ export default async function PageRenovation({ searchParams }: PageProps<"/renov
         actions={
           <>
             <Filtre q={q} placeholder="Réf., client, ville…" action="/renovation" extra={{ statut: etape, vue: vue === "tableau" ? "tableau" : "" }} />
+            <BoutonExport href="/exports/leads" className="h-11 gap-1.5 lg:h-10" />
             <Button asChild className="h-11 gap-2 lg:h-10">
               <Link href="/renovation/nouveau">
                 <Plus className="size-4" aria-hidden="true" />

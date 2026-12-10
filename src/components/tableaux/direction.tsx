@@ -16,6 +16,7 @@ import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { Pastille, TON_STATUT_OPERATION } from "@/components/commun/pastille";
 import { BarreObjectif } from "@/components/pilotage/objectifs";
+import { Carte, type PointCarte } from "@/components/tableaux/carte";
 import { lireAlertes } from "@/lib/alertes";
 import { lireObjectifs } from "@/lib/objectifs-serveur";
 import { consommationBudgetPct } from "@/lib/calculs/chantier";
@@ -33,11 +34,11 @@ const somme = (valeurs: (number | null)[]) => valeurs.reduce<number>((s, v) => s
 
 export async function TableauDirection({ supabase, profil }: { supabase: Client; profil: Profil }) {
   const [ops, leads, chantiers, depenses, journal, alertes, photos, objectifs] = await Promise.all([
-    supabase.from("operations_vue").select("ref, titre, ville, statut, benefice, marge_pct, capital_necessaire").in("statut", ACTIVES).is("archived_at", null),
+    supabase.from("operations_vue").select("ref, titre, ville, statut, benefice, marge_pct, capital_necessaire, latitude, longitude").in("statut", ACTIVES).is("archived_at", null),
     supabase.from("leads_vue").select("etape, devis_ht, marge_ponderee").is("archived_at", null),
     supabase
       .from("chantiers_vue")
-      .select("id, ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard")
+      .select("id, ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard, latitude, longitude")
       .is("archived_at", null)
       .order("ref"),
     supabase
@@ -74,6 +75,18 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
     const url = liens.get(m.miniature_path ?? m.bucket_path);
     return url ? [{ id: m.id, url, chantierRef: refs[m.chantier_id!] ?? "", legende: m.legende, prisLe: m.pris_le, auteur: m.profiles?.nom ?? null }] : [];
   });
+  const points: PointCarte[] = [
+    ...operations.flatMap((o) =>
+      o.ref && o.latitude !== null && o.longitude !== null
+        ? [{ type: "operation" as const, ref: o.ref, titre: o.titre ?? "", statut: o.statut ?? "", lat: o.latitude, lng: o.longitude, href: `/immobilier/${o.ref}` }]
+        : [],
+    ),
+    ...listeChantiers.flatMap((c) =>
+      c.ref && c.statut !== "Terminé" && c.latitude !== null && c.longitude !== null
+        ? [{ type: "chantier" as const, ref: c.ref, titre: c.nom ?? "", statut: c.statut ?? "", lat: c.latitude, lng: c.longitude, href: `/chantiers/${c.ref}` }]
+        : [],
+    ),
+  ];
   const consomme = consommationBudgetPct(budget, somme(enCours.map((c) => c.depense_ht)), somme(enCours.map((c) => c.engage_ht)));
 
   return (
@@ -212,6 +225,10 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
               );
             })}
           </div>
+        </Bloc>
+
+        <Bloc titre="Carte des opérations et des chantiers" className="lg:col-span-3">
+          <Carte points={points} />
         </Bloc>
       </div>
     </>

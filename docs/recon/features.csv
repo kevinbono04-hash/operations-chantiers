@@ -28,7 +28,7 @@ Interactions (appel / email / WhatsApp / visite),crm,must,yes,yes,source: nous ;
 Dossier bancaire PDF + Nos réalisations,immobilier,must,yes,no,source: MaBrik (améliore) ; phase 5
 Bilan réel face au prévisionnel,immobilier,should,yes,no,source: MaBrik ; phase 5
 Frise portefeuille des opérations,immobilier,could,yes,no,source: MaBrik ; phase 5
-Carte des opérations et chantiers colorée par statut,pilotage,should,yes,no,source: MaBrik ; reportée en phase 6 (D-063)
+Carte des opérations et chantiers colorée par statut,pilotage,should,yes,yes,source: MaBrik ; livrée en phase 6 (D-067)
 Chantier créé automatiquement depuis opération Achetée,chantiers,must,yes,yes,"source: nous ; livré en phase 3 (déclencheur en base, lots types, budget travaux converti en HT — D-046)"
 Lots et tâches (statut / % / priorité / dépendance),chantiers,must,yes,yes,"source: Réa ; livré en phase 3 (kanban par statut, fiche tâche)"
 Localisation pièce / zone,chantiers,should,yes,yes,"source: Réa ; livré en phase 3 (tâches, photos, problèmes)"
@@ -63,8 +63,8 @@ Compte rendu du soir prérempli,pilotage,must,yes,yes,source: nous ; livré en p
 Objectifs face au réalisé,pilotage,must,yes,yes,source: MaBrik (synthèse) + nous ; livré en phase 5 (D-061)
 Rapport de chantier PDF hebdomadaire,pilotage,must,yes,yes,source: Réa ; livré en phase 5 (D-062)
 Journal d'activité (audit),pilotage,should,yes,yes,source: nous ; livré en phase 5 (fil « Activité de l'équipe » + historique des fiches)
-Serveur MCP,outils,must,yes,no,source: nous ; phase 6
-Export RGPD d'un contact + sauvegarde JSON,outils,must,yes,no,source: nous ; phase 6
+Serveur MCP,outils,must,yes,yes,source: nous ; livré en phase 6 (D-064)
+Export RGPD d'un contact + sauvegarde JSON,outils,must,yes,yes,source: nous ; export RGPD en phase 3, exports CSV et sauvegarde JSON en phase 6 (D-065)
 Multidiffusion d'annonces / site vitrine / newsletters,hors-perimetre,could,yes,skip,MaBrik ; outil interne
 Synchronisation bancaire et comptabilité,hors-perimetre,could,yes,skip,MaBrik ; API payantes (budget 0 €)
 Estimation automatique DVF / INSEE / cadastre,hors-perimetre,could,yes,skip,MaBrik ; après la phase 6

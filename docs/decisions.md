@@ -457,5 +457,22 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 - **Contenu** : les 7 derniers jours — avancement (global et par lot), tâches terminées, en cours et de la semaine suivante, problèmes ouverts et résolus, notes du journal, budget travaux (budget, dépensé, engagé, reste) et jusqu'à 12 photos de la semaine.
 - **Jamais de prix de vente ni de marge** ; le budget n'apparaît que pour la direction et l'exécution.
 
-### D-063 : reporté en phase 6
+### D-063 : reporté en phase 6 (fait, voir D-067)
 - **Carte des opérations et chantiers** : les coordonnées sont déjà enregistrées ; la carte arrivera avec la phase 6, sans service payant.
+
+## Phase 6
+
+### D-064 : serveur MCP connecté avec un compte de l'application (par défaut)
+- **Pourquoi pas une « clé en lecture seule »** : Supabase n'a pas de clé en lecture seule ; la seule clé qui passe outre les droits est la clé secrète, qui voit et modifie tout. Le serveur se connecte donc avec **un compte de l'application** (adresse + mot de passe dans la configuration de Claude) et la clé publique : il voit exactement ce que ce compte voit, droits appliqués par la base (RLS). Il refuse de démarrer avec une clé secrète.
+- **Lecture seule par défaut** : `ajouter_note` et `creer_tache` n'existent que si `MCP_ECRITURE=oui`, et restent soumises aux droits du compte.
+- **Résumé de la semaine** : calculé en base (`resume_activite`), la direction voit toute l'équipe, les autres seulement leur propre activité.
+
+### D-065 : exports et sauvegarde (par défaut)
+- **CSV** (séparateur « ; », encodage lisible par Excel) pour chantiers, leads, contacts, dépenses, factures et opérations, chacun réservé aux rôles qui voient ces données.
+- **Sauvegarde complète en JSON** (toutes les tables, journal compris) réservée à la direction, dans Paramètres → Données. Les photos et documents restent dans le stockage Supabase.
+
+### D-066 : base toujours éveillée (par défaut)
+- Une tâche GitHub Actions appelle chaque matin `/api/sante`, qui fait une vraie requête en base sans renvoyer de donnée. Adresse réglable par la variable GitHub `ADRESSE_APPLICATION`.
+
+### D-067 : carte (par défaut)
+- **Leaflet + fonds OpenStreetMap** (gratuit, avec attribution), sur le tableau de bord de la direction : opérations et chantiers en pastilles colorées par statut, avec lien vers la fiche.

@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     ".wrangler/**",
     "src/lib/supabase/database.types.ts",
     "captures/**",
+    "mcp/dist/**",
+    "mcp/node_modules/**",
     "playwright-report/**",
     "test-results/**",
     ".claude/**",
