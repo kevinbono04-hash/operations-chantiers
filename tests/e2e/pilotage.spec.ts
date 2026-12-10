@@ -26,7 +26,9 @@ test.describe("Alertes et cloche (direction)", () => {
       await expect(page.locator(`[data-regle="${regle}"]`).first()).toBeVisible();
     }
     await page.getByRole("link", { name: "Urgentes" }).click();
-    await expect(page.locator('[data-regle="assurance_alerte_jours"]')).toHaveCount(0);
+    // Un document à renouveler n'est pas urgent ; un document expiré l'est (RC Pro de ST-004).
+    await expect(page.locator('[data-regle="assurance_alerte_jours"]').filter({ hasText: "à renouveler" })).toHaveCount(0);
+    await expect(page.locator('[data-regle="assurance_alerte_jours"]').filter({ hasText: "RC Pro expirée" }).first()).toBeVisible();
 
     const compteur = page.getByTestId("cloche-compteur");
     await expect(compteur).toBeVisible();
