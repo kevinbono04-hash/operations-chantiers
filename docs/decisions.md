@@ -524,3 +524,15 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 
 ### D-082 : conformité des sous-traitants (par défaut)
 - Quatre documents par sous-traitant : Kbis (valable 3 mois), RC Pro, décennale et attestation URSSAF (6 mois), chacun avec sa date de fin. Vert : valable ; orange : expire dans `assurance_alerte_jours` (30) ; rouge : expiré ou manquant. Chaque document qui expire crée une alerte, sauf pour les sous-traitants « À éviter ». Seule la direction modifie les dates.
+
+### D-083 : registre des décisions (par défaut)
+- Chaque décision a une référence `DC-xxx`, la question, le contexte, qui tranche, l'échéance, l'impact (Faible / Moyen / Fort), la société, et l'opération ou le chantier concerné. Statut : Ouverte → Décidée (avec ce qui a été décidé et la date) ou Abandonnée ; une décision tranchée peut être rouverte. Direction et développement y ont accès.
+
+### D-084 : « Ma semaine » (par défaut)
+- En haut du tableau de bord : les 3 priorités de la semaine (fixées et cochées par la direction, lues par le développement), les décisions à prendre et l'agenda des 7 jours. L'agenda reprend tout seul les visites, relances, fins de tâches, échéances et actes des opérations, décisions, rendez-vous d'investisseurs, échéances de factures et fins de chantier ; chacun n'y voit que son périmètre. La direction voit aussi la revue de la semaine (7 points par défaut, « 4 sur 7 ») et les chiffres de chaque société avec sa trésorerie.
+
+### D-085 : qui fait quoi (par défaut)
+- Une matrice activités × personnes : R réalise, A arbitre, C consulté. Toute l'équipe la lit, la direction la modifie et ajoute des activités. 9 activités proposées au départ.
+
+### D-086 : charge de travail (par défaut)
+- Pour chaque personne : tâches de chantier, opérations et clients suivis, relances à faire, décisions à trancher, et ce qui est en retard. « Chargée » à partir de `charge_seuil_dossiers` (15) dossiers ou de 3 retards ; « Normale » à partir du tiers de ce seuil.

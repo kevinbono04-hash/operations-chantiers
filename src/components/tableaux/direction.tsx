@@ -26,6 +26,7 @@ import { conditionChantiersSociete, lireSocieteActive, montreRenovation } from "
 import type { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { Bloc, Bonjour, Ligne } from "./commun";
+import { BlocsSemaine } from "./semaine";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -108,6 +109,8 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
             : "Rien d'urgent aujourd'hui."
         }
       />
+
+      <BlocsSemaine supabase={supabase} profil={profil} societe={societe} />
 
       <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <CarteChiffre libelle="Opérations actives" valeur={String(operations.length)} Icone={Building2} href="/immobilier" detail={`${operations.filter((o) => ENGAGEES.includes(o.statut)).length} engagées`} />

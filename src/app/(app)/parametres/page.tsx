@@ -16,7 +16,7 @@ import { exigerAcces } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Paramètres" };
 
-const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-traitants", "Système"];
+const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-traitants", "Équipe", "Système"];
 
 const ONGLETS = ["regles", "equipe", "villes", "modeles", "lots", "prix", "stockage", "donnees"];
 

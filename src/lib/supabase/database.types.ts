@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "agences": {
+            "activites_equipe": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"nom": string,"ordre": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nom": string,"ordre"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nom"?: string,"ordre"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activites_equipe_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agences": {
                   Row: {
                     "archived_at": string | null,"contact_id": string,"created_at": string,"created_by": string | null,"date_premier_appel": string | null,"dernier_contact": string | null,"id": string,"nb_biens_transmis": number,"origine": string | null,"prochaine_action": string | null,"prochaine_date": string | null,"ref": string | null,"reseau": string | null,"resultat": string | null,"statut": string,"updated_at": string,"ville": string | null
                   }
@@ -202,6 +222,62 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"decisions": {
+                  Row: {
+                    "archived_at": string | null,"chantier_id": string | null,"contexte": string | null,"created_at": string,"created_by": string | null,"decidee_le": string | null,"decideur_id": string | null,"decision_prise": string | null,"echeance": string | null,"id": string,"impact": string,"operation_id": string | null,"ref": string | null,"societe_id": string | null,"statut": string,"titre": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"contexte"?: string | null,"created_at"?: string,"created_by"?: string | null,"decidee_le"?: string | null,"decideur_id"?: string | null,"decision_prise"?: string | null,"echeance"?: string | null,"id"?: string,"impact"?: string,"operation_id"?: string | null,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"titre": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"contexte"?: string | null,"created_at"?: string,"created_by"?: string | null,"decidee_le"?: string | null,"decideur_id"?: string | null,"decision_prise"?: string | null,"echeance"?: string | null,"id"?: string,"impact"?: string,"operation_id"?: string | null,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"titre"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "decisions_chantier_id_fkey"
+      columns: ["chantier_id"]
+isOneToOne: false
+      referencedRelation: "chantiers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_chantier_id_fkey"
+      columns: ["chantier_id"]
+isOneToOne: false
+      referencedRelation: "chantiers_vue"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_decideur_id_fkey"
+      columns: ["decideur_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations_vue"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
       referencedColumns: ["id"]
     }
                   ]
@@ -1025,6 +1101,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"priorites_semaine": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"faite": boolean,"id": string,"rang": number,"semaine": string,"texte": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"faite"?: boolean,"id"?: string,"rang": number,"semaine": string,"texte": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"faite"?: boolean,"id"?: string,"rang"?: number,"semaine"?: string,"texte"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "priorites_semaine_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"problemes": {
                   Row: {
                     "archived_at": string | null,"chantier_id": string,"created_at": string,"created_by": string | null,"description": string | null,"est_reserve": boolean,"gravite": string,"id": string,"plan_media_id": string | null,"plan_x": number | null,"plan_y": number | null,"resolu_le": string | null,"statut": string,"tache_id": string | null,"titre": string,"updated_at": string,"zone": string | null
@@ -1101,6 +1197,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"qui_fait_quoi": {
+                  Row: {
+                    "activite_id": string,"archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"lettre": string | null,"profil_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activite_id": string,"archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lettre"?: string | null,"profil_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "activite_id"?: string,"archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lettre"?: string | null,"profil_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "qui_fait_quoi_activite_id_fkey"
+      columns: ["activite_id"]
+isOneToOne: false
+      referencedRelation: "activites_equipe"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "qui_fait_quoi_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "qui_fait_quoi_profil_id_fkey"
+      columns: ["profil_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"relances": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"created_by": string | null,"date_prevue": string,"id": string,"modele": string | null,"objet_id": string,"objet_type": string,"responsable_id": string | null,"statut": string,"texte": string | null,"updated_at": string
@@ -1122,6 +1250,52 @@ isOneToOne: false
     },{
       foreignKeyName: "relances_responsable_id_fkey"
       columns: ["responsable_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"revue_coches": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"fait": boolean,"id": string,"point_id": string,"semaine": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"fait"?: boolean,"id"?: string,"point_id": string,"semaine": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"fait"?: boolean,"id"?: string,"point_id"?: string,"semaine"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "revue_coches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "revue_coches_point_id_fkey"
+      columns: ["point_id"]
+isOneToOne: false
+      referencedRelation: "revue_points"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"revue_points": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"libelle": string,"ordre": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"libelle": string,"ordre"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"libelle"?: string,"ordre"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "revue_points_created_by_fkey"
+      columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]

@@ -10,7 +10,9 @@ import { lireRelances } from "@/lib/relances-serveur";
 import { aujourdhuiParis, date, euros } from "@/lib/format";
 import type { Profil } from "@/lib/session";
 import type { createClient } from "@/lib/supabase/server";
+import { lireSocieteActive } from "@/lib/societes-serveur";
 import { Bloc, Bonjour, Ligne } from "./commun";
+import { BlocsSemaine } from "./semaine";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -35,6 +37,8 @@ export async function TableauDeveloppement({ supabase, profil }: { supabase: Cli
   return (
     <>
       <Bonjour nom={profil.nom} phrase={`${relances.length} relance${relances.length > 1 ? "s" : ""} et ${agences.data?.length ?? 0} agences à appeler aujourd'hui.`} />
+
+      <BlocsSemaine supabase={supabase} profil={profil} societe={await lireSocieteActive()} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Bloc titre="Relances du jour" compteur={relances.length} lien={{ href: "/relances", libelle: "Toutes" }} className="lg:col-span-2">

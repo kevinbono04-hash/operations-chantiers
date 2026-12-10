@@ -708,3 +708,61 @@ from (values
   ('ST-010', 65, 350, 140)
 ) as d (ref, kbis, rc, urssaf)
 where st.ref = d.ref;
+
+-- -----------------------------------------------------------------------------
+-- 14. Équipe et Ma semaine (phase 7d) : décisions, priorités, revue, qui fait quoi.
+--     Données FICTIVES.
+-- -----------------------------------------------------------------------------
+insert into public.decisions (titre, contexte, operation_id, chantier_id, societe_id, decideur_id, echeance, impact, statut,
+                              decision_prise, decidee_le, created_by)
+select d.titre, d.contexte,
+       (select o.id from public.operations o where o.ref = d.op),
+       (select c.id from public.chantiers c where c.ref = d.ch),
+       (select s.id from public.societes s where s.nom = d.societe),
+       d.decideur::uuid, current_date + d.j, d.impact, d.statut, d.decision,
+       case when d.statut = 'Décidée' then current_date + d.j end,
+       '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('Monter l''offre à 395 000 € sur la villa années 70 ?', 'Le vendeur a refusé 370 000 €. À 395 000 €, la marge reste à 16 %.', 'IM-005', null, null,
+   '11111111-1111-4111-8111-111111111111', 2, 'Fort', 'Ouverte', null),
+  ('Diviser la maison en 3 lots ou revendre en un seul bloc ?', 'La division rapporte 60 000 € de plus mais ajoute 4 mois et un permis.', 'IM-015', null, null,
+   '11111111-1111-4111-8111-111111111111', 6, 'Fort', 'Ouverte', null),
+  ('Changer de plaquiste sur le chantier Girard ?', 'Deux jours de retard cette semaine ; un autre plaquiste est disponible lundi.', null, 'CH-002', null,
+   '11111111-1111-4111-8111-111111111111', 1, 'Moyen', 'Ouverte', null),
+  ('Recruter un second chef de chantier au printemps ?', 'Trois chantiers en cours pour une seule personne.', null, null, 'Société de rénovation',
+   '22222222-2222-4222-8222-222222222222', 20, 'Moyen', 'Ouverte', null),
+  ('Accepter une baisse de 15 000 € sur le 3 pièces rénové ?', 'Un acheteur sérieux, financement accordé.', 'IM-012', null, null,
+   '11111111-1111-4111-8111-111111111111', -5, 'Fort', 'Décidée', 'Accepté à 10 000 € de baisse : la marge reste au-dessus de 15 %.'),
+  ('Ouvrir un second compte bancaire pour les travaux ?', null, null, null, 'AM INVEST',
+   '11111111-1111-4111-8111-111111111111', -12, 'Faible', 'Décidée', 'Oui, à la même banque : compte travaux ouvert.')
+) as d (titre, contexte, op, ch, societe, decideur, j, impact, statut, decision);
+
+insert into public.priorites_semaine (semaine, rang, texte, faite, created_by)
+select date_trunc('week', current_date)::date, p.rang, p.texte, p.faite, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  (1, 'Lever les conditions suspensives du 2 pièces sur le port', false),
+  (2, 'Rattraper les 2 jours de retard du chantier Girard', false),
+  (3, 'Présenter le dossier au Club Riviera Invest', true)
+) as p (rang, texte, faite);
+
+-- 4 points sur 7 déjà passés en revue cette semaine.
+insert into public.revue_coches (semaine, point_id, fait)
+select date_trunc('week', current_date)::date, r.id, true
+from public.revue_points r
+where r.ordre in (10, 20, 30, 50);
+
+insert into public.qui_fait_quoi (activite_id, profil_id, lettre)
+select a.id, q.profil::uuid, q.lettre
+from (values
+  ('Sourcing et agences', '22222222-2222-4222-8222-222222222222', 'R'), ('Sourcing et agences', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Analyse et offres', '22222222-2222-4222-8222-222222222222', 'R'), ('Analyse et offres', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Financement et banques', '11111111-1111-4111-8111-111111111111', 'R'), ('Financement et banques', '22222222-2222-4222-8222-222222222222', 'C'),
+  ('Relation investisseurs', '11111111-1111-4111-8111-111111111111', 'R'),
+  ('Devis de rénovation', '22222222-2222-4222-8222-222222222222', 'R'), ('Devis de rénovation', '33333333-3333-4333-8333-333333333333', 'C'),
+  ('Devis de rénovation', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Suivi des chantiers', '33333333-3333-4333-8333-333333333333', 'R'), ('Suivi des chantiers', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Validation des dépenses', '11111111-1111-4111-8111-111111111111', 'A'), ('Validation des dépenses', '33333333-3333-4333-8333-333333333333', 'C'),
+  ('Trésorerie et comptabilité', '11111111-1111-4111-8111-111111111111', 'R'),
+  ('Commercialisation', '22222222-2222-4222-8222-222222222222', 'R'), ('Commercialisation', '11111111-1111-4111-8111-111111111111', 'A')
+) as q (activite, profil, lettre)
+join public.activites_equipe a on a.nom = q.activite;

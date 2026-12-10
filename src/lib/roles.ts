@@ -61,6 +61,7 @@ export const MENU: readonly EntreeMenu[] = [
     roles: TOUS,
     onglets: [
       { href: "/", libelle: "Vue d'ensemble", roles: TOUS },
+      { href: "/decisions", libelle: "Décisions", roles: ["direction", "developpement"] },
       { href: "/alertes", libelle: "Alertes", roles: ["direction", "developpement", "execution"] },
       { href: "/relances", libelle: "Relances", roles: ["direction", "developpement"] },
     ],
@@ -105,8 +106,10 @@ export const MENU: readonly EntreeMenu[] = [
     icone: "equipe",
     roles: ["direction", "developpement", "execution"],
     onglets: [
+      { href: "/equipe/qui-fait-quoi", libelle: "Qui fait quoi", roles: ["direction", "developpement", "execution"] },
       { href: "/comptes-rendus", libelle: "Comptes rendus", roles: ["direction", "developpement", "execution"] },
       { href: "/objectifs", libelle: "Objectifs", roles: ["direction", "developpement"] },
+      { href: "/equipe/charge", libelle: "Charge de travail", roles: ["direction", "developpement"] },
     ],
   },
   {
