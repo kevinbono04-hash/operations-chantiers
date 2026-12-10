@@ -17,7 +17,7 @@ export default async function LayoutApplication({ children }: LayoutProps<"/">) 
     <div className="flex min-h-dvh" data-role={profil.role}>
       <BarreLaterale menu={menu} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Entete nom={profil.nom} libelleRole={LIBELLES_ROLES[profil.role]} menu={menu} actions={actions} />
+        <Entete profilId={profil.id} alertes={profil.role !== "sous_traitant"} nom={profil.nom} libelleRole={LIBELLES_ROLES[profil.role]} menu={menu} actions={actions} />
         <main id="contenu" className="flex-1 px-4 pt-5 pb-onglets lg:px-8 lg:pt-8 lg:pb-10">
           {children}
         </main>

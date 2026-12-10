@@ -1,5 +1,8 @@
 import {
+  Bell,
   Building2,
+  Goal,
+  MessageSquareReply,
   HardHat,
   House,
   ListChecks,
@@ -24,6 +27,9 @@ export const ICONES: Record<CleIcone, LucideIcon> = {
   "sous-traitants": Handshake,
   finances: Wallet,
   "comptes-rendus": NotebookPen,
+  alertes: Bell,
+  relances: MessageSquareReply,
+  objectifs: Goal,
   parametres: Settings,
   moi: UserRound,
 };

@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/logo";
 import type { ActionRapide, EntreeMenu } from "@/lib/roles";
 import { BoutonAjouter } from "./bouton-ajouter";
+import { Cloche } from "./cloche";
 import { MenuUtilisateur } from "./menu-utilisateur";
 import { Recherche } from "./recherche";
 
@@ -11,7 +12,11 @@ export function Entete({
   libelleRole,
   menu,
   actions,
+  profilId,
+  alertes,
 }: {
+  profilId: string;
+  alertes: boolean;
   nom: string;
   libelleRole: string;
   menu: EntreeMenu[];
@@ -30,6 +35,7 @@ export function Entete({
             {libelleRole}
           </Badge>
         </div>
+        {alertes && <Cloche profilId={profilId} />}
         <MenuUtilisateur nom={nom} libelleRole={libelleRole} />
       </div>
     </header>

@@ -21,6 +21,7 @@ async function supprimerLead(besoin: string) {
     const idsVisites = (visites ?? []).map((v) => v.id);
     const idsChantiers = (chantiers ?? []).map((c) => c.id);
     if (idsDevis.length) {
+      await base.from("relances").delete().in("objet_id", idsDevis);
       await base.from("lignes_devis").delete().in("devis_id", idsDevis);
       await base.from("devis").update({ chantier_id: null }).in("id", idsDevis);
       await base.from("devis").delete().in("id", idsDevis);

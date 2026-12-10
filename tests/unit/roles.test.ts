@@ -86,3 +86,14 @@ describe("bouton « + » (actions rapides)", () => {
     expect(actionsRapidesPour("developpement")).toEqual(["depense", "contact", "operation"]);
   });
 });
+
+describe("pages du pilotage (phase 5)", () => {
+  it("alertes pour les rôles internes ; relances et objectifs pour la direction et le développement", () => {
+    expect(peutAcceder("execution", "/alertes")).toBe(true);
+    expect(peutAcceder("sous_traitant", "/alertes")).toBe(false);
+    expect(peutAcceder("developpement", "/relances")).toBe(true);
+    expect(peutAcceder("execution", "/relances")).toBe(false);
+    expect(peutAcceder("direction", "/objectifs")).toBe(true);
+    expect(peutAcceder("execution", "/objectifs")).toBe(false);
+  });
+});

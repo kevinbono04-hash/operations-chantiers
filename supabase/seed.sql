@@ -470,14 +470,14 @@ from (values
 ) as v(ordre, reponse, risque, action)
 where l.visite_id = '7a000000-0000-4000-8000-000000000004' and l.ordre = v.ordre;
 
+-- Les relances des devis envoyés sont créées par le déclencheur relances_devis (J+1, J+4, J+10) ;
+-- les plus anciennes sont marquées faites pour la démonstration.
+update public.relances set statut = 'Faite' where objet_type = 'devis' and date_prevue < current_date - 3;
 insert into public.relances (objet_type, objet_id, date_prevue, modele, statut, texte, responsable_id) values
-  ('devis', 'de000000-0000-4000-8000-000000000001', current_date - 8, 'Relance devis J+1', 'Faite', null, '22222222-2222-4222-8222-222222222222'),
-  ('devis', 'de000000-0000-4000-8000-000000000001', current_date - 5, 'Relance devis J+4', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
-  ('devis', 'de000000-0000-4000-8000-000000000001', current_date + 1, 'Relance devis J+10', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
-  ('devis', 'de000000-0000-4000-8000-000000000002', current_date - 2, 'Relance devis J+10', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
-  ('devis', 'de000000-0000-4000-8000-000000000003', current_date, 'Relance devis J+4', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
-  ('agence', (select id from public.agences where ref = 'AG-003'), current_date, 'Relance agence J+3', 'À faire', null, '22222222-2222-4222-8222-222222222222'),
-  ('agence', (select id from public.agences where ref = 'AG-004'), current_date, 'Relance agence J+3', 'À faire', null, '22222222-2222-4222-8222-222222222222');
+  ('agence', (select id from public.agences where ref = 'AG-003'), current_date, 'Relance agence J+3', 'À faire',
+   (select private.remplir_modele('relance_agence', c.prenom, a.ref, a.ville) from public.agences a join public.contacts c on c.id = a.contact_id where a.ref = 'AG-003'), '22222222-2222-4222-8222-222222222222'),
+  ('agence', (select id from public.agences where ref = 'AG-004'), current_date, 'Relance agence J+3', 'À faire',
+   (select private.remplir_modele('relance_agence', c.prenom, a.ref, a.ville) from public.agences a join public.contacts c on c.id = a.contact_id where a.ref = 'AG-004'), '22222222-2222-4222-8222-222222222222');
 
 insert into public.interactions (contact_id, objet_type, objet_id, type, date_interaction, resume, resultat, created_by) values
   ('c0000000-0000-4000-8000-000000000002', 'operation', '0b000000-0000-4000-8000-000000000001', 'Appel', now() - interval '1 day', 'Présentation du 3 pièces vue mer', 'Visite possible jeudi', '22222222-2222-4222-8222-222222222222'),

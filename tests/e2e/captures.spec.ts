@@ -70,8 +70,14 @@ const PHASES: Record<string, Record<RoleDemo, string[]>> = {
     execution: ["/depenses/nouvelle", "/depenses", "/chantiers/CH-001?onglet=finances"],
     sous_traitant: [],
   },
+  "5": {
+    direction: ["/", "/alertes", "/objectifs", "/comptes-rendus", "/chantiers/CH-002", "/parametres?onglet=stockage"],
+    developpement: ["/", "/relances", "/comptes-rendus", "/objectifs", "/alertes"],
+    execution: ["/", "/alertes", "/comptes-rendus"],
+    sous_traitant: [],
+  },
 };
-const ECRANS = PHASES[process.env.CAPTURES_PHASE ?? "4"] ?? PHASES["4"]!;
+const ECRANS = PHASES[process.env.CAPTURES_PHASE ?? "5"] ?? PHASES["5"]!;
 
 /**
  * Capture pleine page. La fenêtre est d'abord agrandie à la hauteur du contenu,

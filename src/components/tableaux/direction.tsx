@@ -15,7 +15,9 @@ import {
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { Pastille, TON_STATUT_OPERATION } from "@/components/commun/pastille";
+import { BarreObjectif } from "@/components/pilotage/objectifs";
 import { lireAlertes } from "@/lib/alertes";
+import { lireObjectifs } from "@/lib/objectifs-serveur";
 import { consommationBudgetPct } from "@/lib/calculs/chantier";
 import { euros, ilYA, pourcent } from "@/lib/format";
 import type { Profil } from "@/lib/session";
@@ -30,7 +32,7 @@ const ENGAGEES = ["Compromis", "Acheté", "En travaux", "En vente"];
 const somme = (valeurs: (number | null)[]) => valeurs.reduce<number>((s, v) => s + (v ?? 0), 0);
 
 export async function TableauDirection({ supabase, profil }: { supabase: Client; profil: Profil }) {
-  const [ops, leads, chantiers, depenses, journal, alertes, photos] = await Promise.all([
+  const [ops, leads, chantiers, depenses, journal, alertes, photos, objectifs] = await Promise.all([
     supabase.from("operations_vue").select("ref, titre, ville, statut, benefice, marge_pct, capital_necessaire").in("statut", ACTIVES).is("archived_at", null),
     supabase.from("leads_vue").select("etape, devis_ht, marge_ponderee").is("archived_at", null),
     supabase
@@ -55,6 +57,7 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
       .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(8),
+    lireObjectifs(supabase),
   ]);
 
   const operations = ops.data ?? [];
@@ -100,13 +103,13 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
           <MurPhotos initiales={mur} refs={refs} />
         </Bloc>
 
-        <Bloc titre="Points d'attention" compteur={alertes.length} className="lg:col-span-2">
+        <Bloc titre="Points d'attention" compteur={alertes.length} lien={{ href: "/alertes", libelle: "Toutes" }} className="lg:col-span-2">
           {alertes.length === 0 ? (
             <p className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
               <CircleCheck className="size-4 text-success" aria-hidden="true" /> Toutes les règles sont respectées.
             </p>
           ) : (
-            alertes.map((a) => (
+            alertes.filter((a) => a.gravite === "haute").slice(0, 15).map((a) => (
               <Ligne key={a.cle} href={a.href}>
                 <AlertTriangle
                   className={cn("size-4 shrink-0", a.gravite === "haute" ? "text-destructive" : "text-warning")}
@@ -118,6 +121,13 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
                 </span>
               </Ligne>
             ))
+          )}
+          {alertes.some((a) => a.gravite !== "haute") && (
+            <Ligne href="/alertes" className="text-muted-foreground">
+              <span className="flex-1">
+                Et {alertes.filter((a) => a.gravite !== "haute").length} autres points à surveiller (échéances, relances, tâches bloquées…)
+              </span>
+            </Ligne>
           )}
         </Bloc>
 
@@ -164,6 +174,18 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
           </div>
         </Bloc>
 
+        <Bloc titre="Objectifs face au réalisé" lien={{ href: "/objectifs", libelle: "Objectifs" }}>
+          {objectifs.length === 0 ? (
+            <p className="py-3 text-sm text-muted-foreground">Aucun objectif en cours.</p>
+          ) : (
+            <div className="space-y-4 py-1">
+              {objectifs.map((o) => (
+                <BarreObjectif key={o.id} o={o} />
+              ))}
+            </div>
+          )}
+        </Bloc>
+
         <Bloc titre="Activité de l'équipe">
           {(journal.data ?? []).map((j) => (
             <Ligne key={j.id}>
@@ -179,7 +201,7 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
           ))}
         </Bloc>
 
-        <Bloc titre="Pipeline immobilier" lien={{ href: "/immobilier", libelle: "Opérations" }} className="lg:col-span-3">
+        <Bloc titre="Pipeline immobilier" lien={{ href: "/immobilier", libelle: "Opérations" }} className="lg:col-span-2">
           <div className="flex flex-wrap gap-2 py-1">
             {ACTIVES.map((statut) => {
               const n = operations.filter((o) => o.statut === statut).length;

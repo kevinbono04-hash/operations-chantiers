@@ -417,3 +417,45 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 - **Un plan par chantier** (le dernier ajouté fait foi), envoyé comme une photo depuis l'onglet « Problèmes » (photo d'un plan papier ou capture d'un PDF).
 - **Repère facultatif** : en signalant un problème, on touche le plan à l'endroit voulu. Les repères sont numérotés sur le plan et dans la liste ; vert une fois résolus, rouge pour les problèmes graves.
 
+
+### D-057 : la vue `alertes`, source unique (technique et par défaut)
+- **Une seule source** : la vue SQL `alertes` remplace le calcul fait par l'application depuis la phase 1 (D-027). Les tableaux de bord, la cloche, la page « Alertes » et, plus tard, le serveur MCP lisent tous la même vue.
+- **Chacun voit les alertes de ce qu'il a le droit de voir** (la vue applique la RLS de chaque table) : l'exécution ne voit que ses chantiers, le développement ne voit pas les alertes système, les sous-traitants n'ont pas d'alerte.
+- **Chaque règle de la section 5 déclenche une alerte** (critère de la phase, vérifié règle par règle par les tests) :
+  - marge, bénéfice, durée et apport d'une opération : comparés aux minimums et maximums ;
+  - **frais de notaire et frais de vente** (hypothèses de 3 %) : alerte si l'opération retient **moins** que l'hypothèse (coût sous-estimé) ;
+  - **taux de crédit** : alerte si une opération financée calcule ses frais avec un taux **inférieur** au taux de référence ;
+  - **TVA** : alerte sur un devis à taux réduit (10 %, 5,5 %) : l'attestation du client est à obtenir ;
+  - marge d'un devis (brouillon ou envoyé), devis attendu après la visite au-delà de 72 h ;
+  - chantiers en cours au-delà du maximum : pour l'entreprise et **pour chaque personne** (charge) ;
+  - acompte : chantier à préparer ou planifié dont l'acompte encaissé est sous le minimum (l'alerte disparaît si la direction force le démarrage) ;
+  - dépenses en attente de validation, assurances décennales à renouveler ou expirées ;
+  - **une règle sans valeur** (« à définir ») est elle-même signalée à la direction : elle ne peut pas être vérifiée.
+- **S'y ajoutent** : dates clés des opérations, offre sans réponse au-delà de sa validité, retard et budget des chantiers, problèmes bloquants, tâches bloquées, relances en retard, factures impayées après l'échéance, prochaine action d'un lead dépassée, stockage presque plein (quota réglable, 1 Go par défaut).
+- **Gravité** : « urgente » (perte d'argent ou blocage) ou « à surveiller ». Le tableau de bord de la direction montre les urgentes ; la page « Alertes » montre tout, par rubrique.
+
+### D-058 : la cloche (par défaut)
+- **Une notification = une alerte pas encore vue.** Ouvrir la cloche marque les alertes affichées comme vues ; une alerte qui disparaît puis revient (règle de nouveau franchie) ne resonne pas.
+- **En direct** : la cloche se met à jour dès qu'une dépense, un problème, une tâche ou une relance change, et toutes les 5 minutes pour les échéances qui arrivent avec le temps. Les notifications « push » du téléphone viendront plus tard (CLAUDE.md §6.7).
+
+### D-059 : relances automatiques (par défaut)
+- **Devis** : à l'envoi, trois relances J+1, J+4 et J+10 (jours réglables dans Paramètres), avec le message du modèle déjà rempli (prénom du client, référence, adresse). Elles s'annulent toutes seules quand le devis est accepté, refusé ou archivé.
+- **Agence** : après chaque échange enregistré avec une agence, une relance à J+3 (`agence_relance_jours`) ; l'éventuelle relance précédente est annulée.
+- **Traitement** : « Fait », « Copier le message », « WhatsApp » (message prêt à envoyer), « Appeler », « Reporter de 2 jours », « Annuler ». Une relance non faite à sa date devient une alerte.
+
+### D-060 : compte rendu du soir (par défaut)
+- **Chaque soir à 18 h (heure de Paris, été comme hiver)**, un brouillon est préparé pour chaque personne active (direction, développement, exécution), prérempli avec l'activité du jour enregistrée dans l'application : appels et échanges, contacts utiles (échange avec un résultat noté), biens reçus (opérations créées), analyses (opérations passées « Analysé »), visites, devis envoyés, relances faites, signatures (devis acceptés, compromis).
+- **On corrige et on complète** (un appel passé hors application, par exemple), puis on envoie. Avant 18 h, le formulaire est déjà prérempli à la demande. La direction voit les comptes rendus de toute l'équipe.
+
+### D-061 : objectifs face au réalisé (par défaut)
+- **Fixés par la direction**, pour une personne ou toute l'équipe, sur une période libre (le mois par défaut).
+- **Réalisé calculé, jamais saisi** : pour les compteurs du compte rendu, le plus grand entre l'activité enregistrée dans l'application et le total déclaré dans les comptes rendus ; pour les opérations achetées (date d'acte) et le chiffre d'affaires (devis acceptés HT), uniquement les données.
+- **Rythme** : la barre devient orange quand le réalisé a plus de 10 points de retard sur la part de la période déjà écoulée.
+
+### D-062 : rapport hebdomadaire de chantier (par défaut)
+- **Deux clics** : « Rapport de la semaine » sur la fiche du chantier, le PDF se télécharge (fabriqué dans le navigateur, D-044).
+- **Contenu** : les 7 derniers jours — avancement (global et par lot), tâches terminées, en cours et de la semaine suivante, problèmes ouverts et résolus, notes du journal, budget travaux (budget, dépensé, engagé, reste) et jusqu'à 12 photos de la semaine.
+- **Jamais de prix de vente ni de marge** ; le budget n'apparaît que pour la direction et l'exécution.
+
+### D-063 : reporté en phase 6
+- **Carte des opérations et chantiers** : les coordonnées sont déjà enregistrées ; la carte arrivera avec la phase 6, sans service payant.

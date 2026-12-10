@@ -27,6 +27,7 @@ import { aujourdhuiParis, date, dateHeure, euros, ilYA, pourcent } from "@/lib/f
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
+import { BoutonRapport } from "@/components/chantiers/bouton-rapport";
 import type { Profil } from "@/lib/session";
 import type { Database } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
@@ -109,11 +110,14 @@ export default async function PageChantier({ params, searchParams }: PageProps<"
               </a>
             )}
           </div>
-          {direction ? (
-            <StatutChantier id={id} statut={ch.statut ?? "À préparer"} avertissement={await avertissement(supabase, ch.statut)} />
-          ) : (
-            <Pastille ton={TON_STATUT_CHANTIER[ch.statut ?? ""]}>{ch.statut}</Pastille>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <BoutonRapport chantierRef={ch.ref ?? ref} />
+            {direction ? (
+              <StatutChantier id={id} statut={ch.statut ?? "À préparer"} avertissement={await avertissement(supabase, ch.statut)} />
+            ) : (
+              <Pastille ton={TON_STATUT_CHANTIER[ch.statut ?? ""]}>{ch.statut}</Pastille>
+            )}
+          </div>
         </div>
         <div className="max-w-xl space-y-1.5">
           <BarreAvancement reel={ch.avancement_reel} prevu={ch.avancement_prevu} libelle={`Avancement ${ch.ref}`} />

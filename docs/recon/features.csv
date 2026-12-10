@@ -28,7 +28,7 @@ Interactions (appel / email / WhatsApp / visite),crm,must,yes,yes,source: nous ;
 Dossier bancaire PDF + Nos réalisations,immobilier,must,yes,no,source: MaBrik (améliore) ; phase 5
 Bilan réel face au prévisionnel,immobilier,should,yes,no,source: MaBrik ; phase 5
 Frise portefeuille des opérations,immobilier,could,yes,no,source: MaBrik ; phase 5
-Carte des opérations et chantiers colorée par statut,pilotage,should,yes,no,source: MaBrik ; phase 5
+Carte des opérations et chantiers colorée par statut,pilotage,should,yes,no,source: MaBrik ; reportée en phase 6 (D-063)
 Chantier créé automatiquement depuis opération Achetée,chantiers,must,yes,yes,"source: nous ; livré en phase 3 (déclencheur en base, lots types, budget travaux converti en HT — D-046)"
 Lots et tâches (statut / % / priorité / dépendance),chantiers,must,yes,yes,"source: Réa ; livré en phase 3 (kanban par statut, fiche tâche)"
 Localisation pièce / zone,chantiers,should,yes,yes,"source: Réa ; livré en phase 3 (tâches, photos, problèmes)"
@@ -55,14 +55,14 @@ Dépenses proposées par tous les rôles + validation unique au-dessus du seuil,
 Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,yes,source: Q6 ; socle en phase 1 ; mur de photos en direct en phase 3 ; dépenses à valider en direct en phase 4
 Factures acompte / situation / solde + encaissements,finances,must,yes,yes,source: Réa ; livré en phase 4
 Blocage du démarrage sans acompte,finances,must,yes,yes,"source: nous ; livré en phase 3 avec le statut du chantier (garde en base, démarrage forcé par la direction — D-049)"
-Sous-traitants notés + alerte assurance,pilotage,must,yes,no,source: nous ; phase 4
-Tableaux de bord par rôle,pilotage,must,yes,no,source: nous ; phase 5
-Vue alertes + cloche,pilotage,must,yes,no,source: nous ; phase 5
-Relances J+1 J+4 J+10 et J+3,pilotage,must,yes,no,source: nous ; phase 5
-Compte rendu du soir prérempli,pilotage,must,yes,no,source: nous ; phase 5
-Objectifs face au réalisé,pilotage,must,yes,no,source: MaBrik (synthèse) + nous ; phase 5
-Rapport de chantier PDF hebdomadaire,pilotage,must,yes,no,source: Réa ; phase 5
-Journal d'activité (audit),pilotage,should,yes,no,source: nous ; phase 5
+Sous-traitants notés + alerte assurance,pilotage,must,yes,yes,source: nous ; livré en phase 5 (alerte dans la vue alertes, D-057)
+Tableaux de bord par rôle,pilotage,must,yes,yes,source: nous ; livré en phase 5
+Vue alertes + cloche,pilotage,must,yes,yes,source: nous ; livré en phase 5 (D-057, D-058)
+Relances J+1 J+4 J+10 et J+3,pilotage,must,yes,yes,source: nous ; livré en phase 5 (D-059)
+Compte rendu du soir prérempli,pilotage,must,yes,yes,source: nous ; livré en phase 5 (D-060)
+Objectifs face au réalisé,pilotage,must,yes,yes,source: MaBrik (synthèse) + nous ; livré en phase 5 (D-061)
+Rapport de chantier PDF hebdomadaire,pilotage,must,yes,yes,source: Réa ; livré en phase 5 (D-062)
+Journal d'activité (audit),pilotage,should,yes,yes,source: nous ; livré en phase 5 (fil « Activité de l'équipe » + historique des fiches)
 Serveur MCP,outils,must,yes,no,source: nous ; phase 6
 Export RGPD d'un contact + sauvegarde JSON,outils,must,yes,no,source: nous ; phase 6
 Multidiffusion d'annonces / site vitrine / newsletters,hors-perimetre,could,yes,skip,MaBrik ; outil interne

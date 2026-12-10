@@ -13,7 +13,8 @@ Les règles du projet sont dans [`CLAUDE.md`](CLAUDE.md).
 | 2 | Immobilier : opérations, calculateur, kanban, vérifications, scénarios, contacts, agences | ✅ Livrée le 09/12/2026 |
 | 3 | Chantiers : fiche à onglets, planning Gantt, tâches, photos (2 clics, hors ligne, annotation), journal, problèmes, fil | ✅ Livrée le 09/12/2026 |
 | 4 | Rénovation et finances : leads en kanban, visite technique sur téléphone, devis (bibliothèque de prix, marge en direct, PDF), avenants, dépenses validées en direct, factures et encaissements, réserves sur plan | ✅ Livrée le 10/12/2026 |
-| 5 et 6 | Pilotage (relances, alertes, comptes rendus), MCP et déploiement | — |
+| 5 | Pilotage : alertes (toutes les règles) et cloche, relances automatiques, compte rendu du soir prérempli, objectifs face au réalisé, tableaux de bord par rôle, rapport de chantier PDF | ✅ Livrée le 10/12/2026 |
+| 6 | Serveur MCP, déploiement définitif, carte | — |
 
 ## Version en ligne (démonstration)
 

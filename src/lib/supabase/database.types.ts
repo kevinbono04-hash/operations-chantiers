@@ -31,6 +31,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"alertes_vues": {
+                  Row: {
+                    "cle": string,"profil_id": string,"vue_le": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cle": string,"profil_id"?: string,"vue_le"?: string
+                  }
+                  Update: {
+                    "cle"?: string,"profil_id"?: string,"vue_le"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alertes_vues_profil_id_fkey"
+      columns: ["profil_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"bibliotheque_prix": {
                   Row: {
                     "archived_at": string | null,"cout_unitaire": number | null,"created_at": string,"created_by": string | null,"designation": string,"id": string,"lot": string,"prix_vente_ht": number | null,"unite": string,"updated_at": string
@@ -1156,7 +1176,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "chantiers_vue": {
+            "alertes": {
+                  Row: {
+                    "categorie": string | null,"cle": string | null,"depuis": string | null,"detail": string | null,"gravite": string | null,"href": string | null,"objet_ref": string | null,"regle": string | null,"titre": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"chantiers_vue": {
                   Row: {
                     "adresse": string | null,"archived_at": string | null,"avancement_prevu": number | null,"avancement_reel": number | null,"budget": number | null,"client_id": string | null,"created_at": string,"created_by": string | null,"date_debut": string | null,"date_fin_prevue": string | null,"date_fin_reelle": string | null,"demarrage_force": boolean,"depense_ht": number | null,"depenses_en_attente": number | null,"devis_ht": number | null,"ecart_avancement": number | null,"encaisse": number | null,"engage_ht": number | null,"equipe": (string)[],"facture_ttc": number | null,"id": string,"jours_retard": number | null,"latitude": number | null,"lead_id": string | null,"longitude": number | null,"nb_problemes_ouverts": number | null,"nb_taches": number | null,"nb_taches_bloquees": number | null,"nom": string,"operation_id": string | null,"ref": string | null,"responsable_id": string | null,"reste_a_encaisser": number | null,"reste_budget": number | null,"statut": string,"updated_at": string,"ville": string | null
                   }
@@ -1304,6 +1332,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"objectifs_vue": {
+                  Row: {
+                    "archived_at": string | null,"cible": number,"created_at": string,"created_by": string | null,"date_debut": string,"date_fin": string,"id": string,"indicateur": string,"profil_id": string | null,"profil_nom": string | null,"realise": number | null,"realise_pct": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "objectifs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "objectifs_profil_id_fkey"
+      columns: ["profil_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"operations_vue": {
                   Row: {
                     "adresse": string | null,"apport": number | null,"archived_at": string | null,"benefice": number | null,"benefice_avec_tva": number | null,"capital_necessaire": number | null,"contact_source_id": string | null,"cout_total": number | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"financement_retenu": number | null,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_notaire_retenus": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"frais_vente_retenus": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"marge_avec_tva_pct": number | null,"marge_pct": number | null,"mode_revente": string,"montant_emprunte": number | null,"motif": string | null,"nb_lots": number | null,"nb_lots_vendus": number | null,"nb_verifications": number | null,"nb_verifications_faites": number | null,"nb_verifications_probleme": number | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_achat": number | null,"prix_achat_retenu": number | null,"prix_demande": number | null,"prix_m2": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"revente_fai_retenue": number | null,"revente_nette": number | null,"secteur": string | null,"source": string | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"tva_due": number | null,"tva_taux_pct": number | null,"type": string | null,"updated_at": string,"ville": string | null
@@ -1342,11 +1390,21 @@ isOneToOne: false
 "creer_chantier":
 { Args: { "p_adresse"?: string,"p_budget"?: number,"p_date_debut"?: string,"p_date_fin_prevue"?: string,"p_lots_types"?: boolean,"p_nom": string,"p_responsable"?: string,"p_ville"?: string }; Returns: string
                            },
+"mon_activite":
+{ Args: { "p_jour"?: string }; Returns: {
+              "indicateur": string,"valeur": number
+            }[]
+                           },
 "nouvelle_version_devis":
 { Args: { "p_devis": string }; Returns: string
                            },
 "replanifier_taches":
 { Args: { "p_changements": Json }; Returns: number
+                           },
+"stockage_utilisation":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "octets": number,"pct": number,"quota_octets": number
+            }[]
                            }
           }
           Enums: {

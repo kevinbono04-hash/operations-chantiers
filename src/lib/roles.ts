@@ -23,6 +23,9 @@ export type CleIcone =
   | "sous-traitants"
   | "finances"
   | "comptes-rendus"
+  | "alertes"
+  | "relances"
+  | "objectifs"
   | "parametres"
   | "moi";
 
@@ -47,6 +50,13 @@ export const MENU: readonly EntreeMenu[] = [
   { href: "/finances", libelle: "Finances", icone: "finances", roles: ["direction"] },
   { href: "/comptes-rendus", libelle: "Comptes rendus", icone: "comptes-rendus", roles: ["direction", "developpement", "execution"] },
   { href: "/parametres", libelle: "Paramètres", icone: "parametres", roles: ["direction"] },
+];
+
+/** Pages du pilotage hors menu : ouvertes par la cloche et les tableaux de bord. */
+export const PAGES_SECONDAIRES: readonly EntreeMenu[] = [
+  { href: "/alertes", libelle: "Alertes", icone: "alertes", roles: ["direction", "developpement", "execution"] },
+  { href: "/relances", libelle: "Relances", icone: "relances", roles: ["direction", "developpement"] },
+  { href: "/objectifs", libelle: "Objectifs", icone: "objectifs", roles: ["direction", "developpement"] },
 ];
 
 /** Barre d'onglets du téléphone : 4 onglets + le bouton central « Ajouter ». */
@@ -90,7 +100,7 @@ export function peutAcceder(role: Role, chemin: string): boolean {
   if (role === "sous_traitant" && chemin.startsWith("/sous-traitants/moi")) return true;
   // Dépenses proposées : hors menu, ouvertes par « + » puis « Dépense ».
   if (chemin === "/depenses" || chemin.startsWith("/depenses/")) return ACTIONS_RAPIDES.depense.roles.includes(role);
-  const entree = MENU.filter((e) => e.href !== "/").find(
+  const entree = [...MENU, ...PAGES_SECONDAIRES].filter((e) => e.href !== "/").find(
     (e) => chemin === e.href || chemin.startsWith(`${e.href}/`),
   );
   return entree ? entree.roles.includes(role) : false;

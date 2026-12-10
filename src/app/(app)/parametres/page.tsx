@@ -1,7 +1,6 @@
 import { HardDrive } from "lucide-react";
 import type { Metadata } from "next";
 import { EnTetePage } from "@/components/commun/en-tete-page";
-import { EtatVide } from "@/components/commun/etat-vide";
 import { ModeleEditable } from "@/components/parametres/modeles";
 import { RegleEditable } from "@/components/parametres/regle";
 import { FormulaireInvitation, LigneMembre } from "@/components/parametres/utilisateurs";
@@ -9,6 +8,7 @@ import { BibliothequePrix } from "@/components/parametres/bibliotheque-prix";
 import { LotsTypes } from "@/components/parametres/lots-types";
 import { FormulaireVille } from "@/components/parametres/villes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { estRole } from "@/lib/roles";
 import { exigerAcces } from "@/lib/session";
@@ -17,23 +17,29 @@ export const metadata: Metadata = { title: "Paramètres" };
 
 const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-traitants", "Système"];
 
-export default async function PageParametres() {
+const ONGLETS = ["regles", "equipe", "villes", "modeles", "lots", "prix", "stockage"];
+
+export default async function PageParametres({ searchParams }: PageProps<"/parametres">) {
+  const onglet = (await searchParams).onglet;
   const { supabase, profil } = await exigerAcces("/parametres");
-  const [parametres, membres, villes, modeles, lotsTypes, biblio] = await Promise.all([
+  const [parametres, membres, villes, modeles, lotsTypes, biblio, stockage] = await Promise.all([
     supabase.from("parametres").select("cle, valeur, unite, description, categorie, ordre").order("ordre"),
     supabase.from("profiles").select("id, nom, email, role, actif").is("archived_at", null).order("nom"),
     supabase.from("villes").select("id, nom, secteur").is("archived_at", null).order("ordre"),
     supabase.from("modeles_messages").select("id, code, nom, canal, texte").is("archived_at", null).order("canal").order("nom"),
     supabase.from("lots_types").select("id, nom").is("archived_at", null).order("ordre"),
     supabase.from("bibliotheque_prix").select("id, lot, designation, unite, cout_unitaire, prix_vente_ht").is("archived_at", null).order("lot").order("designation"),
+    supabase.rpc("stockage_utilisation").maybeSingle(),
   ]);
+  const seuilStockage = (parametres.data ?? []).find((p) => p.cle === "stockage_alerte_pct")?.valeur ?? 80;
+  const usage = stockage.data;
   const margeMin = (parametres.data ?? []).find((p) => p.cle === "reno_marge_min")?.valeur ?? null;
   const secteurs = [...new Set((villes.data ?? []).map((v) => v.secteur))];
 
   return (
     <>
       <EnTetePage titre="Paramètres" description="Règles de gestion, équipe et référentiels. Réservé à la direction." />
-      <Tabs defaultValue="regles">
+      <Tabs defaultValue={typeof onglet === "string" && ONGLETS.includes(onglet) ? onglet : "regles"}>
         <TabsList className="mb-4 h-10 w-full overflow-x-auto sm:w-auto">
           <TabsTrigger value="regles">Règles</TabsTrigger>
           <TabsTrigger value="equipe">Équipe</TabsTrigger>
@@ -163,11 +169,29 @@ export default async function PageParametres() {
         </TabsContent>
 
         <TabsContent value="stockage">
-          <EtatVide
-            Icone={HardDrive}
-            titre="Jauge de stockage"
-            description="Elle s'affichera avec l'envoi des photos (phase 3), avec une alerte au seuil fixé dans les règles."
-          />
+          <Card>
+            <CardContent className="space-y-3">
+              <div className="flex items-center gap-2 font-medium">
+                <HardDrive className="size-4" aria-hidden="true" /> Fichiers (photos, plans, justificatifs)
+              </div>
+              {usage ? (
+                <>
+                  <Progress
+                    value={Math.min(100, Number(usage.pct ?? 0))}
+                    className={Number(usage.pct ?? 0) >= seuilStockage ? "h-2 [&_[data-slot=progress-indicator]]:bg-destructive" : "h-2"}
+                    aria-label={`Stockage utilisé : ${usage.pct} %`}
+                  />
+                  <p className="chiffres text-sm text-muted-foreground" data-testid="jauge-stockage">
+                    {(Number(usage.octets) / 1048576).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo utilisés sur{" "}
+                    {(Number(usage.quota_octets) / 1048576).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} Mo ({Number(usage.pct ?? 0).toLocaleString("fr-FR")} %).
+                    Alerte à {seuilStockage} %.
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">Jauge indisponible.</p>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </>
