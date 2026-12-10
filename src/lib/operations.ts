@@ -61,6 +61,13 @@ export function etapeOperation(statut: string): EtapeOperation {
   return ETAPES_OPERATION.find((e) => (e.statuts as readonly string[]).includes(statut))?.nom ?? "Abandonnée";
 }
 
+/** « Analyse · Chiffrée » ; « Abandonnée » seul quand l'étape et le jalon se confondent. */
+export function libelleEtapeJalon(statut: string): string {
+  const etape = etapeOperation(statut);
+  const jalon = estStatutOperation(statut) ? JALONS_STATUT[statut] : statut;
+  return etape === jalon ? etape : `${etape} · ${jalon}`;
+}
+
 /** Rang de l'étape (0 à 5), ou null pour une opération abandonnée. */
 export function rangEtape(statut: string): number | null {
   const i = ETAPES_OPERATION.findIndex((e) => (e.statuts as readonly string[]).includes(statut));

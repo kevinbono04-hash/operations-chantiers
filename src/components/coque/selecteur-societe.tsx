@@ -46,7 +46,7 @@ export function SelecteurSociete({ societes, activeId }: { societes: Societe[]; 
           "flex h-10 min-w-0 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50",
           enCours && "opacity-70",
         )}
-        aria-label={`Société affichée : ${active ? active.nom : "toutes les sociétés"}. Changer`}
+        aria-label={`Changer la société affichée (actuellement : ${active ? active.nom : "toutes les sociétés"})`}
         data-testid="selecteur-societe"
       >
         {active ? (

@@ -36,6 +36,7 @@ import {
   estEtapeOperation,
   etapeOperation,
   JALONS_STATUT,
+  libelleEtapeJalon,
   NOMS_ETAPES,
   statutPourEtape,
   STATUTS_DIRECTION,
@@ -118,7 +119,7 @@ export function Kanban({
     demarrer(async () => {
       deplacerAffichee({ id, statut });
       const r = await changerStatut(id, statut, motif);
-      if (r.ok) toast.success(`${op.ref} : ${etapeOperation(statut)} · ${JALONS_STATUT[statut]}.`);
+      if (r.ok) toast.success(`${op.ref} : ${libelleEtapeJalon(statut)}.`);
       else toast.error(r.message);
     });
   }

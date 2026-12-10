@@ -25,7 +25,7 @@ import { echeancesProches } from "@/lib/calculs/echeances";
 import { aujourdhuiParis, date, euros, nombre, plusJours } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
-import { estStatutOperation, etapeOperation, JALONS_STATUT, type StatutOperation } from "@/lib/operations";
+import { etapeOperation, libelleEtapeJalon } from "@/lib/operations";
 import { exigerAcces } from "@/lib/session";
 import { societesParId } from "@/lib/societes-serveur";
 import type { Database } from "@/lib/supabase/database.types";
@@ -140,7 +140,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
               <ChangerStatut id={id} statut={op.statut ?? "Nouveau"} estDirection={estDirection} />
             ) : (
               <Pastille ton={TON_ETAPE_OPERATION[etapeOperation(op.statut ?? "Nouveau")]}>
-                {etapeOperation(op.statut ?? "Nouveau")} · {estStatutOperation(op.statut ?? "") ? JALONS_STATUT[op.statut as StatutOperation] : op.statut}
+                {libelleEtapeJalon(op.statut ?? "Nouveau")}
               </Pastille>
             )}
             {modifiable &&
