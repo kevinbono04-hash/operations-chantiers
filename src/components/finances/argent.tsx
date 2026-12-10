@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 type Option = { id: string; nom: string };
 
 /** Montant saisi en euros, au format français (« 120 000 » ou « 120000,50 »). */
-function ChampMontant({ id, name, defaultValue, required, unite = "€", className }: { id: string; name: string; defaultValue?: number | null; required?: boolean; unite?: string; className?: string }) {
+export function ChampMontant({ id, name, defaultValue, required, unite = "€", className }: { id: string; name: string; defaultValue?: number | null; required?: boolean; unite?: string; className?: string }) {
   return (
     <div className={cn("relative", className)}>
       <Input
@@ -43,7 +43,7 @@ function ChampMontant({ id, name, defaultValue, required, unite = "€", classNa
   );
 }
 
-function Retour({ etat, className }: { etat: { ok: boolean; message: string } | undefined; className?: string }) {
+export function Retour({ etat, className }: { etat: { ok: boolean; message: string } | undefined; className?: string }) {
   if (!etat) return null;
   return (
     <p role="status" className={cn("text-sm", etat.ok ? "text-success" : "text-destructive", className)}>

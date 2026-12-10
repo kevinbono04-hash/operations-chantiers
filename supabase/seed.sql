@@ -609,8 +609,9 @@ select private.chantier_depuis_operation('0b000000-0000-4000-8000-000000000010')
 --     Montants et banques FICTIFS. Les vrais chiffres se saisissent en ligne (D-074).
 -- -----------------------------------------------------------------------------
 insert into public.contacts (id, type, societe, nom, prenom, telephone, email, ville, tags) values
-  ('c0000000-0000-4000-8000-0000000000a1', 'autre', 'Famille Ravel', 'Ravel', 'Hélène', '06 70 00 00 01', 'helene.ravel@exemple.example', 'Cannes', '{investisseur}'),
-  ('c0000000-0000-4000-8000-0000000000a2', 'autre', null, 'Fontaine', 'Gérard', '06 70 00 00 02', 'gerard.fontaine@exemple.example', 'Antibes', '{investisseur}');
+  ('c0000000-0000-4000-8000-0000000000a1', 'investisseur', 'Famille Ravel', 'Ravel', 'Hélène', '06 70 00 00 01', 'helene.ravel@exemple.example', 'Cannes', '{investisseur}'),
+  ('c0000000-0000-4000-8000-0000000000a2', 'investisseur', null, 'Fontaine', 'Gérard', '06 70 00 00 02', 'gerard.fontaine@exemple.example', 'Antibes', '{investisseur}'),
+  ('c0000000-0000-4000-8000-0000000000a3', 'investisseur', 'Club Riviera Invest', 'Marchetti', 'Paul', '06 70 00 00 03', 'paul.marchetti@exemple.example', 'Monaco', '{investisseur,club}');
 
 insert into public.comptes_bancaires (id, societe_id, nom, banque, fin_iban, ordre)
 select c.id::uuid, s.id, c.nom, c.banque, c.fin, c.ordre
@@ -675,3 +676,35 @@ set cloture_benefice = revente_reelle - frais_vente_reels - (prix_achat_reel + f
       / (prix_achat_reel + frais_notaire_reels + coalesce(travaux, 0) + coalesce(portage, 0) + coalesce(financement, 0)), 2),
     cloture_le = date_vente
 where ref = 'IM-013';
+
+-- -----------------------------------------------------------------------------
+-- 13. Partenaires (phase 7c) : engagements des investisseurs, conformité des
+--     sous-traitants. Données FICTIVES.
+-- -----------------------------------------------------------------------------
+insert into public.engagements_investisseurs (contact_id, societe_id, operation_id, montant, taux_annuel_pct, niveau,
+                                              prochaine_etape, prochaine_date, financement_id, notes, created_by)
+select e.contact::uuid,
+       (select s.id from public.societes s where s.nom = e.societe),
+       case when e.op is null then null else ('0b000000-0000-4000-8000-0000000000' || e.op)::uuid end,
+       e.montant, e.taux, e.niveau, e.etape, current_date + e.j,
+       (select f.id from public.financements f
+        where e.niveau = 'Contrat signé' and f.contact_id = e.contact::uuid
+          and f.operation_id = ('0b000000-0000-4000-8000-0000000000' || e.op)::uuid),
+       e.notes, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('c0000000-0000-4000-8000-0000000000a1', null, '12', 200000, 7, 'Contrat signé', 'Remboursement à la vente', 24, 'Contrat signé chez le notaire.'),
+  ('c0000000-0000-4000-8000-0000000000a2', null, '11', 60000, 5, 'Contrat signé', null, null, null),
+  ('c0000000-0000-4000-8000-0000000000a1', 'AM INVEST', null, 150000, 7, 'Accord verbal', 'Envoyer le projet de contrat', 3, 'Prête à suivre sur la prochaine opération à Cannes.'),
+  ('c0000000-0000-4000-8000-0000000000a2', 'AM INVEST', null, 80000, 6, 'Intention', 'Présenter le dossier IM-005', 7, null),
+  ('c0000000-0000-4000-8000-0000000000a3', 'Cargnoni Immobilier', null, 250000, 8, 'Intention', 'Rendez-vous de présentation', 10, 'Club de 6 investisseurs, tickets de 25 000 à 100 000 €.'),
+  ('c0000000-0000-4000-8000-0000000000a3', null, '08', 120000, 8, 'Accord verbal', 'Valider le taux et la durée', -1, null)
+) as e (contact, societe, op, montant, taux, niveau, etape, j, notes);
+
+update public.sous_traitants st
+set kbis_expire_le = current_date + d.kbis, rc_pro_expire_le = current_date + d.rc, urssaf_expire_le = current_date + d.urssaf
+from (values
+  ('ST-001', 60, 200, 120), ('ST-002', 45, 160, 90), ('ST-003', 30, 280, 12), ('ST-004', 75, -5, 150),
+  ('ST-005', 50, 330, 100), ('ST-006', 20, 140, 60), ('ST-008', 80, 260, 170), ('ST-009', -10, 190, 40),
+  ('ST-010', 65, 350, 140)
+) as d (ref, kbis, rc, urssaf)
+where st.ref = d.ref;

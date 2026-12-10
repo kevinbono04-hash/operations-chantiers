@@ -95,6 +95,7 @@ export const MENU: readonly EntreeMenu[] = [
     roles: ["direction", "developpement", "execution"],
     onglets: [
       { href: "/contacts", libelle: "Carnet", roles: ["direction", "developpement"] },
+      { href: "/contacts/investisseurs", libelle: "Investisseurs", roles: ["direction", "developpement"] },
       { href: "/sous-traitants", libelle: "Sous-traitants", roles: ["direction", "developpement", "execution"] },
     ],
   },

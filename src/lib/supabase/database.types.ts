@@ -367,6 +367,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"engagements_investisseurs": {
+                  Row: {
+                    "archived_at": string | null,"contact_id": string,"created_at": string,"created_by": string | null,"financement_id": string | null,"id": string,"montant": number,"niveau": string,"notes": string | null,"operation_id": string | null,"prochaine_date": string | null,"prochaine_etape": string | null,"societe_id": string | null,"taux_annuel_pct": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"contact_id": string,"created_at"?: string,"created_by"?: string | null,"financement_id"?: string | null,"id"?: string,"montant": number,"niveau"?: string,"notes"?: string | null,"operation_id"?: string | null,"prochaine_date"?: string | null,"prochaine_etape"?: string | null,"societe_id"?: string | null,"taux_annuel_pct"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"financement_id"?: string | null,"id"?: string,"montant"?: number,"niveau"?: string,"notes"?: string | null,"operation_id"?: string | null,"prochaine_date"?: string | null,"prochaine_etape"?: string | null,"societe_id"?: string | null,"taux_annuel_pct"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "engagements_investisseurs_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "engagements_investisseurs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "engagements_investisseurs_financement_id_fkey"
+      columns: ["financement_id"]
+isOneToOne: false
+      referencedRelation: "financements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "engagements_investisseurs_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "engagements_investisseurs_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations_vue"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "engagements_investisseurs_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"factures": {
                   Row: {
                     "archived_at": string | null,"chantier_id": string,"client_id": string | null,"created_at": string,"created_by": string | null,"echeance": string | null,"emise_le": string,"id": string,"montant_ht": number,"montant_ttc": number,"ref": string | null,"societe_id": string | null,"statut": string,"type": string,"updated_at": string
@@ -1163,14 +1213,14 @@ isOneToOne: false
                   ]
                 },"sous_traitants": {
                   Row: {
-                    "archived_at": string | null,"assurance_decennale": boolean,"assurance_expire_le": string | null,"base_tarifaire": string | null,"contact_id": string,"created_at": string,"created_by": string | null,"disponibilite": string | null,"id": string,"kbis_recu": boolean,"metiers": (string)[],"notes": string | null,"qualite": number | null,"reactivite": number | null,"ref": string | null,"statut": string,"updated_at": string,"zone": string | null
+                    "archived_at": string | null,"assurance_decennale": boolean,"assurance_expire_le": string | null,"base_tarifaire": string | null,"contact_id": string,"created_at": string,"created_by": string | null,"disponibilite": string | null,"id": string,"kbis_expire_le": string | null,"kbis_recu": boolean,"metiers": (string)[],"notes": string | null,"qualite": number | null,"rc_pro_expire_le": string | null,"reactivite": number | null,"ref": string | null,"statut": string,"updated_at": string,"urssaf_expire_le": string | null,"zone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"assurance_decennale"?: boolean,"assurance_expire_le"?: string | null,"base_tarifaire"?: string | null,"contact_id": string,"created_at"?: string,"created_by"?: string | null,"disponibilite"?: string | null,"id"?: string,"kbis_recu"?: boolean,"metiers"?: (string)[],"notes"?: string | null,"qualite"?: number | null,"reactivite"?: number | null,"ref"?: string | null,"statut"?: string,"updated_at"?: string,"zone"?: string | null
+                    "archived_at"?: string | null,"assurance_decennale"?: boolean,"assurance_expire_le"?: string | null,"base_tarifaire"?: string | null,"contact_id": string,"created_at"?: string,"created_by"?: string | null,"disponibilite"?: string | null,"id"?: string,"kbis_expire_le"?: string | null,"kbis_recu"?: boolean,"metiers"?: (string)[],"notes"?: string | null,"qualite"?: number | null,"rc_pro_expire_le"?: string | null,"reactivite"?: number | null,"ref"?: string | null,"statut"?: string,"updated_at"?: string,"urssaf_expire_le"?: string | null,"zone"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"assurance_decennale"?: boolean,"assurance_expire_le"?: string | null,"base_tarifaire"?: string | null,"contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"disponibilite"?: string | null,"id"?: string,"kbis_recu"?: boolean,"metiers"?: (string)[],"notes"?: string | null,"qualite"?: number | null,"reactivite"?: number | null,"ref"?: string | null,"statut"?: string,"updated_at"?: string,"zone"?: string | null
+                    "archived_at"?: string | null,"assurance_decennale"?: boolean,"assurance_expire_le"?: string | null,"base_tarifaire"?: string | null,"contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"disponibilite"?: string | null,"id"?: string,"kbis_expire_le"?: string | null,"kbis_recu"?: boolean,"metiers"?: (string)[],"notes"?: string | null,"qualite"?: number | null,"rc_pro_expire_le"?: string | null,"reactivite"?: number | null,"ref"?: string | null,"statut"?: string,"updated_at"?: string,"urssaf_expire_le"?: string | null,"zone"?: string | null
                   }
                   Relationships: [
                     {

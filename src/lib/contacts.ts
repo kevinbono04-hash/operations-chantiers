@@ -1,6 +1,6 @@
 // Vocabulaire des contacts, agences et échanges (CLAUDE.md §4 « Contacts et CRM »).
 
-export const TYPES_CONTACT = ["agence", "apporteur", "vendeur", "client", "notaire", "sous_traitant", "fournisseur", "banque", "autre"] as const;
+export const TYPES_CONTACT = ["agence", "apporteur", "vendeur", "client", "notaire", "sous_traitant", "fournisseur", "banque", "investisseur", "autre"] as const;
 export type TypeContact = (typeof TYPES_CONTACT)[number];
 
 export const LIBELLES_TYPES_CONTACT: Record<TypeContact, string> = {
@@ -12,6 +12,7 @@ export const LIBELLES_TYPES_CONTACT: Record<TypeContact, string> = {
   sous_traitant: "Sous-traitant",
   fournisseur: "Fournisseur",
   banque: "Banque",
+  investisseur: "Investisseur",
   autre: "Autre",
 };
 

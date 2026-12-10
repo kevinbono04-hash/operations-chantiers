@@ -503,3 +503,24 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 
 ### D-075 : questionnaire de démarrage (par défaut)
 - Un document à remplir à plusieurs rassemble les sociétés, les personnes et leurs droits, les opérations, les chantiers, la trésorerie, les financements, les partenaires, les décisions, le Club et les SPV, les règles et les mentions légales. Les valeurs connues sont pré-remplies depuis les sites de l'associé. Lien : https://claude.ai/artifact/X7tNXna79Lp9xryq6qk4nr
+
+### D-076 : la trésorerie par société, sans compensation (par défaut)
+- Chaque société a ses comptes, ses soldes datés et sa courbe sur 30 jours (`tresorerie_horizon_jours`). On n'additionne jamais les sociétés entre elles : un excédent chez l'une ne couvre pas un découvert chez l'autre. Un solde plus vieux que `tresorerie_actualiser_jours` (7) affiche « À actualiser » ; un point bas sous `tresorerie_seuil_bas` (10 000 €) est signalé. Réservé à la direction.
+
+### D-077 : le registre des financements (par défaut)
+- Apports, comptes courants d'associés, prêts bancaires, prêts d'investisseurs et crédits vendeur, avec taux, dates, ordre de remboursement et statut (À vérifier / Connu / Signé). Intérêts simples au prorata des jours. Le développement voit et prépare les financements de ses opérations ; la trésorerie reste à la direction.
+
+### D-078 : prévu, réel et écart ; résultat figé à la vente (par défaut)
+- La fiche d'une opération compare le prévu (calculateur) et le réel (achat, notaire, travaux du chantier, frais, intérêts, revente). Ce qui ne se calcule pas se saisit. Au passage en « Vendu », le bénéfice et la marge réels sont figés avec la date.
+
+### D-079 : mouvements prévus automatiques (par défaut)
+- La courbe de trésorerie reprend toute seule les factures à encaisser, les dépenses engagées, les versements et remboursements de financements, les actes d'achat et les ventes datées ; on ajoute à la main le reste (salaires, impôts, loyers…).
+
+### D-080 : les investisseurs dans le carnet (par défaut)
+- « Investisseur » devient un type de contact. Dans Partenaires, l'onglet « Investisseurs » suit chaque engagement en trois niveaux : Intention → Accord verbal → Contrat signé, avec le total signé face au total évoqué et la prochaine étape. Direction et développement y ont accès.
+
+### D-081 : un contrat signé devient un financement (par défaut)
+- Quand un engagement visant une opération passe en « Contrat signé », un financement « Prêt investisseur », statut « Signé », est ajouté à la fiche de l'opération (une seule fois). Un engagement qui vise seulement une société reste dans le suivi des investisseurs.
+
+### D-082 : conformité des sous-traitants (par défaut)
+- Quatre documents par sous-traitant : Kbis (valable 3 mois), RC Pro, décennale et attestation URSSAF (6 mois), chacun avec sa date de fin. Vert : valable ; orange : expire dans `assurance_alerte_jours` (30) ; rouge : expiré ou manquant. Chaque document qui expire crée une alerte, sauf pour les sous-traitants « À éviter ». Seule la direction modifie les dates.

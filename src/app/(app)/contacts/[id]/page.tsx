@@ -1,4 +1,4 @@
-import { Building2, HardHat, Mail, MessageCircle, Paintbrush, Phone, ShieldCheck, Wrench } from "lucide-react";
+import { Building2, HandCoins, HardHat, Landmark, Mail, MessageCircle, Paintbrush, Phone, ShieldCheck, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,7 +40,7 @@ export default async function PageContact({ params }: PageProps<"/contacts/[id]"
   const { data: c } = await supabase.from("contacts").select("*").eq("id", id).maybeSingle();
   if (!c) notFound();
 
-  const [{ data: agence }, { data: echanges }, { data: operations }, { data: chantiers }, { data: leads }, { data: lots }, { data: sousTraitant }, p] =
+  const [{ data: agence }, { data: echanges }, { data: operations }, { data: chantiers }, { data: leads }, { data: lots }, { data: sousTraitant }, { data: engagements }, { data: financements }, p] =
     await Promise.all([
       supabase.from("agences").select("*").eq("contact_id", id).is("archived_at", null).maybeSingle(),
       supabase
@@ -55,6 +55,8 @@ export default async function PageContact({ params }: PageProps<"/contacts/[id]"
       supabase.from("leads_renovation").select("id, ref, etape, ville").eq("client_id", id).is("archived_at", null).order("ref"),
       supabase.from("lots_revente").select("id, nom, statut, prix_vente_fai, operations(ref)").eq("acheteur_id", id).is("archived_at", null),
       supabase.from("sous_traitants").select("id, ref, statut").eq("contact_id", id).is("archived_at", null).maybeSingle(),
+      supabase.from("engagements_investisseurs").select("id, montant, niveau, operations(ref)").eq("contact_id", id).is("archived_at", null),
+      supabase.from("financements").select("id, libelle, type, montant, statut, operations(ref)").eq("contact_id", id).is("archived_at", null),
       lireParametres(),
     ]);
 
@@ -109,6 +111,22 @@ export default async function PageContact({ params }: PageProps<"/contacts/[id]"
       detail: "Chantier (client)",
       statut: ch.statut,
       Icone: HardHat,
+    })),
+    ...(engagements ?? []).map((e) => ({
+      cle: e.id,
+      href: "/contacts/investisseurs",
+      libelle: `${e.operations?.ref ? `${e.operations.ref} · ` : ""}${euros(e.montant)}`,
+      detail: "Engagement d'investisseur",
+      statut: e.niveau,
+      Icone: HandCoins,
+    })),
+    ...(financements ?? []).map((f) => ({
+      cle: f.id,
+      href: f.operations?.ref ? `/immobilier/${f.operations.ref}?onglet=financement` : "/finances/financements",
+      libelle: `${f.operations?.ref ? `${f.operations.ref} · ` : ""}${f.libelle}`,
+      detail: `${f.type} · ${euros(f.montant)}`,
+      statut: f.statut,
+      Icone: Landmark,
     })),
     ...(sousTraitant
       ? [

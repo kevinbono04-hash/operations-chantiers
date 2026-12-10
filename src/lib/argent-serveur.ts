@@ -9,7 +9,7 @@ export async function listeFinanceurs(supabase: Client): Promise<{ id: string; n
   const { data } = await supabase
     .from("contacts")
     .select("id, societe, prenom, nom, type")
-    .in("type", ["banque", "autre", "apporteur", "notaire", "client"])
+    .in("type", ["banque", "investisseur", "autre", "apporteur", "notaire", "client"])
     .is("archived_at", null)
     .order("societe", { nullsFirst: false })
     .order("nom");
