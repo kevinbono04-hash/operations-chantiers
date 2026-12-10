@@ -15,7 +15,7 @@ import { aujourdhuiParis, date, euros, ilYA } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
-import { conditionChantiersSociete, lireSocieteActive } from "@/lib/societes-serveur";
+import { lireSocieteActive } from "@/lib/societes-serveur";
 
 export const metadata: Metadata = { title: "Argent" };
 
@@ -24,8 +24,9 @@ export default async function PageFinances() {
   const p = await lireParametres();
   const aujourdhui = aujourdhuiParis();
   const societe = await lireSocieteActive();
-  const condition = societe ? await conditionChantiersSociete(supabase, societe.id) : null;
   // Le sélecteur du haut filtre dépenses, factures et chantiers sur la société choisie.
+  // Ici, seuls comptent les chantiers qu'elle porte : l'argent d'un chantier (facturé, encaissé)
+  // est celui de la société qui le réalise, pas celui de la société dont il sert l'opération.
   const parSociete = <T extends { eq: (colonne: "societe_id", valeur: string) => T }>(r: T) => (societe ? r.eq("societe_id", societe.id) : r);
   const chantiersFiltres = supabase
     .from("chantiers_vue")
@@ -54,7 +55,7 @@ export default async function PageFinances() {
         .select("id, ref, type, montant_ht, montant_ttc, emise_le, echeance, statut, chantiers_vue(ref, nom), encaissements(montant, archived_at)")
         .is("archived_at", null),
     ).order("emise_le", { ascending: false }),
-    condition ? chantiersFiltres.or(condition) : chantiersFiltres,
+    parSociete(chantiersFiltres),
     supabase.from("devis_vue").select("chantier_id, tva_taux, acompte_pct").eq("type", "Devis").eq("statut", "Accepté").not("chantier_id", "is", null),
   ]);
 

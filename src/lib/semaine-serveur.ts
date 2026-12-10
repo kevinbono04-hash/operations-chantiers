@@ -2,6 +2,8 @@ import "server-only";
 
 import { plusJours } from "@/lib/format";
 import type { ElementAgenda, ElementCharge } from "@/lib/semaine";
+import { objetDansPerimetre, refDansPerimetre } from "@/lib/perimetre";
+import { lirePerimetre } from "@/lib/perimetre-serveur";
 import { conditionChantiersSociete } from "@/lib/societes-serveur";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -20,6 +22,8 @@ const heureParis = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", 
 export async function lireAgenda(supabase: Client, aujourdhui: string, societeId: string | null, jusquAu?: string): Promise<ElementAgenda[]> {
   const fin = jusquAu ?? plusJours(aujourdhui, 6);
   const condition = societeId ? await conditionChantiersSociete(supabase, societeId) : null;
+  // Avec une société choisie, ce qui n'a pas de colonne société suit son périmètre (D-096).
+  const perimetre = societeId ? await lirePerimetre() : null;
   const parSociete = <T extends { eq: (c: "societe_id", v: string) => T }>(q: T) => (societeId ? q.eq("societe_id", societeId) : q);
   const chantiers = supabase
     .from("chantiers")
@@ -35,7 +39,7 @@ export async function lireAgenda(supabase: Client, aujourdhui: string, societeId
       .gte("date_visite", aujourdhui)
       .lte("date_visite", `${fin}T23:59:59`)
       .is("archived_at", null),
-    supabase.from("relances").select("id, date_prevue, modele, texte").eq("statut", "À faire").gte("date_prevue", aujourdhui).lte("date_prevue", fin).is("archived_at", null),
+    supabase.from("relances").select("id, objet_type, objet_id, date_prevue, modele, texte").eq("statut", "À faire").gte("date_prevue", aujourdhui).lte("date_prevue", fin).is("archived_at", null),
     supabase
       .from("taches")
       .select("id, titre, fin, chantiers(ref)")
@@ -86,6 +90,7 @@ export async function lireAgenda(supabase: Client, aujourdhui: string, societeId
     const jour = jourParis.format(new Date(r.debut));
     if (jour < aujourdhui || jour > fin) continue;
     const ref = r.chantiers?.ref ?? r.operations?.ref;
+    if (ref && !refDansPerimetre(perimetre, ref)) continue;
     elements.push({
       id: r.id,
       date: jour,
@@ -97,11 +102,13 @@ export async function lireAgenda(supabase: Client, aujourdhui: string, societeId
     });
   }
   for (const v of visites.data ?? []) {
+    if (v.chantiers?.ref ? !refDansPerimetre(perimetre, v.chantiers.ref) : !objetDansPerimetre(perimetre, "lead", null)) continue;
     const ref = v.leads_renovation?.ref ?? v.chantiers?.ref;
     elements.push({ date: v.date_visite, type: "visite", titre: `Visite technique ${ref ?? ""}`.trim(), detail: v.leads_renovation?.ville ?? v.chantiers?.nom, href: v.leads_renovation ? `/renovation/${v.leads_renovation.ref}` : "/renovation" });
   }
-  for (const r of relances.data ?? []) elements.push({ date: r.date_prevue, type: "relance", titre: r.texte ?? `Relance ${r.modele}`, href: "/relances" });
+  for (const r of (relances.data ?? []).filter((x) => objetDansPerimetre(perimetre, x.objet_type, x.objet_id))) elements.push({ date: r.date_prevue, type: "relance", titre: r.texte ?? `Relance ${r.modele}`, href: "/relances" });
   for (const t of taches.data ?? []) {
+    if (t.chantiers?.ref && !refDansPerimetre(perimetre, t.chantiers.ref)) continue;
     if (t.fin) elements.push({ date: t.fin, type: "tache", titre: t.titre, detail: t.chantiers?.ref, href: t.chantiers?.ref ? `/chantiers/${t.chantiers.ref}?onglet=taches` : "/taches" });
   }
   for (const o of ops.data ?? []) {

@@ -8,6 +8,8 @@ import { Pastille, TON_STATUT_OPERATION } from "@/components/commun/pastille";
 import { BarreObjectif } from "@/components/pilotage/objectifs";
 import { Carte, type PointCarte } from "@/components/tableaux/carte";
 import { lireAlertes } from "@/lib/alertes";
+import { objetDansPerimetre, refDansPerimetre } from "@/lib/perimetre";
+import { lirePerimetre } from "@/lib/perimetre-serveur";
 import { lireObjectifs } from "@/lib/objectifs-serveur";
 import { euros, ilYA, pourcent } from "@/lib/format";
 import type { Profil } from "@/lib/session";
@@ -39,11 +41,11 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
     .select("id, libelle, montant_ht, created_at, chantiers_vue(ref), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
     .eq("validation_statut", "En attente")
     .is("archived_at", null);
-  const [ops, chantiers, depenses, journal, alertes, photos, objectifs] = await Promise.all([
+  const [ops, chantiers, depenses, toutJournal, alertes, toutesPhotos, objectifs, perimetre] = await Promise.all([
     societe ? requeteOps.eq("societe_id", societe.id) : requeteOps,
     (condition ? requeteChantiers.or(condition) : requeteChantiers).order("ref"),
     (societe ? requeteDepenses.eq("societe_id", societe.id) : requeteDepenses).order("created_at", { ascending: false }),
-    supabase.from("journal_activite").select("id, ref, action, resume, created_at, profiles(nom)").order("created_at", { ascending: false }).limit(8),
+    supabase.from("journal_activite").select("id, ref, action, resume, created_at, profiles(nom)").order("created_at", { ascending: false }).limit(societe ? 60 : 8),
     lireAlertes(supabase),
     supabase
       .from("medias")
@@ -53,9 +55,15 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
       .not("chantier_id", "is", null)
       .is("archived_at", null)
       .order("created_at", { ascending: false })
-      .limit(8),
+      .limit(societe ? 40 : 8),
     lireObjectifs(supabase),
+    lirePerimetre(),
   ]);
+  // Avec une société choisie, seul son périmètre (D-096) : un chantier compte pour la société
+  // qui le réalise et pour celle de l'opération qu'il sert. L'argent, lui, reste à la société
+  // qui le dépense (même règle que la page Argent).
+  const journal = { data: (toutJournal.data ?? []).filter((j) => refDansPerimetre(perimetre, j.ref)).slice(0, 8) };
+  const photos = { data: (toutesPhotos.data ?? []).filter((m) => objetDansPerimetre(perimetre, "chantier", m.chantier_id)).slice(0, 8) };
 
   const operations = ops.data ?? [];
   const listeChantiers = chantiers.data ?? [];

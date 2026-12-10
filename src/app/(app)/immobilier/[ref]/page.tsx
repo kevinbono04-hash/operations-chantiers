@@ -74,7 +74,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
     supabase.from("verifications").select("id, categorie, point, statut, notes").eq("operation_id", id).is("archived_at", null).order("ordre"),
     supabase.from("profiles").select("id, nom, role").in("role", ["direction", "developpement"]).eq("actif", true).order("nom"),
     supabase.from("interactions").select("*", { count: "exact", head: true }).eq("objet_type", "operation").eq("objet_id", id),
-    supabase.from("chantiers_vue").select("id, ref, nom, statut, avancement_reel, avancement_prevu, jours_retard, budget, depense_ht, engage_ht, date_debut, date_fin_prevue").eq("operation_id", id),
+    supabase.from("chantiers_vue").select("id, ref, nom, statut, societe_id, avancement_reel, avancement_prevu, jours_retard, budget, depense_ht, engage_ht, date_debut, date_fin_prevue").eq("operation_id", id),
     supabase
       .from("medias")
       .select("id, bucket_path, miniature_path, tags, legende")
@@ -223,7 +223,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
 
       {onglet === "documents" && <SectionDocuments id={id} />}
 
-      {onglet === "chantier" && <SectionChantier chantiers={chantiers.data ?? []} travauxPrevus={op.travaux} statut={op.statut ?? ""} />}
+      {onglet === "chantier" && <SectionChantier chantiers={chantiers.data ?? []} travauxPrevus={op.travaux} statut={op.statut ?? ""} societes={societes} />}
 
       {onglet === "contacts" && <SectionContacts id={id} contactSourceId={op.contact_source_id} relance={plusJours(aujourdhui, p.valeur("agence_relance_jours") ?? 3)} />}
 
@@ -363,8 +363,10 @@ function SectionChantier({
   chantiers,
   travauxPrevus,
   statut,
+  societes,
 }: {
-  chantiers: { id: string | null; ref: string | null; nom: string | null; statut: string | null; avancement_reel: number | null; avancement_prevu: number | null; jours_retard: number | null; budget: number | null; depense_ht: number | null; engage_ht: number | null; date_debut: string | null; date_fin_prevue: string | null }[];
+  societes: Awaited<ReturnType<typeof societesParId>>;
+  chantiers: { id: string | null; ref: string | null; nom: string | null; statut: string | null; societe_id: string | null; avancement_reel: number | null; avancement_prevu: number | null; jours_retard: number | null; budget: number | null; depense_ht: number | null; engage_ht: number | null; date_debut: string | null; date_fin_prevue: string | null }[];
   travauxPrevus: number | null;
   statut: string;
 }) {
@@ -397,6 +399,11 @@ function SectionChantier({
                 <p className="text-xs text-muted-foreground">
                   {date(c.date_debut)} → {date(c.date_fin_prevue)}
                 </p>
+                {c.societe_id && societes.get(c.societe_id) && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    Réalisé par <PastilleSociete societe={societes.get(c.societe_id)} />
+                  </p>
+                )}
               </div>
               <Pastille ton={TON_STATUT_CHANTIER[c.statut ?? ""]}>{c.statut}</Pastille>
             </div>

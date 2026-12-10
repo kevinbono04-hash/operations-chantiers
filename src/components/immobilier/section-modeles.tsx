@@ -188,7 +188,7 @@ const TON_ETAPE: Record<string, "bon" | "info" | "neutre"> = { Faite: "bon", "En
 export async function SectionClub({ op, modifiable }: { op: Operation; modifiable: boolean }) {
   const { supabase } = await exigerAcces("/immobilier");
   const id = op.id!;
-  const [{ data: accompagnement }, { data: etapes }, { data: membres }] = await Promise.all([
+  const [{ data: accompagnement }, { data: etapes }, { data: membres }, { data: chantiersLies }] = await Promise.all([
     supabase
       .from("accompagnements_club")
       .select("membre_id, formule, honoraires, pourcentage, notes, contacts(id, societe, prenom, nom, telephone)")
@@ -196,8 +196,11 @@ export async function SectionClub({ op, modifiable }: { op: Operation; modifiabl
       .maybeSingle(),
     supabase.from("etapes_club").select("id, ordre, nom, livrable, statut, date_prevue, faite_le").eq("operation_id", id).is("archived_at", null).order("ordre"),
     modifiable ? supabase.from("contacts").select("id, societe, prenom, nom").in("type", ["client", "investisseur", "autre"]).is("archived_at", null).order("nom") : Promise.resolve({ data: [] }),
+    // Le chantier des travaux du membre : le seul pont entre le Club et les chantiers.
+    supabase.from("chantiers").select("ref, nom, statut").eq("operation_id", id).is("archived_at", null).order("ref"),
   ]);
   const liste = etapes ?? [];
+  const chantier = chantiersLies?.[0];
   const a = avancementEtapes(liste);
   const benefice = beneficeRetenu(op);
   const remuneration = accompagnement ? remunerationClub({ ...accompagnement, benefice: benefice.montant }) : 0;
@@ -226,6 +229,14 @@ export async function SectionClub({ op, modifiable }: { op: Operation; modifiabl
                   Remis : {e.livrable ?? "—"}
                   {e.statut === "Faite" && e.faite_le ? ` · fait le ${date(e.faite_le)}` : e.date_prevue ? ` · prévu le ${date(e.date_prevue)}` : ""}
                 </p>
+                {e.nom === "Travaux" && chantier && (
+                  <p className="text-xs">
+                    Chantier :{" "}
+                    <Link href={`/chantiers/${chantier.ref}`} className="font-medium text-primary hover:underline" data-testid="chantier-club">
+                      {chantier.ref} · {chantier.statut}
+                    </Link>
+                  </p>
+                )}
               </div>
               {modifiable ? <StatutEtape id={e.id} nom={e.nom} statut={e.statut} modifiable /> : <Pastille ton={TON_ETAPE[e.statut]}>{e.statut}</Pastille>}
             </li>

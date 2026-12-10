@@ -28,6 +28,8 @@ import { aujourdhuiParis, date, dateHeure, euros, ilYA, pourcent } from "@/lib/f
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
+import { societesParId } from "@/lib/societes-serveur";
+import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { BoutonRapport } from "@/components/chantiers/bouton-rapport";
 import { EmettreFacture, PreparerEcheancier } from "@/components/chantiers/echeancier";
 import { preparerEcheancier, type TrancheType } from "@/lib/calculs/echeancier";
@@ -75,13 +77,22 @@ export default async function PageChantier({ params, searchParams }: PageProps<"
   const terrain = direction || profil.role === "execution";
   const ctx: Ctx = { supabase, profil, direction };
 
-  const [lotsR, nbTaches, nbPhotos, responsable] = await Promise.all([
+  const [lotsR, nbTaches, nbPhotos, responsable, operationLiee, societes] = await Promise.all([
     supabase.from("lots_vue").select("id, nom, ordre, budget, depense_ht, avancement_reel").eq("chantier_id", id).is("archived_at", null).order("ordre"),
     supabase.from("taches").select("*", { count: "exact", head: true }).eq("chantier_id", id).is("archived_at", null),
     supabase.from("medias").select("*", { count: "exact", head: true }).eq("chantier_id", id).eq("type", "photo")
       .neq("objet_type", "depense").is("archived_at", null),
     ch.responsable_id ? supabase.from("profiles").select("nom").eq("id", ch.responsable_id).maybeSingle() : Promise.resolve({ data: null }),
+    // L'opération servie par ce chantier (invisible pour les rôles qui ne voient pas l'immobilier).
+    ch.operation_id
+      ? supabase.from("operations").select("ref, societe_id, modele").eq("id", ch.operation_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    societesParId(),
   ]);
+  const op = operationLiee.data;
+  const societeChantier = ch.societe_id ? societes.get(ch.societe_id) : undefined;
+  const societeOperation = op?.societe_id ? societes.get(op.societe_id) : undefined;
+  const opClub = op?.modele === "Accompagnement Club" || societeOperation?.activite === "Club";
   const lots = (lotsR.data ?? []).filter((l): l is typeof l & { id: string; nom: string } => !!l.id && !!l.nom);
   const compteurs: Partial<Record<Onglet, number>> = {
     taches: nbTaches.count ?? 0,
@@ -102,6 +113,26 @@ export default async function PageChantier({ params, searchParams }: PageProps<"
               / {ch.ref} · {ch.operation_id ? "Opération interne" : "Client"}
             </p>
             <h1 className="text-xl font-semibold tracking-tight lg:text-2xl">{ch.nom}</h1>
+            {(societeChantier || op) && (
+              <p data-testid="liens-societes" className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                {societeChantier && (
+                  <span className="inline-flex items-center gap-1.5">
+                    Réalisé par <PastilleSociete societe={societeChantier} />
+                  </span>
+                )}
+                {op && (
+                  <span className="inline-flex items-center gap-1.5">
+                    {societeChantier && <span aria-hidden="true">·</span>}
+                    Pour{" "}
+                    <Link href={`/immobilier/${op.ref}${opClub ? "?onglet=accompagnement" : ""}`} className="font-medium text-primary hover:underline">
+                      {op.ref}
+                    </Link>
+                    {societeOperation && <PastilleSociete societe={societeOperation} />}
+                    {opClub && <span>(accompagnement du Club)</span>}
+                  </span>
+                )}
+              </p>
+            )}
             {(ch.adresse || ch.ville) && (
               <a
                 href={lienItineraire(ch.adresse, ch.ville, ch.latitude, ch.longitude)}

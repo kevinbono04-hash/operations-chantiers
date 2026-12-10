@@ -2,12 +2,16 @@ import "server-only";
 import { echeancesProches, type Echeance } from "@/lib/calculs/echeances";
 import { aujourdhuiParis, date } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
+import { refDansPerimetre } from "@/lib/perimetre";
+import { lirePerimetre } from "@/lib/perimetre-serveur";
 import type { createClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
 export type Alerte = {
   cle: string;
+  /** Référence de l'objet (IM-001, CH-002…), pour la société et le filtre. */
+  objetRef: string | null;
   regle: string;
   categorie: string;
   depuis: string | null;
@@ -34,13 +38,17 @@ export function quandEcheance(e: Echeance): string {
  */
 export async function lireEcheancesOperations(supabase: Client): Promise<EcheanceOperation[]> {
   const delai = (await lireParametres()).valeur("immo_alerte_echeance_jours");
-  const { data } = await supabase
-    .from("operations_vue")
-    .select("ref, titre, statut, echeance, prochaine_action, date_compromis, date_fin_conditions, date_acte_achat")
-    .in("statut", ACTIVES)
-    .is("archived_at", null);
+  const [{ data }, perimetre] = await Promise.all([
+    supabase
+      .from("operations_vue")
+      .select("ref, titre, statut, echeance, prochaine_action, date_compromis, date_fin_conditions, date_acte_achat")
+      .in("statut", ACTIVES)
+      .is("archived_at", null),
+    lirePerimetre(),
+  ]);
   const aujourdhui = aujourdhuiParis();
   return (data ?? [])
+    .filter((o) => refDansPerimetre(perimetre, o.ref))
     .flatMap((o) =>
       o.ref && o.statut
         ? echeancesProches({ ...o, statut: o.statut }, aujourdhui, delai).map((e) => ({ ...e, ref: o.ref ?? "", titre: o.titre }))
@@ -61,14 +69,30 @@ export function trierAlertes<T extends { gravite: string; depuis?: string | null
 
 /**
  * Alertes de la personne connectée : vue SQL `alertes` (source unique, D-057).
- * La RLS filtre : chacun ne voit que les alertes des objets auxquels il a accès.
+ * La RLS filtre : chacun ne voit que les alertes des objets auxquels il a accès. Avec une
+ * société choisie en haut de l'écran, seules celles de son périmètre restent (D-096).
  */
 export async function lireAlertes(supabase: Client): Promise<Alerte[]> {
-  const { data } = await supabase.from("alertes").select("cle, regle, categorie, gravite, titre, detail, href, depuis");
+  const [{ data }, perimetre] = await Promise.all([
+    supabase.from("alertes").select("cle, regle, categorie, gravite, titre, detail, href, depuis, objet_ref"),
+    lirePerimetre(),
+  ]);
   return trierAlertes(
     (data ?? []).flatMap((a) =>
-      a.cle && a.titre && a.href
-        ? [{ cle: a.cle, regle: a.regle ?? "", categorie: a.categorie ?? "", gravite: a.gravite === "haute" ? ("haute" as const) : ("moyenne" as const), titre: a.titre, detail: a.detail ?? "", href: a.href, depuis: a.depuis }]
+      a.cle && a.titre && a.href && (refDansPerimetre(perimetre, a.objet_ref) || (perimetre?.renovation && a.regle === "chantiers_simultanes_max"))
+        ? [
+            {
+              cle: a.cle,
+              objetRef: a.objet_ref,
+              regle: a.regle ?? "",
+              categorie: a.categorie ?? "",
+              gravite: a.gravite === "haute" ? ("haute" as const) : ("moyenne" as const),
+              titre: a.titre,
+              detail: a.detail ?? "",
+              href: a.href,
+              depuis: a.depuis,
+            },
+          ]
         : [],
     ),
   );

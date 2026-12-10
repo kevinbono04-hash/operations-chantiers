@@ -5,8 +5,12 @@ import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { FiltresStatut, texteParam } from "@/components/commun/filtre";
 import { Bloc, Ligne } from "@/components/tableaux/commun";
+import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { lireAlertes } from "@/lib/alertes";
+import { societeDeRef } from "@/lib/perimetre";
+import { lireCartographie } from "@/lib/perimetre-serveur";
 import { exigerAcces } from "@/lib/session";
+import { listerSocietes, lireSocieteActive } from "@/lib/societes-serveur";
 
 export const metadata: Metadata = { title: "Alertes" };
 
@@ -15,7 +19,7 @@ const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-
 export default async function PageAlertes({ searchParams }: PageProps<"/alertes">) {
   const { supabase } = await exigerAcces("/alertes");
   const statut = texteParam((await searchParams).statut);
-  const toutes = await lireAlertes(supabase);
+  const [toutes, active, carto, societes] = await Promise.all([lireAlertes(supabase), lireSocieteActive(), lireCartographie(), listerSocietes()]);
   const alertes = statut ? toutes.filter((a) => a.categorie === statut || a.gravite === statut) : toutes;
   const options = [
     { valeur: "", libelle: "Toutes", nombre: toutes.length },
@@ -24,7 +28,7 @@ export default async function PageAlertes({ searchParams }: PageProps<"/alertes"
   ];
   return (
     <>
-      <EnTetePage titre="Alertes" description="Règles non respectées, échéances, blocages : recalculées en continu à partir des données et des règles des Paramètres." />
+      <EnTetePage titre={active ? `Alertes · ${active.nom}` : "Alertes"} description="Règles non respectées, échéances, blocages : recalculées en continu à partir des données et des règles des Paramètres." />
       <div className="mb-4">
         <FiltresStatut base="/alertes" options={options} actif={statut} />
       </div>
@@ -46,6 +50,7 @@ export default async function PageAlertes({ searchParams }: PageProps<"/alertes"
                           <span className="block font-medium">{a.titre}</span>
                           <span className="block text-xs text-muted-foreground">{a.detail}</span>
                         </span>
+                        {!active && societeDeRef(carto, societes, a.objetRef) && <PastilleSociete societe={societeDeRef(carto, societes, a.objetRef)} className="shrink-0" />}
                       </Ligne>
                     </li>
                   ))}
