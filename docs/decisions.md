@@ -476,3 +476,7 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 
 ### D-067 : carte (par défaut)
 - **Leaflet + fonds OpenStreetMap** (gratuit, avec attribution), sur le tableau de bord de la direction : opérations et chantiers en pastilles colorées par statut, avec lien vers la fiche.
+
+### D-068 : liens des emails par défaut (correctif)
+- **Constat** : le projet Supabase gratuit n'autorise pas à modifier les emails (il faudrait un service d'envoi d'emails à soi). Les liens d'invitation passent alors la session après le « # » de l'adresse, que le serveur ne voit pas : sur un téléphone déjà connecté avec un autre compte, la page « Choisissez votre mot de passe » affichait l'ancien compte.
+- **Correctif** : la page installe elle-même la session du lien, en remplaçant celle déjà ouverte, puis se recharge ; un lien « mot de passe oublié » (`?code=`) est vérifié côté serveur ; un lien expiré renvoie vers la connexion avec un message. Les modèles français de `supabase/templates/` restent utilisés en local et le seront en ligne si un service d'envoi d'emails est branché.
