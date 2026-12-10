@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoixRepere } from "@/components/chantiers/plan-reserves";
 import { useEffect, useRef, useTransition } from "react";
 import { toast } from "sonner";
 import { ajouterNote, changerStatutProbleme, creerChantier, signalerProbleme } from "@/app/actions/chantiers";
@@ -62,7 +63,17 @@ export function NouvelleNote({ chantierId, ouvert }: { chantierId: string; ouver
   );
 }
 
-export function NouveauProbleme({ chantierId, taches, ouvert }: { chantierId: string; taches: { id: string; titre: string }[]; ouvert: boolean }) {
+export function NouveauProbleme({
+  chantierId,
+  taches,
+  ouvert,
+  plan,
+}: {
+  chantierId: string;
+  taches: { id: string; titre: string }[];
+  ouvert: boolean;
+  plan?: { id: string; url: string } | null;
+}) {
   const [etat, envoyer, enCours] = useActionFormulaire(signalerProbleme, { viderSiOk: true });
   useToastRetour(etat);
   const focus = useFocusSi(ouvert);
@@ -105,6 +116,7 @@ export function NouveauProbleme({ chantierId, taches, ouvert }: { chantierId: st
           <input type="checkbox" name="est_reserve" className="size-5 accent-primary" />
           Réserve émise à la réception
         </label>
+        {plan && <ChoixRepere plan={plan} />}
         <Button type="submit" className="h-11" disabled={enCours}>
           {enCours ? "Envoi…" : "Signaler"}
         </Button>

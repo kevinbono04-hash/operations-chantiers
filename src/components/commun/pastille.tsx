@@ -70,3 +70,25 @@ export const TON_STATUT_TACHE: Record<string, Ton> = {
   Bloquée: "danger",
   Terminée: "bon",
 };
+
+export const TON_VALIDATION: Record<string, Ton> = {
+  "Non requise": "discret",
+  "En attente": "alerte",
+  Validée: "bon",
+  Refusée: "danger",
+};
+
+export const TON_FACTURE: Record<string, Ton> = {
+  Brouillon: "discret",
+  Émise: "info",
+  "Partiellement payée": "alerte",
+  Payée: "bon",
+  Annulée: "discret",
+};
+
+export const TON_DEVIS: Record<string, Ton> = {
+  Brouillon: "discret",
+  Envoyé: "info",
+  Accepté: "bon",
+  Refusé: "danger",
+};

@@ -12,7 +12,8 @@ Les règles du projet sont dans [`CLAUDE.md`](CLAUDE.md).
 | 1 | Socle : authentification, rôles, RLS, navigation, paramètres, démo | ✅ Livrée le 09/12/2026 |
 | 2 | Immobilier : opérations, calculateur, kanban, vérifications, scénarios, contacts, agences | ✅ Livrée le 09/12/2026 |
 | 3 | Chantiers : fiche à onglets, planning Gantt, tâches, photos (2 clics, hors ligne, annotation), journal, problèmes, fil | ✅ Livrée le 09/12/2026 |
-| 4 à 6 | Rénovation et finances, pilotage, MCP et déploiement | — |
+| 4 | Rénovation et finances : leads en kanban, visite technique sur téléphone, devis (bibliothèque de prix, marge en direct, PDF), avenants, dépenses validées en direct, factures et encaissements, réserves sur plan | ✅ Livrée le 10/12/2026 |
+| 5 et 6 | Pilotage (relances, alertes, comptes rendus), MCP et déploiement | — |
 
 ## Version en ligne (démonstration)
 

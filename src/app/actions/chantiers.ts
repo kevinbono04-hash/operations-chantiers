@@ -279,6 +279,9 @@ const SchemaProbleme = z.object({
   zone: texte(80),
   tache_id: z.uuid().nullable(),
   est_reserve: z.boolean(),
+  plan_media_id: z.uuid().nullable(),
+  plan_x: z.number().min(0).max(1).nullable(),
+  plan_y: z.number().min(0).max(1).nullable(),
 });
 
 export async function signalerProbleme(_etat: Retour | undefined, formData: FormData): Promise<Retour> {
@@ -291,6 +294,9 @@ export async function signalerProbleme(_etat: Retour | undefined, formData: Form
     zone: champ(formData, "zone"),
     tache_id: champ(formData, "tache_id"),
     est_reserve: formData.get("est_reserve") === "on",
+    plan_media_id: champ(formData, "plan_media_id"),
+    plan_x: champ(formData, "plan_x") === null ? null : Number(champ(formData, "plan_x")),
+    plan_y: champ(formData, "plan_y") === null ? null : Number(champ(formData, "plan_y")),
   });
   if (!valide.success) return { ok: false, message: valide.error.issues[0]?.message ?? "Saisie invalide." };
   const { error } = await supabase.from("problemes").insert(valide.data);

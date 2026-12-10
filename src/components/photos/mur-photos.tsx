@@ -35,8 +35,8 @@ export function MurPhotos({ initiales, refs }: { initiales: PhotoMur[]; refs: Re
     const canal = supabase
       .channel("mur-photos")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "medias" }, async ({ new: m }) => {
-        const media = m as { id: string; miniature_path: string | null; bucket_path: string; chantier_id: string | null; legende: string | null; pris_le: string; type: string };
-        if (media.type !== "photo" || !media.chantier_id) return;
+        const media = m as { id: string; miniature_path: string | null; bucket_path: string; chantier_id: string | null; legende: string | null; pris_le: string; type: string; objet_type: string };
+        if (media.type !== "photo" || !media.chantier_id || media.objet_type === "depense") return;
         const { data } = await supabase.storage.from("photos").createSignedUrl(media.miniature_path ?? media.bucket_path, 3600);
         if (!data) return;
         setNouvelles((p) =>

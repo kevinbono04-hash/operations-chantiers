@@ -241,14 +241,14 @@ isOneToOne: false
                   ]
                 },"devis": {
                   Row: {
-                    "acompte_pct": number | null,"archived_at": string | null,"chantier_id": string | null,"conditions_paiement": string | null,"created_at": string,"created_by": string | null,"date_devis": string,"id": string,"lead_id": string | null,"objet": string | null,"ref": string | null,"statut": string,"tva_taux": number,"updated_at": string,"version": number
+                    "accepte_le": string | null,"acompte_pct": number | null,"archived_at": string | null,"chantier_id": string | null,"conditions_paiement": string | null,"created_at": string,"created_by": string | null,"date_devis": string,"envoye_le": string | null,"id": string,"lead_id": string | null,"objet": string | null,"ref": string | null,"statut": string,"tva_taux": number,"type": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "acompte_pct"?: number | null,"archived_at"?: string | null,"chantier_id"?: string | null,"conditions_paiement"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_devis"?: string,"id"?: string,"lead_id"?: string | null,"objet"?: string | null,"ref"?: string | null,"statut"?: string,"tva_taux"?: number,"updated_at"?: string,"version"?: number
+                    "accepte_le"?: string | null,"acompte_pct"?: number | null,"archived_at"?: string | null,"chantier_id"?: string | null,"conditions_paiement"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_devis"?: string,"envoye_le"?: string | null,"id"?: string,"lead_id"?: string | null,"objet"?: string | null,"ref"?: string | null,"statut"?: string,"tva_taux"?: number,"type"?: string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "acompte_pct"?: number | null,"archived_at"?: string | null,"chantier_id"?: string | null,"conditions_paiement"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_devis"?: string,"id"?: string,"lead_id"?: string | null,"objet"?: string | null,"ref"?: string | null,"statut"?: string,"tva_taux"?: number,"updated_at"?: string,"version"?: number
+                    "accepte_le"?: string | null,"acompte_pct"?: number | null,"archived_at"?: string | null,"chantier_id"?: string | null,"conditions_paiement"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_devis"?: string,"envoye_le"?: string | null,"id"?: string,"lead_id"?: string | null,"objet"?: string | null,"ref"?: string | null,"statut"?: string,"tva_taux"?: number,"type"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -433,14 +433,14 @@ isOneToOne: false
                   ]
                 },"leads_renovation": {
                   Row: {
-                    "adresse": string | null,"archived_at": string | null,"autres_couts": number | null,"besoin": string | null,"budget_estime": number | null,"client_id": string | null,"created_at": string,"created_by": string | null,"date_lead": string,"date_visite_prevue": string | null,"devis_ht": number | null,"echeance": string | null,"etape": string,"id": string,"main_oeuvre": number | null,"materiaux": number | null,"motif_perte": string | null,"probabilite": number | null,"prochaine_action": string | null,"ref": string | null,"responsable_id": string | null,"segment": string | null,"sous_traitance": number | null,"updated_at": string,"ville": string | null,"visite_faite_le": string | null
+                    "adresse": string | null,"archived_at": string | null,"autres_couts": number | null,"besoin": string | null,"budget_estime": number | null,"budget_estime_max": number | null,"client_id": string | null,"created_at": string,"created_by": string | null,"date_lead": string,"date_visite_prevue": string | null,"devis_ht": number | null,"echeance": string | null,"etape": string,"id": string,"main_oeuvre": number | null,"materiaux": number | null,"motif_perte": string | null,"probabilite": number | null,"prochaine_action": string | null,"ref": string | null,"responsable_id": string | null,"segment": string | null,"sous_traitance": number | null,"updated_at": string,"ville": string | null,"visite_faite_le": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adresse"?: string | null,"archived_at"?: string | null,"autres_couts"?: number | null,"besoin"?: string | null,"budget_estime"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_lead"?: string,"date_visite_prevue"?: string | null,"devis_ht"?: number | null,"echeance"?: string | null,"etape"?: string,"id"?: string,"main_oeuvre"?: number | null,"materiaux"?: number | null,"motif_perte"?: string | null,"probabilite"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"segment"?: string | null,"sous_traitance"?: number | null,"updated_at"?: string,"ville"?: string | null,"visite_faite_le"?: string | null
+                    "adresse"?: string | null,"archived_at"?: string | null,"autres_couts"?: number | null,"besoin"?: string | null,"budget_estime"?: number | null,"budget_estime_max"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_lead"?: string,"date_visite_prevue"?: string | null,"devis_ht"?: number | null,"echeance"?: string | null,"etape"?: string,"id"?: string,"main_oeuvre"?: number | null,"materiaux"?: number | null,"motif_perte"?: string | null,"probabilite"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"segment"?: string | null,"sous_traitance"?: number | null,"updated_at"?: string,"ville"?: string | null,"visite_faite_le"?: string | null
                   }
                   Update: {
-                    "adresse"?: string | null,"archived_at"?: string | null,"autres_couts"?: number | null,"besoin"?: string | null,"budget_estime"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_lead"?: string,"date_visite_prevue"?: string | null,"devis_ht"?: number | null,"echeance"?: string | null,"etape"?: string,"id"?: string,"main_oeuvre"?: number | null,"materiaux"?: number | null,"motif_perte"?: string | null,"probabilite"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"segment"?: string | null,"sous_traitance"?: number | null,"updated_at"?: string,"ville"?: string | null,"visite_faite_le"?: string | null
+                    "adresse"?: string | null,"archived_at"?: string | null,"autres_couts"?: number | null,"besoin"?: string | null,"budget_estime"?: number | null,"budget_estime_max"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_lead"?: string,"date_visite_prevue"?: string | null,"devis_ht"?: number | null,"echeance"?: string | null,"etape"?: string,"id"?: string,"main_oeuvre"?: number | null,"materiaux"?: number | null,"motif_perte"?: string | null,"probabilite"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"segment"?: string | null,"sous_traitance"?: number | null,"updated_at"?: string,"ville"?: string | null,"visite_faite_le"?: string | null
                   }
                   Relationships: [
                     {
@@ -487,6 +487,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "devis"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lignes_devis_devis_id_fkey"
+      columns: ["devis_id"]
+isOneToOne: false
+      referencedRelation: "devis_vue"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lignes_devis_devis_id_fkey"
+      columns: ["devis_id"]
+isOneToOne: false
+      referencedRelation: "leads_vue"
+      referencedColumns: ["devis_courant_id"]
     }
                   ]
                 },"lignes_visite": {
@@ -681,6 +693,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"modele_visite": {
+                  Row: {
+                    "actif": boolean,"archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"ordre": number,"point": string,"rubrique": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actif"?: boolean,"archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"ordre"?: number,"point": string,"rubrique": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "actif"?: boolean,"archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"ordre"?: number,"point"?: string,"rubrique"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "modele_visite_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"modeles_messages": {
                   Row: {
                     "archived_at": string | null,"canal": string,"code": string | null,"created_at": string,"created_by": string | null,"id": string,"nom": string,"texte": string,"updated_at": string
@@ -781,14 +813,14 @@ isOneToOne: false
                   ]
                 },"problemes": {
                   Row: {
-                    "archived_at": string | null,"chantier_id": string,"created_at": string,"created_by": string | null,"description": string | null,"est_reserve": boolean,"gravite": string,"id": string,"resolu_le": string | null,"statut": string,"tache_id": string | null,"titre": string,"updated_at": string,"zone": string | null
+                    "archived_at": string | null,"chantier_id": string,"created_at": string,"created_by": string | null,"description": string | null,"est_reserve": boolean,"gravite": string,"id": string,"plan_media_id": string | null,"plan_x": number | null,"plan_y": number | null,"resolu_le": string | null,"statut": string,"tache_id": string | null,"titre": string,"updated_at": string,"zone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"chantier_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre": string,"updated_at"?: string,"zone"?: string | null
+                    "archived_at"?: string | null,"chantier_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"plan_media_id"?: string | null,"plan_x"?: number | null,"plan_y"?: number | null,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre": string,"updated_at"?: string,"zone"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"chantier_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre"?: string,"updated_at"?: string,"zone"?: string | null
+                    "archived_at"?: string | null,"chantier_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"est_reserve"?: boolean,"gravite"?: string,"id"?: string,"plan_media_id"?: string | null,"plan_x"?: number | null,"plan_y"?: number | null,"resolu_le"?: string | null,"statut"?: string,"tache_id"?: string | null,"titre"?: string,"updated_at"?: string,"zone"?: string | null
                   }
                   Relationships: [
                     {
@@ -808,6 +840,18 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "problemes_plan_media_id_fkey"
+      columns: ["plan_media_id"]
+isOneToOne: false
+      referencedRelation: "couvertures_operations"
+      referencedColumns: ["media_id"]
+    },{
+      foreignKeyName: "problemes_plan_media_id_fkey"
+      columns: ["plan_media_id"]
+isOneToOne: false
+      referencedRelation: "medias"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "problemes_tache_id_fkey"
@@ -1061,14 +1105,14 @@ isOneToOne: false
                   ]
                 },"visites_techniques": {
                   Row: {
-                    "archived_at": string | null,"chantier_id": string | null,"conclusion": string | null,"created_at": string,"created_by": string | null,"date_visite": string,"id": string,"lead_id": string | null,"realisee_par": string | null,"updated_at": string
+                    "archived_at": string | null,"chantier_id": string | null,"conclusion": string | null,"created_at": string,"created_by": string | null,"date_visite": string,"id": string,"lead_id": string | null,"realisee_par": string | null,"synthese": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"chantier_id"?: string | null,"conclusion"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_visite"?: string,"id"?: string,"lead_id"?: string | null,"realisee_par"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"conclusion"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_visite"?: string,"id"?: string,"lead_id"?: string | null,"realisee_par"?: string | null,"synthese"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"chantier_id"?: string | null,"conclusion"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_visite"?: string,"id"?: string,"lead_id"?: string | null,"realisee_par"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"conclusion"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_visite"?: string,"id"?: string,"lead_id"?: string | null,"realisee_par"?: string | null,"synthese"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1170,9 +1214,47 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"devis_vue": {
+                  Row: {
+                    "accepte_le": string | null,"acompte_pct": number | null,"acompte_ttc": number | null,"archived_at": string | null,"chantier_id": string | null,"conditions_paiement": string | null,"cout_total": number | null,"created_at": string,"created_by": string | null,"date_devis": string,"envoye_le": string | null,"id": string,"lead_id": string | null,"marge_ht": number | null,"marge_pct": number | null,"nb_lignes": number | null,"objet": string | null,"ref": string | null,"statut": string,"total_ht": number | null,"total_ttc": number | null,"tva": number | null,"tva_taux": number,"type": string,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "devis_chantier_id_fkey"
+      columns: ["chantier_id"]
+isOneToOne: false
+      referencedRelation: "chantiers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devis_chantier_id_fkey"
+      columns: ["chantier_id"]
+isOneToOne: false
+      referencedRelation: "chantiers_vue"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devis_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devis_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads_renovation"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devis_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads_vue"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"leads_vue": {
                   Row: {
-                    "adresse": string | null,"archived_at": string | null,"autres_couts": number | null,"besoin": string | null,"budget_estime": number | null,"client_id": string | null,"cout_direct": number | null,"created_at": string,"created_by": string | null,"date_lead": string,"date_visite_prevue": string | null,"devis_attendu_avant": string | null,"devis_ht": number | null,"echeance": string | null,"etape": string,"id": string,"main_oeuvre": number | null,"marge_brute": number | null,"marge_pct": number | null,"marge_ponderee": number | null,"materiaux": number | null,"motif_perte": string | null,"probabilite": number | null,"prochaine_action": string | null,"ref": string | null,"responsable_id": string | null,"segment": string | null,"sous_traitance": number | null,"updated_at": string,"ville": string | null,"visite_faite_le": string | null
+                    "adresse": string | null,"archived_at": string | null,"autres_couts": number | null,"besoin": string | null,"budget_estime": number | null,"budget_estime_max": number | null,"client_id": string | null,"cout_direct": number | null,"created_at": string,"created_by": string | null,"date_lead": string,"date_visite_prevue": string | null,"devis_attendu_avant": string | null,"devis_courant_id": string | null,"devis_courant_ref": string | null,"devis_courant_statut": string | null,"devis_ht": number | null,"echeance": string | null,"etape": string,"id": string,"main_oeuvre": number | null,"marge_brute": number | null,"marge_pct": number | null,"marge_ponderee": number | null,"materiaux": number | null,"motif_perte": string | null,"probabilite": number | null,"prochaine_action": string | null,"ref": string | null,"responsable_id": string | null,"segment": string | null,"sous_traitance": number | null,"updated_at": string,"ville": string | null,"visite_faite_le": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1259,6 +1341,9 @@ isOneToOne: false
                            },
 "creer_chantier":
 { Args: { "p_adresse"?: string,"p_budget"?: number,"p_date_debut"?: string,"p_date_fin_prevue"?: string,"p_lots_types"?: boolean,"p_nom": string,"p_responsable"?: string,"p_ville"?: string }; Returns: string
+                           },
+"nouvelle_version_devis":
+{ Args: { "p_devis": string }; Returns: string
                            },
 "replanifier_taches":
 { Args: { "p_changements": Json }; Returns: number

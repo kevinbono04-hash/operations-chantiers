@@ -380,3 +380,40 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 - **Photos d'une opération** : la direction et le développement ajoutent les photos de l'annonce ou de la visite. Elles s'affichent en bandeau en haut de la fiche, sans clic. Sur ordinateur, on peut aussi les glisser-déposer. Elles sont rangées dans un dossier propre à l'opération (verrou en base), et l'exécution et les sous-traitants ne les voient pas.
 - **Couverture** : une photo par opération sert de vignette dans le tableau, la liste du téléphone et le kanban. C'est celle marquée « couverture », sinon la plus ancienne. N'importe qui de l'équipe immobilier peut changer la couverture ou retirer une photo ; une photo retirée est archivée, pas effacée.
 - **Pas de récupération automatique depuis les sites d'annonces** : les conditions d'utilisation des portails l'interdisent en général, et les photos y sont protégées. On enregistre les photos dans l'app Photos (appui long, « Enregistrer ») ou on fait une capture d'écran, puis on les ajoute depuis la photothèque.
+
+
+### D-052 : rénovation, du lead au chantier (par défaut)
+- **Kanban des 9 étapes** : c'est l'affichage par défaut de « Rénovation » (le tableau reste à un clic). On déplace un lead en le glissant (appui long sur téléphone) ou par son menu. « Perdu » demande toujours un motif. En-tête : la marge pondérée des leads ouverts (marge × probabilité).
+- **Budget estimé en fourchette** : minimum et maximum, l'un ou l'autre facultatif.
+- **Compte à rebours de 72 h** : il part de la fin de la visite (« Visite faite ») et s'affiche tant que le lead est en « Visite faite » ou « Devis en cours ». Le délai vient du paramètre `reno_delai_devis_h`. Orange sous 24 h, rouge une fois dépassé.
+- **Chiffres d'un lead** : tant qu'il n'a pas de devis détaillé, on lit l'estimation saisie à la main (matériaux, main-d'œuvre, sous-traitance, autres, prix envisagé). Dès que son devis courant a des lignes, ce sont les chiffres du devis qui comptent.
+- **Le lead suit le devis tout seul** : premier devis créé → « Devis en cours » ; devis envoyé → « Devis envoyé » ; devis accepté → « Signé ». Un lead plus avancé n'est jamais ramené en arrière.
+- **Lead signé → chantier** : le chantier se crée en base avec le budget (= coût interne du devis accepté), le montant HT et un lot par lot du devis. Sans devis, ce sont les lots types et l'estimation du lead.
+
+### D-053 : visite technique (par défaut)
+- **Une rubrique par écran**, avec une barre d'avancement cliquable. Chaque point a un constat, un niveau de risque (aucun, faible, moyen, élevé), une action à prévoir et des photos (appareil photo ou photothèque).
+- **Enregistrement automatique** en quittant un champ, sans bouton « Enregistrer ».
+- **Dictée** : le bouton « Dicter » utilise la dictée du navigateur quand il en a une (Chrome, Safari récent) ; sinon, le micro du clavier de l'iPhone fait la même chose dans le champ.
+- **Conclusion** : un choix parmi « Devis », « Étude complémentaire », « Refus », plus une synthèse écrite. L'écran de conclusion rappelle les points à risque et les actions à chiffrer. Conclure fait passer le lead en « Visite faite ».
+- **Les 23 points** viennent d'un modèle en base (table `modele_visite`), modifiable sans toucher au code.
+
+### D-054 : devis et avenants (par défaut)
+- **Qui** : la direction et le développement préparent, envoient et marquent un devis accepté ou refusé. Les avenants se créent depuis l'onglet « Finances » du chantier, par la direction.
+- **Après l'envoi, un devis ne se modifie plus** (verrou en base) : on crée une nouvelle version, qui reçoit sa propre référence (DV-…) et reprend toutes les lignes. Accepter une version refuse les autres versions ouvertes du même lead.
+- **Alerte de marge** : sous `reno_marge_min`, le total s'affiche en rouge et l'envoi demande une confirmation (« Envoyer quand même »). Ce n'est pas un blocage.
+- **Prix par la marge** : on indique une marge visée, et chaque prix de vente se calcule à partir du coût de sa ligne. Les lignes sans coût gardent leur prix et sont signalées (« marge surestimée »).
+- **PDF** : à l'en-tête du modèle « En-tête des documents » et avec les mentions du modèle « Mentions des devis » (Paramètres → Modèles). Le coût interne n'y apparaît jamais. Le PDF est fabriqué dans le navigateur, comme la lettre d'offre (D-044).
+- **Avenant accepté** : son coût s'ajoute au budget du chantier et son montant HT au devis du chantier.
+- **Bibliothèque de prix** : dans Paramètres → Prix. On y voit, pour chaque coût, le prix qui donne la marge minimale.
+- **Les relances de devis** (J+1, J+4, J+10) arrivent en phase 5.
+
+### D-055 : dépenses, factures, encaissements (par défaut)
+- **Dépense** : saisie en TTC (le ticket) ou en HT, avec la TVA ; la photo du ticket est facultative et devient le justificatif. Au-dessus de `seuil_validation_depense_ht`, elle attend la validation de la direction, qui la voit arriver en direct et décide en un geste (motif facultatif en cas de refus). Celui qui l'a proposée est prévenu en direct.
+- **Factures** : acompte, situation ou solde, émises par la direction. L'acompte se pré-remplit avec le pourcentage du devis accepté. Le statut (émise, partiellement payée, payée) se tient tout seul d'après les encaissements, qui ne peuvent pas dépasser le montant de la facture. « En retard » s'affiche après l'échéance.
+- **Onglet « Finances » du chantier** : dépenses pour la direction et l'exécution ; devis, avenants, factures et encaissements pour la direction seulement.
+- **Les tickets ne vont pas dans la galerie photos** du chantier.
+
+### D-056 : réserves pointées sur un plan (par défaut)
+- **Un plan par chantier** (le dernier ajouté fait foi), envoyé comme une photo depuis l'onglet « Problèmes » (photo d'un plan papier ou capture d'un PDF).
+- **Repère facultatif** : en signalant un problème, on touche le plan à l'endroit voulu. Les repères sont numérotés sur le plan et dans la liste ; vert une fois résolus, rouge pour les problèmes graves.
+

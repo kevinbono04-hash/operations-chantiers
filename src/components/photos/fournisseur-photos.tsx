@@ -108,7 +108,7 @@ export function FournisseurPhotos({ cibles, children }: { cibles: CiblePhoto[]; 
         const groupe = parCible.get(e.objetId) ?? {
           libelle: e.libelle,
           ids: [],
-          details: e.objetType !== "operation",
+          details: e.objetType === "chantier" || e.objetType === "tache",
         };
         groupe.ids.push(e.id);
         parCible.set(e.objetId, groupe);
@@ -166,7 +166,7 @@ export function FournisseurPhotos({ cibles, children }: { cibles: CiblePhoto[]; 
     async (tous: File[], c: CiblePhoto) => {
       const fichiers = tous.filter((f) => f.type.startsWith("image/") || f.type === "");
       if (!fichiers.length) return;
-      const { libelle, dossier, objetType, objetId, chantierRef } = c;
+      const { libelle, dossier, objetType, objetId, chantierRef, typeMedia } = c;
       setTraitement(true);
       let illisibles = 0;
       try {
@@ -179,6 +179,7 @@ export function FournisseurPhotos({ cibles, children }: { cibles: CiblePhoto[]; 
               objetType,
               objetId,
               chantierRef,
+              typeMedia,
               id: crypto.randomUUID(),
               photo,
               miniature,

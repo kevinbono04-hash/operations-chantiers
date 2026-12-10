@@ -30,16 +30,19 @@ export function FiltresStatut({
   options,
   actif,
   q,
+  extra,
 }: {
   base: string;
   options: { valeur: string; libelle: string; nombre?: number }[];
   actif: string;
   q?: string;
+  /** Paramètres conservés dans chaque lien (ex. : la vue choisie). */
+  extra?: Record<string, string>;
 }) {
   return (
     <nav aria-label="Filtrer par statut" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
       {options.map((o) => {
-        const params = new URLSearchParams();
+        const params = new URLSearchParams(extra);
         if (o.valeur) params.set("statut", o.valeur);
         if (q) params.set("q", q);
         const href = params.size ? `${base}?${params}` : base;

@@ -13,11 +13,13 @@ import { cheminsPhoto, COTE_MINIATURE, COTE_PHOTO, dimensionsCibles, dossierChan
 export type CiblePhoto = {
   /** Dossier du bucket : chantiers/<id> ou operations/<id>. */
   dossier: string;
-  objetType: "chantier" | "tache" | "operation";
+  objetType: "chantier" | "tache" | "operation" | "depense" | "point_visite";
   objetId: string;
   libelle: string;
   /** Pour les raccourcis Note et Problème (cibles de chantier seulement). */
   chantierRef?: string;
+  /** « plan » pour le plan du chantier (réserves pointées dessus) ; « photo » par défaut. */
+  typeMedia?: "photo" | "plan";
 };
 
 export type EnvoiPhoto = CiblePhoto & {
@@ -160,6 +162,7 @@ export async function envoyerPhoto(supabase: SupabaseClient<Database>, e: EnvoiP
     objet_type: e.objetType,
     objet_id: e.objetId,
     pris_le: e.prisLe,
+    type: e.typeMedia ?? "photo",
   });
   if (error && error.code !== "23505") {
     return horsLigne(error) ? { etat: "hors-ligne" } : { etat: "refusee", message: "Enregistrement de la photo refusé." };

@@ -1,3 +1,4 @@
+import { DecisionDepense } from "@/components/finances/decision-depense";
 import { MurPhotos, type PhotoMur } from "@/components/photos/mur-photos";
 import { liensPhotos } from "@/lib/photos-serveur";
 import {
@@ -49,6 +50,7 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
       .from("medias")
       .select("id, bucket_path, miniature_path, chantier_id, legende, pris_le, profiles!medias_auteur_id_fkey(nom)")
       .eq("type", "photo")
+      .neq("objet_type", "depense")
       .not("chantier_id", "is", null)
       .is("archived_at", null)
       .order("created_at", { ascending: false })
@@ -123,17 +125,20 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
           {(depenses.data ?? []).length === 0 ? (
             <p className="py-3 text-sm text-muted-foreground">Aucune dépense en attente.</p>
           ) : (
-            (depenses.data ?? []).map((d) => (
-              <Ligne key={d.id} href="/finances">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{d.libelle}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {d.chantiers_vue?.ref ?? d.operations?.ref} · {d.profiles?.nom} · {ilYA(d.created_at)}
+            <ul className="divide-y" data-testid="depenses-a-valider">
+              {(depenses.data ?? []).map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{d.libelle}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {d.chantiers_vue?.ref ?? d.operations?.ref} · {d.profiles?.nom} · {ilYA(d.created_at)}
+                    </span>
                   </span>
-                </span>
-                <span className="chiffres font-semibold">{euros(d.montant_ht)}</span>
-              </Ligne>
-            ))
+                  <span className="chiffres font-semibold">{euros(d.montant_ht)} HT</span>
+                  <DecisionDepense id={d.id} libelle={d.libelle} />
+                </li>
+              ))}
+            </ul>
           )}
         </Bloc>
 

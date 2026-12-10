@@ -426,11 +426,11 @@ insert into public.bibliotheque_prix (lot, designation, unite, cout_unitaire, pr
   ('Peinture', 'Peinture murs et plafonds (2 couches)', 'm²', 14, 28),
   ('Cuisine', 'Pose d''une cuisine équipée', 'ml', 220, 380);
 
-insert into public.devis (id, ref, lead_id, version, date_devis, objet, statut, tva_taux, conditions_paiement, acompte_pct) values
-  ('de000000-0000-4000-8000-000000000001', 'DV-001', '1e000000-0000-4000-8000-000000000006', 1, current_date - 9, 'Remise en état avant revente', 'Envoyé', 10, '30 % à la commande, solde à la réception', 30),
-  ('de000000-0000-4000-8000-000000000002', 'DV-002', '1e000000-0000-4000-8000-000000000007', 1, current_date - 12, 'Aménagement du local commercial', 'Envoyé', 20, '30 % à la commande, 40 % à mi-chantier, solde à la réception', 30),
-  ('de000000-0000-4000-8000-000000000003', 'DV-003', '1e000000-0000-4000-8000-000000000008', 2, current_date - 4, 'Extension et terrasse', 'Envoyé', 10, '30 % à la commande, situations mensuelles', 30),
-  ('de000000-0000-4000-8000-000000000004', 'DV-004', '1e000000-0000-4000-8000-000000000009', 1, current_date - 48, 'Salle de bain et cuisine', 'Accepté', 10, '30 % à la commande, situations, solde à la réception', 30);
+insert into public.devis (id, ref, lead_id, chantier_id, version, date_devis, objet, statut, tva_taux, conditions_paiement, acompte_pct, envoye_le, accepte_le) values
+  ('de000000-0000-4000-8000-000000000001', 'DV-001', '1e000000-0000-4000-8000-000000000006', null, 1, current_date - 9, 'Remise en état avant revente', 'Envoyé', 10, '30 % à la commande, solde à la réception', 30, now() - interval '9 days', null),
+  ('de000000-0000-4000-8000-000000000002', 'DV-002', '1e000000-0000-4000-8000-000000000007', null, 1, current_date - 12, 'Aménagement du local commercial', 'Envoyé', 20, '30 % à la commande, 40 % à mi-chantier, solde à la réception', 30, now() - interval '12 days', null),
+  ('de000000-0000-4000-8000-000000000003', 'DV-003', '1e000000-0000-4000-8000-000000000008', null, 2, current_date - 4, 'Extension et terrasse', 'Envoyé', 10, '30 % à la commande, situations mensuelles', 30, now() - interval '4 days', null),
+  ('de000000-0000-4000-8000-000000000004', 'DV-004', '1e000000-0000-4000-8000-000000000009', 'c4000000-0000-4000-8000-000000000002', 1, current_date - 48, 'Salle de bain et cuisine', 'Accepté', 10, '30 % à la commande, situations, solde à la réception', 30, now() - interval '48 days', now() - interval '45 days');
 
 insert into public.lignes_devis (devis_id, ordre, lot, designation, quantite, unite, prix_unitaire_ht, cout_unitaire) values
   ('de000000-0000-4000-8000-000000000004', 1, 'Démolition', 'Dépose salle de bain et cuisine', 1, 'forfait', 5200, 3600),
@@ -440,7 +440,35 @@ insert into public.lignes_devis (devis_id, ordre, lot, designation, quantite, un
   ('de000000-0000-4000-8000-000000000004', 5, 'Peinture', 'Peintures salle de bain et cuisine', 1, 'forfait', 5500, 4000),
   ('de000000-0000-4000-8000-000000000001', 1, 'Peinture', 'Peinture murs et plafonds (2 couches)', 520, 'm²', 28, 14),
   ('de000000-0000-4000-8000-000000000001', 2, 'Carrelage', 'Pose de carrelage grand format', 180, 'm²', 75, 42),
-  ('de000000-0000-4000-8000-000000000001', 3, 'Électricité', 'Points lumineux et prises', 60, 'u', 110, 60);
+  ('de000000-0000-4000-8000-000000000001', 3, 'Électricité', 'Points lumineux et prises', 60, 'u', 110, 60),
+  ('de000000-0000-4000-8000-000000000002', 1, 'Démolition', 'Curage du local', 1, 'forfait', 4500, 3200),
+  ('de000000-0000-4000-8000-000000000002', 2, 'Plâtrerie', 'Cloisons et faux plafonds', 1, 'forfait', 16000, 12000),
+  ('de000000-0000-4000-8000-000000000002', 3, 'Électricité', 'Mise aux normes du local recevant du public', 1, 'forfait', 18000, 14000),
+  ('de000000-0000-4000-8000-000000000002', 4, 'Peinture', 'Peinture murs et plafonds (2 couches)', 380, 'm²', 28, 14),
+  ('de000000-0000-4000-8000-000000000002', 5, 'Sols', 'Sol PVC à usage commercial', 1, 'forfait', 12860, 12480),
+  ('de000000-0000-4000-8000-000000000003', 1, 'Gros œuvre', 'Fondations et élévation de l''extension', 1, 'forfait', 58000, 43000),
+  ('de000000-0000-4000-8000-000000000003', 2, 'Charpente', 'Charpente et couverture', 1, 'forfait', 26000, 19000),
+  ('de000000-0000-4000-8000-000000000003', 3, 'Menuiseries', 'Baies vitrées aluminium', 3, 'u', 4200, 3200),
+  ('de000000-0000-4000-8000-000000000003', 4, 'Terrasse', 'Terrasse en bois exotique', 45, 'm²', 180, 120),
+  ('de000000-0000-4000-8000-000000000003', 5, 'Électricité', 'Électricité de l''extension', 1, 'forfait', 9300, 6900),
+  ('de000000-0000-4000-8000-000000000003', 6, 'Finitions', 'Plâtrerie et peintures', 1, 'forfait', 25000, 18100);
+
+-- Visite technique de RV-004 (les 23 points sont créés par la base), en partie remplie.
+insert into public.visites_techniques (id, lead_id, date_visite, realisee_par, conclusion, synthese) values
+  ('7a000000-0000-4000-8000-000000000004', '1e000000-0000-4000-8000-000000000004', now() - interval '30 hours',
+   '22222222-2222-4222-8222-222222222222', 'Devis',
+   'Rénovation de la salle de bain et de la cuisine. Électricité à reprendre entièrement ; prévoir un sondage du plancher de la salle de bain.');
+update public.lignes_visite l set reponse = v.reponse, risque = v.risque, action = v.action
+from (values
+  (1, 'Salle de bain complète et cuisine ouverte, finitions milieu de gamme.', null, null),
+  (2, 'Entre 35 et 50 k€, décision du couple sous 15 jours.', null, null),
+  (4, '3e étage sans ascenseur, stationnement difficile.', 'Moyen', 'Prévoir monte-matériaux'),
+  (9, 'Tableau ancien sans différentiel 30 mA.', 'Élevé', 'Reprise complète du tableau et des circuits'),
+  (10, 'Évacuations en fonte, pression correcte.', 'Faible', 'Remplacer les évacuations de la salle de bain'),
+  (12, 'Traces d''humidité sous la baignoire.', 'Moyen', 'Sondage du plancher avant démarrage'),
+  (15, 'Cuisine à déplacer côté fenêtre (3,2 ml).', null, 'Créer les arrivées et l''évacuation')
+) as v(ordre, reponse, risque, action)
+where l.visite_id = '7a000000-0000-4000-8000-000000000004' and l.ordre = v.ordre;
 
 insert into public.relances (objet_type, objet_id, date_prevue, modele, statut, texte, responsable_id) values
   ('devis', 'de000000-0000-4000-8000-000000000001', current_date - 8, 'Relance devis J+1', 'Faite', null, '22222222-2222-4222-8222-222222222222'),

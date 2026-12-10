@@ -21,9 +21,7 @@ const ICONES_ACTIONS: Record<ActionRapide, LucideIcon> = {
 };
 
 // Chaque action rapide arrive avec sa phase de construction (CLAUDE.md §10).
-const PHASE: Partial<Record<ActionRapide, string>> = {
-  depense: "phase 4 (finances)",
-};
+const PHASE: Partial<Record<ActionRapide, string>> = {};
 
 /** Actions liées au chantier choisi : elles ouvrent le formulaire sur sa fiche. */
 const SUR_CHANTIER: Partial<Record<ActionRapide, string>> = {

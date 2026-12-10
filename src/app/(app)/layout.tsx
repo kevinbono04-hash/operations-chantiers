@@ -1,6 +1,7 @@
 import { BarreLaterale } from "@/components/coque/barre-laterale";
 import { BarreOnglets } from "@/components/coque/barre-onglets";
 import { Entete } from "@/components/coque/entete";
+import { EcouteDepenses } from "@/components/finances/ecoute-depenses";
 import { FournisseurPhotos } from "@/components/photos/fournisseur-photos";
 import { ciblesPhoto } from "@/lib/cibles-photo";
 import { actionsRapidesPour, LIBELLES_ROLES, menuPour, ongletsPour } from "@/lib/roles";
@@ -22,6 +23,7 @@ export default async function LayoutApplication({ children }: LayoutProps<"/">) 
         </main>
       </div>
       <BarreOnglets onglets={ongletsPour(profil.role)} actions={actions} />
+      {actions.includes("depense") && <EcouteDepenses profilId={profil.id} direction={profil.role === "direction"} />}
     </div>
     </FournisseurPhotos>
   );

@@ -1,23 +1,29 @@
-import { AlertTriangle, Camera, CheckCircle2, HardHat, ListChecks, MapPin, NotebookPen, TriangleAlert } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, HardHat, ListChecks, MapPin, NotebookPen, Paperclip, Plus, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { EtatVide } from "@/components/commun/etat-vide";
-import { Pastille, TON_STATUT_CHANTIER } from "@/components/commun/pastille";
+import { Pastille, TON_DEVIS, TON_FACTURE, TON_STATUT_CHANTIER, TON_VALIDATION } from "@/components/commun/pastille";
+import { DecisionDepense } from "@/components/finances/decision-depense";
+import { type ChantierFacturable, Encaisser, NouvelleFacture } from "@/components/finances/factures";
+import { CreerDevis } from "@/components/renovation/creer-devis";
+import { Button } from "@/components/ui/button";
 import { NouvelleNote, NouveauProbleme, StatutProbleme } from "@/components/chantiers/formulaires";
 import { Galerie, type PhotoChantier } from "@/components/chantiers/galerie";
 import { KanbanTaches, type TacheChantier } from "@/components/chantiers/kanban-taches";
 import { Planning } from "@/components/chantiers/planning";
+import { PlanReserves, type Repere } from "@/components/chantiers/plan-reserves";
 import { CiblePhotoPage } from "@/components/chantiers/cible-photo-page";
 import { StatutChantier } from "@/components/chantiers/statut-chantier";
 import { lienItineraire } from "@/components/tableaux/execution";
 import { Card } from "@/components/ui/card";
 import { avertissementSimultanes, lireChecklist } from "@/lib/chantiers";
 import { consommationBudgetPct } from "@/lib/calculs/chantier";
+import { factureEnRetard, resteAEncaisser, type StatutFacture } from "@/lib/calculs/finances";
 import { construireFil } from "@/lib/fil-chantier";
-import { date, dateHeure, euros, ilYA, pourcent } from "@/lib/format";
+import { aujourdhuiParis, date, dateHeure, euros, ilYA, pourcent } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
@@ -34,6 +40,7 @@ const ONGLETS = [
   { valeur: "photos", libelle: "Photos" },
   { valeur: "journal", libelle: "Journal" },
   { valeur: "problemes", libelle: "Problèmes" },
+  { valeur: "finances", libelle: "Finances" },
   { valeur: "fil", libelle: "Fil d'activité" },
 ] as const;
 type Onglet = (typeof ONGLETS)[number]["valeur"];
@@ -49,7 +56,10 @@ export default async function PageChantier({ params, searchParams }: PageProps<"
   const { supabase, profil } = await exigerAcces("/chantiers");
   const ref = decodeURIComponent((await params).ref).toUpperCase();
   const sp = await searchParams;
-  const onglet: Onglet = ONGLETS.some((o) => o.valeur === sp.onglet) ? (sp.onglet as Onglet) : "apercu";
+  // Les finances du chantier : direction et conducteurs de travaux (ceux qui voient les coûts).
+  const voitFinances = profil.role === "direction" || profil.role === "execution";
+  const onglets = ONGLETS.filter((o) => o.valeur !== "finances" || voitFinances);
+  const onglet: Onglet = onglets.some((o) => o.valeur === sp.onglet) ? (sp.onglet as Onglet) : "apercu";
   const ajout = sp.ajout === "1";
 
   const { data: ch } = await supabase.from("chantiers_vue").select("*").eq("ref", ref).is("archived_at", null).maybeSingle();
@@ -63,7 +73,8 @@ export default async function PageChantier({ params, searchParams }: PageProps<"
   const [lotsR, nbTaches, nbPhotos, responsable] = await Promise.all([
     supabase.from("lots_vue").select("id, nom, ordre, budget, depense_ht, avancement_reel").eq("chantier_id", id).is("archived_at", null).order("ordre"),
     supabase.from("taches").select("*", { count: "exact", head: true }).eq("chantier_id", id).is("archived_at", null),
-    supabase.from("medias").select("*", { count: "exact", head: true }).eq("chantier_id", id).eq("type", "photo").is("archived_at", null),
+    supabase.from("medias").select("*", { count: "exact", head: true }).eq("chantier_id", id).eq("type", "photo")
+      .neq("objet_type", "depense").is("archived_at", null),
     ch.responsable_id ? supabase.from("profiles").select("nom").eq("id", ch.responsable_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const lots = (lotsR.data ?? []).filter((l): l is typeof l & { id: string; nom: string } => !!l.id && !!l.nom);
@@ -120,7 +131,7 @@ export default async function PageChantier({ params, searchParams }: PageProps<"
 
       <nav aria-label="Rubriques du chantier" className="relative -mx-4 mb-5 overflow-x-auto border-b px-4 lg:mx-0 lg:px-0">
         <ul className="flex min-w-max gap-1">
-          {ONGLETS.map((o) => (
+          {onglets.map((o) => (
             <li key={o.valeur}>
               <Link
                 href={`/chantiers/${ch.ref}${o.valeur === "apercu" ? "" : `?onglet=${o.valeur}`}`}
@@ -152,6 +163,7 @@ export default async function PageChantier({ params, searchParams }: PageProps<"
       {onglet === "photos" && <SectionPhotos ctx={ctx} id={id} chantierRef={ch.ref ?? ""} lots={lots} terrain={terrain} />}
       {onglet === "journal" && <SectionJournal ctx={ctx} id={id} terrain={terrain} ouvrir={ajout} />}
       {onglet === "problemes" && <SectionProblemes ctx={ctx} id={id} terrain={terrain} ouvrir={ajout} />}
+      {onglet === "finances" && <SectionFinances ctx={ctx} id={id} ch={ch} />}
       {onglet === "fil" && <SectionFil ctx={ctx} id={id} chantierRef={ch.ref ?? ""} />}
     </>
   );
@@ -188,6 +200,7 @@ async function SectionApercu({
       .select("id, miniature_path, bucket_path, legende")
       .eq("chantier_id", id)
       .eq("type", "photo")
+      .neq("objet_type", "depense")
       .is("archived_at", null)
       .order("pris_le", { ascending: false })
       .limit(4),
@@ -328,6 +341,191 @@ async function SectionApercu({
 }
 
 // ---------------------------------------------------------------------------
+// Finances : dépenses (tous ceux qui voient les coûts), devis, avenants et factures (direction)
+// ---------------------------------------------------------------------------
+async function SectionFinances({ ctx: { supabase, direction }, id, ch }: { ctx: Ctx; id: string; ch: LigneChantier }) {
+  const aujourdhui = aujourdhuiParis();
+  const [depenses, devis, factures, p] = await Promise.all([
+    supabase
+      .from("depenses")
+      .select("id, libelle, montant_ht, statut, validation_statut, motif_refus, date_depense, justificatif_media_id, lots(nom), profiles!depenses_proposee_par_fkey(nom)")
+      .eq("chantier_id", id)
+      .is("archived_at", null)
+      .order("date_depense", { ascending: false })
+      .order("created_at", { ascending: false }),
+    direction
+      ? supabase
+          .from("devis_vue")
+          .select("id, ref, type, version, statut, objet, total_ht, marge_pct, tva_taux, acompte_pct, date_devis")
+          .eq("chantier_id", id)
+          .is("archived_at", null)
+          .order("type")
+          .order("ref")
+      : Promise.resolve({ data: [] }),
+    direction
+      ? supabase
+          .from("factures")
+          .select("id, ref, type, montant_ht, montant_ttc, emise_le, echeance, statut, encaissements(montant, archived_at)")
+          .eq("chantier_id", id)
+          .is("archived_at", null)
+          .order("emise_le", { ascending: false })
+      : Promise.resolve({ data: [] }),
+    lireParametres(),
+  ]);
+  const listeDepenses = depenses.data ?? [];
+  const listeDevis = devis.data ?? [];
+  const initial = listeDevis.find((d) => d.type === "Devis" && d.statut === "Accepté");
+  const facturable: ChantierFacturable = {
+    id,
+    ref: ch.ref ?? "",
+    nom: ch.nom ?? "",
+    devisHt: ch.devis_ht,
+    tvaPct: initial?.tva_taux ?? null,
+    acomptePct: initial?.acompte_pct ?? null,
+  };
+
+  return (
+    <div className="space-y-5">
+      <section aria-label="Chiffres du chantier" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <CarteChiffre libelle="Budget (HT)" valeur={euros(ch.budget)} />
+        <CarteChiffre libelle="Dépensé et engagé (HT)" valeur={euros((ch.depense_ht ?? 0) + (ch.engage_ht ?? 0))} />
+        {direction ? (
+          <>
+            <CarteChiffre libelle="Facturé (TTC)" valeur={euros(ch.facture_ttc)} detail={ch.devis_ht !== null ? `Devis ${euros(ch.devis_ht)} HT` : undefined} />
+            <CarteChiffre
+              libelle="Reste à encaisser"
+              valeur={euros(ch.reste_a_encaisser)}
+              detail={`${euros(ch.encaisse)} encaissés`}
+              ton={(ch.reste_a_encaisser ?? 0) > 0 ? "alerte" : undefined}
+            />
+          </>
+        ) : (
+          <CarteChiffre libelle="Reste au budget" valeur={euros(ch.reste_budget)} ton={ch.reste_budget !== null && ch.reste_budget < 0 ? "danger" : undefined} />
+        )}
+      </section>
+
+      <Card className="gap-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Dépenses</h2>
+          <Button asChild variant="outline" className="h-11 gap-2 lg:h-9">
+            <Link href={`/depenses/nouvelle?chantier=${id}`}>
+              <Plus className="size-4" aria-hidden="true" /> Nouvelle dépense
+            </Link>
+          </Button>
+        </div>
+        {listeDepenses.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Aucune dépense sur ce chantier.</p>
+        ) : (
+          <ul className="divide-y text-sm" aria-label="Dépenses du chantier">
+            {listeDepenses.map((d) => (
+              <li key={d.id} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <span className="truncate">{d.libelle}</span>
+                    {d.justificatif_media_id && <Paperclip className="size-3.5 shrink-0 text-muted-foreground" aria-label="Justificatif joint" />}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {[d.lots?.nom, date(d.date_depense), d.statut === "Payé" ? "payée" : "engagée", d.profiles?.nom].filter(Boolean).join(" · ")}
+                  </span>
+                  {d.validation_statut === "Refusée" && d.motif_refus && <span className="mt-0.5 block text-xs text-destructive">Motif : {d.motif_refus}</span>}
+                </span>
+                <span className="flex flex-col items-end gap-1">
+                  <span className="chiffres font-semibold">{euros(d.montant_ht, true)} HT</span>
+                  {d.validation_statut !== "Non requise" && <Pastille ton={TON_VALIDATION[d.validation_statut]}>{d.validation_statut}</Pastille>}
+                </span>
+                {direction && d.validation_statut === "En attente" && (
+                  <div className="w-full sm:w-auto">
+                    <DecisionDepense id={d.id} libelle={d.libelle} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      {direction && (
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+          <Card className="gap-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold">Devis et avenants</h2>
+              <CreerDevis chantierId={id} libelle="Nouvel avenant" />
+            </div>
+            {listeDevis.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Aucun devis rattaché à ce chantier.</p>
+            ) : (
+              <ul className="divide-y text-sm" aria-label="Devis et avenants">
+                {listeDevis.map((d) => (
+                  <li key={d.id} className="flex min-h-12 items-center gap-3 py-2">
+                    <span className="min-w-0 flex-1">
+                      <Link href={`/renovation/devis/${d.ref}`} className="font-medium text-primary hover:underline">
+                        {d.ref}
+                      </Link>{" "}
+                      <span className="text-muted-foreground">· {d.type === "Avenant" ? (d.objet ?? "Avenant") : "Devis initial"}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {date(d.date_devis)} · marge {pourcent(d.marge_pct, 0)}
+                      </span>
+                    </span>
+                    <span className="flex flex-col items-end gap-1">
+                      <span className="chiffres font-semibold">{euros(d.total_ht)} HT</span>
+                      <Pastille ton={TON_DEVIS[d.statut ?? ""]}>{d.statut}</Pastille>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card className="gap-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold">Factures</h2>
+              {ch.statut !== "Terminé" && (
+                <NouvelleFacture chantiers={[facturable]} aujourdhui={aujourdhui} tvaDefaut={p.valeur("tva_taux") ?? 20} acompteDefaut={p.valeur("acompte_min") ?? 30} />
+              )}
+            </div>
+            {(factures.data ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">Aucune facture émise.</p>
+            ) : (
+              <ul className="divide-y text-sm" aria-label="Factures du chantier">
+                {(factures.data ?? []).map((f) => {
+                  const encaisse = f.encaissements.filter((e) => !e.archived_at).reduce((t, e) => t + e.montant, 0);
+                  const reste = resteAEncaisser(f.montant_ttc, encaisse);
+                  const enRetard = factureEnRetard(f.echeance, f.statut as StatutFacture, aujourdhui);
+                  return (
+                    <li key={f.id} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 py-2">
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium">{f.ref}</span> <span className="text-muted-foreground">· {f.type}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          Émise le {date(f.emise_le)}
+                          {f.echeance && ` · échéance ${date(f.echeance)}`}
+                        </span>
+                      </span>
+                      <span className="flex flex-col items-end gap-1">
+                        <span className="chiffres font-semibold">{euros(f.montant_ttc, true)} TTC</span>
+                        <span className="flex gap-1">
+                          {enRetard && <Pastille ton="danger">En retard</Pastille>}
+                          <Pastille ton={TON_FACTURE[f.statut]}>{f.statut}</Pastille>
+                        </span>
+                      </span>
+                      {reste > 0 && f.statut !== "Annulée" && (
+                        <div className="w-full sm:w-auto">
+                          <Encaisser factureId={f.id} reference={f.ref ?? ""} reste={reste} aujourdhui={aujourdhui} />
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+// ---------------------------------------------------------------------------
 // Planning et tâches
 // ---------------------------------------------------------------------------
 async function lireTaches(supabase: Client, chantierId: string) {
@@ -394,6 +592,7 @@ async function SectionPhotos({ ctx: { supabase, direction, profil }, id, chantie
     .select("id, bucket_path, miniature_path, annotation_path, legende, zone, etiquette, lot_id, pris_le, auteur_id, profiles!medias_auteur_id_fkey(nom)")
     .eq("chantier_id", id)
     .eq("type", "photo")
+      .neq("objet_type", "depense")
     .is("archived_at", null)
     .order("pris_le", { ascending: false });
   const medias = data ?? [];
@@ -450,21 +649,38 @@ async function SectionJournal({ ctx: { supabase }, id, terrain, ouvrir }: { ctx:
 }
 
 async function SectionProblemes({ ctx: { supabase }, id, terrain, ouvrir }: { ctx: Ctx; id: string; terrain: boolean; ouvrir: boolean }) {
-  const [pbs, taches] = await Promise.all([
+  const [pbs, taches, plans] = await Promise.all([
     supabase
       .from("problemes")
-      .select("id, titre, description, gravite, statut, zone, est_reserve, created_at, resolu_le, tache_id, profiles!problemes_created_by_fkey(nom)")
+      .select("id, titre, description, gravite, statut, zone, est_reserve, created_at, resolu_le, tache_id, plan_media_id, plan_x, plan_y, profiles!problemes_created_by_fkey(nom)")
       .eq("chantier_id", id)
       .is("archived_at", null)
       .order("statut")
       .order("created_at", { ascending: false }),
     supabase.from("taches").select("id, titre").eq("chantier_id", id).is("archived_at", null).order("ordre"),
+    supabase.from("medias").select("id, bucket_path").eq("chantier_id", id).eq("type", "plan").is("archived_at", null).order("created_at", { ascending: false }).limit(1),
   ]);
   const liste = pbs.data ?? [];
   const titres = new Map((taches.data ?? []).map((t) => [t.id, t.titre]));
+  const planMedia = plans.data?.[0] ?? null;
+  const urlPlan = planMedia ? ((await liensPhotos(supabase, [planMedia.bucket_path])).get(planMedia.bucket_path) ?? null) : null;
+  // Les repères du plan courant, numérotés dans l'ordre de la liste.
+  const reperes: Repere[] = liste
+    .filter((p) => planMedia && p.plan_media_id === planMedia.id && p.plan_x !== null && p.plan_y !== null)
+    .map((p, i) => ({
+      id: p.id,
+      numero: i + 1,
+      titre: p.titre,
+      x: p.plan_x ?? 0,
+      y: p.plan_y ?? 0,
+      resolu: p.statut === "Résolu",
+      grave: p.gravite === "Haute" || p.gravite === "Bloquante",
+    }));
+  const numeros = new Map(reperes.map((r) => [r.id, r.numero]));
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <section aria-label="Problèmes et réserves" className="space-y-3">
+        <PlanReserves chantierId={id} plan={urlPlan} reperes={reperes} peutModifier={terrain} />
         {liste.length === 0 ? (
           <EtatVide Icone={TriangleAlert} titre="Aucun problème" description="Rien à signaler sur ce chantier." />
         ) : (
@@ -472,7 +688,14 @@ async function SectionProblemes({ ctx: { supabase }, id, terrain, ouvrir }: { ct
             <Card key={p.id} className={cn("gap-2 p-4", p.statut === "Résolu" && "opacity-70")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-medium">{p.titre}</p>
+                  <p className="font-medium">
+                    {numeros.has(p.id) && (
+                      <span className="chiffres mr-1.5 inline-flex size-5 items-center justify-center rounded-full bg-muted text-xs" title="Repère sur le plan">
+                        {numeros.get(p.id)}
+                      </span>
+                    )}
+                    {p.titre}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {p.profiles?.nom ?? "—"} · {dateHeure(p.created_at)}
                     {p.zone && ` · ${p.zone}`}
@@ -495,7 +718,9 @@ async function SectionProblemes({ ctx: { supabase }, id, terrain, ouvrir }: { ct
           ))
         )}
       </section>
-      {terrain && <NouveauProbleme chantierId={id} taches={taches.data ?? []} ouvert={ouvrir} />}
+      {terrain && (
+        <NouveauProbleme chantierId={id} taches={taches.data ?? []} ouvert={ouvrir} plan={planMedia && urlPlan ? { id: planMedia.id, url: urlPlan } : null} />
+      )}
     </div>
   );
 }
@@ -518,6 +743,7 @@ async function SectionFil({ ctx: { supabase }, id, chantierRef }: { ctx: Ctx; id
       .select("id, pris_le, miniature_path, bucket_path, legende, profiles!medias_auteur_id_fkey(nom)")
       .eq("chantier_id", id)
       .eq("type", "photo")
+      .neq("objet_type", "depense")
       .is("archived_at", null),
   ]);
   const fil = construireFil({

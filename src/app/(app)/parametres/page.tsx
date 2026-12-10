@@ -5,6 +5,7 @@ import { EtatVide } from "@/components/commun/etat-vide";
 import { ModeleEditable } from "@/components/parametres/modeles";
 import { RegleEditable } from "@/components/parametres/regle";
 import { FormulaireInvitation, LigneMembre } from "@/components/parametres/utilisateurs";
+import { BibliothequePrix } from "@/components/parametres/bibliotheque-prix";
 import { LotsTypes } from "@/components/parametres/lots-types";
 import { FormulaireVille } from "@/components/parametres/villes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,13 +19,15 @@ const CATEGORIES = ["Immobilier", "Rénovation", "Chantiers", "Finances", "Sous-
 
 export default async function PageParametres() {
   const { supabase, profil } = await exigerAcces("/parametres");
-  const [parametres, membres, villes, modeles, lotsTypes] = await Promise.all([
+  const [parametres, membres, villes, modeles, lotsTypes, biblio] = await Promise.all([
     supabase.from("parametres").select("cle, valeur, unite, description, categorie, ordre").order("ordre"),
     supabase.from("profiles").select("id, nom, email, role, actif").is("archived_at", null).order("nom"),
     supabase.from("villes").select("id, nom, secteur").is("archived_at", null).order("ordre"),
     supabase.from("modeles_messages").select("id, code, nom, canal, texte").is("archived_at", null).order("canal").order("nom"),
     supabase.from("lots_types").select("id, nom").is("archived_at", null).order("ordre"),
+    supabase.from("bibliotheque_prix").select("id, lot, designation, unite, cout_unitaire, prix_vente_ht").is("archived_at", null).order("lot").order("designation"),
   ]);
+  const margeMin = (parametres.data ?? []).find((p) => p.cle === "reno_marge_min")?.valeur ?? null;
   const secteurs = [...new Set((villes.data ?? []).map((v) => v.secteur))];
 
   return (
@@ -36,6 +39,7 @@ export default async function PageParametres() {
           <TabsTrigger value="equipe">Équipe</TabsTrigger>
           <TabsTrigger value="villes">Villes</TabsTrigger>
           <TabsTrigger value="lots">Lots types</TabsTrigger>
+          <TabsTrigger value="prix">Prix</TabsTrigger>
           <TabsTrigger value="modeles">Modèles</TabsTrigger>
           <TabsTrigger value="stockage">Stockage</TabsTrigger>
         </TabsList>
@@ -95,6 +99,21 @@ export default async function PageParametres() {
             </CardHeader>
             <CardContent className="px-4">
               <LotsTypes lots={lotsTypes.data ?? []} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="prix" className="space-y-4">
+          <Card className="gap-3 py-4">
+            <CardHeader className="px-4">
+              <CardTitle className="text-sm">Bibliothèque de prix</CardTitle>
+              <CardDescription>Repris en un geste dans les devis de rénovation, avec le coût pour calculer la marge.</CardDescription>
+            </CardHeader>
+            <CardContent className="px-4">
+              <BibliothequePrix
+                margeMin={margeMin === null ? null : Number(margeMin)}
+                prix={(biblio.data ?? []).map((b) => ({ id: b.id, lot: b.lot, designation: b.designation, unite: b.unite, cout: b.cout_unitaire, prix: b.prix_vente_ht }))}
+              />
             </CardContent>
           </Card>
         </TabsContent>

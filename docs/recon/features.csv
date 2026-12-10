@@ -41,19 +41,19 @@ Galerie filtrable + comparateur avant / après,chantiers,should,yes,yes,source: 
 Fil d'activité unique du chantier,chantiers,must,yes,yes,source: Réa ; livré en phase 3
 Journal de chantier,chantiers,must,yes,yes,source: nous ; livré en phase 3
 Problèmes et réserves,chantiers,must,yes,yes,source: Réa + nous ; livré en phase 3
-Repère sur plan pour une réserve,chantiers,could,yes,no,source: Réa ; phase 4
+Repère sur plan pour une réserve,chantiers,could,yes,yes,source: Réa ; livré en phase 4
 Avancement prévu / réel / retard,chantiers,must,yes,yes,"source: nous ; livré en phase 3 (fiche, liste, tableau de bord)"
-Pipeline des leads + marge pondérée,renovation,must,yes,no,source: nous ; phase 4
+Pipeline des leads + marge pondérée,renovation,must,yes,yes,source: nous ; livré en phase 4
 Budget estimé en fourchette,renovation,could,yes,no,source: Réa ; phase 4
-Visite technique 23 points mobile,renovation,must,yes,no,source: nous ; phase 4
-Éditeur de devis 2 colonnes + marge en direct,renovation,must,yes,no,source: Réa ; phase 4
-Bibliothèque de prix,renovation,must,yes,no,source: Réa ; phase 4
-Devis PDF à notre en-tête,renovation,must,yes,no,source: Réa ; phase 4
-Lead Signé crée le chantier,renovation,must,yes,no,source: nous ; phase 4
-Avenants,renovation,could,yes,no,source: Réa ; phase 4
-Dépenses proposées par tous les rôles + validation unique au-dessus du seuil,finances,must,yes,no,source: nous ; Q6 validée ; D-014 ; phase 4
-Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,partial,source: Q6 ; socle en phase 1 ; mur de photos en direct en phase 3 ; dépenses en phase 4
-Factures acompte / situation / solde + encaissements,finances,must,yes,no,source: Réa ; phase 4
+Visite technique 23 points mobile,renovation,must,yes,yes,source: nous ; livré en phase 4
+Éditeur de devis 2 colonnes + marge en direct,renovation,must,yes,yes,source: Réa ; livré en phase 4
+Bibliothèque de prix,renovation,must,yes,yes,source: Réa ; livré en phase 4
+Devis PDF à notre en-tête,renovation,must,yes,yes,source: Réa ; livré en phase 4
+Lead Signé crée le chantier,renovation,must,yes,yes,source: nous ; livré en phase 4
+Avenants,renovation,could,yes,yes,source: Réa ; livré en phase 4
+Dépenses proposées par tous les rôles + validation unique au-dessus du seuil,finances,must,yes,yes,source: nous ; Q6 validée ; D-014 ; livré en phase 4
+Mises à jour en temps réel entre écrans (Supabase Realtime),socle,must,yes,yes,source: Q6 ; socle en phase 1 ; mur de photos en direct en phase 3 ; dépenses à valider en direct en phase 4
+Factures acompte / situation / solde + encaissements,finances,must,yes,yes,source: Réa ; livré en phase 4
 Blocage du démarrage sans acompte,finances,must,yes,yes,"source: nous ; livré en phase 3 avec le statut du chantier (garde en base, démarrage forcé par la direction — D-049)"
 Sous-traitants notés + alerte assurance,pilotage,must,yes,no,source: nous ; phase 4
 Tableaux de bord par rôle,pilotage,must,yes,no,source: nous ; phase 5

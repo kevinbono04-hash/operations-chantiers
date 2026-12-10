@@ -88,6 +88,8 @@ export function ongletsPour(role: Role) {
 export function peutAcceder(role: Role, chemin: string): boolean {
   if (chemin === "/" || chemin.startsWith("/moi")) return true;
   if (role === "sous_traitant" && chemin.startsWith("/sous-traitants/moi")) return true;
+  // Dépenses proposées : hors menu, ouvertes par « + » puis « Dépense ».
+  if (chemin === "/depenses" || chemin.startsWith("/depenses/")) return ACTIONS_RAPIDES.depense.roles.includes(role);
   const entree = MENU.filter((e) => e.href !== "/").find(
     (e) => chemin === e.href || chemin.startsWith(`${e.href}/`),
   );
@@ -104,7 +106,12 @@ export const ACTIONS_RAPIDES: Record<
   photo: { libelle: "Photo", description: "Prendre une photo de chantier", roles: ["direction", "execution", "sous_traitant"] },
   note: { libelle: "Note", description: "Écrire dans le journal de chantier", roles: ["direction", "execution"] },
   probleme: { libelle: "Problème", description: "Signaler un problème ou une réserve", roles: ["direction", "execution"] },
-  depense: { libelle: "Dépense", description: "Proposer une dépense", roles: ["direction", "developpement", "execution"] },
+  depense: {
+    libelle: "Dépense",
+    description: "Proposer une dépense",
+    roles: ["direction", "developpement", "execution"],
+    lien: "/depenses/nouvelle",
+  },
   contact: {
     libelle: "Contact",
     description: "Créer un contact ou une agence",

@@ -1,4 +1,4 @@
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight, LogOut, Receipt } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { seDeconnecter } from "@/app/actions/auth";
@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initiales } from "@/lib/format";
-import { LIBELLES_ROLES, menuPour } from "@/lib/roles";
+import { LIBELLES_ROLES, menuPour, peutAcceder } from "@/lib/roles";
 import { exigerProfil } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Moi" };
@@ -45,6 +45,16 @@ export default async function PageMoi() {
           })}
         </nav>
       </Card>
+
+      {peutAcceder(profil.role, "/depenses") && (
+        <Card className="gap-0 py-1">
+          <Link href="/depenses" className="flex min-h-12 items-center gap-3 px-4 text-sm">
+            <Receipt className="size-4.5 text-muted-foreground" aria-hidden="true" />
+            <span className="flex-1">Mes dépenses</span>
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+          </Link>
+        </Card>
+      )}
 
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
