@@ -1,6 +1,6 @@
 # Reprendre le travail dans une nouvelle session
 
-À lire en premier par Claude au début d'une session (avec CLAUDE.md et docs/decisions.md).
+À lire en premier par Claude au début d'une session (avec CLAUDE.md, docs/decisions.md et docs/phase7.md).
 
 ## Démarrer en local
 ```bash
@@ -29,3 +29,8 @@ npm run dev                 # http://localhost:3000, comptes fictifs *@example.c
 - Commits en français sur `main`, poussés après validation des tests.
 - Ne jamais supprimer de lignes de `journal_activite` en ligne.
 - Offre gratuite Supabase : emails par défaut non modifiables (voir D-068).
+
+## Phase 7 en cours (groupe et associés)
+- Plan : `docs/phase7.md` (étapes 7a à 7g). Questionnaire de démarrage, rempli par les associés : https://claude.ai/artifact/X7tNXna79Lp9xryq6qk4nr
+- Sites de l'associé dont on reprend les catégories : https://gestion-chantiers-cargnoni-2026.goldenmandrill17.chatgpt.site et https://pilotage-immobilier-cargnoni-2026.goldenmandrill17.chatgpt.site
+- L'environnement cloud « operations-chantiers » autorise ces deux sites. Pour déployer, il faudra peut-être y ajouter les adresses de Supabase et de Cloudflare.

@@ -480,3 +480,26 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 ### D-068 : liens des emails par défaut (correctif)
 - **Constat** : le projet Supabase gratuit n'autorise pas à modifier les emails (il faudrait un service d'envoi d'emails à soi). Les liens d'invitation passent alors la session après le « # » de l'adresse, que le serveur ne voit pas : sur un téléphone déjà connecté avec un autre compte, la page « Choisissez votre mot de passe » affichait l'ancien compte.
 - **Correctif** : la page installe elle-même la session du lien, en remplaçant celle déjà ouverte, puis se recharge ; un lien « mot de passe oublié » (`?code=`) est vérifié côté serveur ; un lien expiré renvoie vers la connexion avec un message. Les modèles français de `supabase/templates/` restent utilisés en local et le seront en ligne si un service d'envoi d'emails est branché.
+
+## Phase 7
+
+### D-069 : une seule validation des dépenses (validée le 10/12/2026)
+- Les sites de l'associé prévoient une double validation (finance et opérationnel) au-dessus de 1 500 € HT. On garde **une seule** validation (D-014). La personne qui valide sera désignée dans le questionnaire de démarrage (D-075).
+
+### D-070 : les sociétés du groupe (validée le 10/12/2026)
+- AM INVEST, Cargnoni Immobilier, la société de rénovation et le Club des marchands de biens. Chaque opération, chantier, dépense, facture et financement appartient à l'une d'elles ; les comptes ne se compensent jamais entre sociétés.
+
+### D-071 : zone d'activité non bloquante (par défaut)
+- La question de la zone n'est pas prioritaire. La liste des villes reste une aide à la saisie, et n'importe quelle ville (Valbonne, Nice…) peut être ajoutée à la volée.
+
+### D-072 : simplifier et ajouter en même temps (validée en principe le 10/12/2026)
+- On simplifie l'application **et** on ajoute les sections des deux sites de l'associé (groupe, argent, partenaires, décisions, équipe, modèles, SPV, Club), en visant une interface agréable et intuitive. Le plan détaillé est dans `docs/phase7.md`.
+
+### D-073 : 6 étapes pour les opérations (par défaut, à confirmer dans le questionnaire)
+- Opportunité → Analyse → Financement → Travaux → Commercialisation → Clôturée, plus « Abandonnée ». Les 12 statuts actuels deviennent des jalons à cocher. La correspondance est donnée dans `docs/phase7.md`. Le chantier interne est créé quand le jalon « Acte signé » est coché.
+
+### D-074 : les vraies données restent hors du dépôt (par défaut)
+- Les montants, les noms et les coordonnées réels sont saisis directement dans l'application en ligne, jamais dans le code ni dans `supabase/seed.sql`, qui garde des données inventées.
+
+### D-075 : questionnaire de démarrage (par défaut)
+- Un document à remplir à plusieurs rassemble les sociétés, les personnes et leurs droits, les opérations, les chantiers, la trésorerie, les financements, les partenaires, les décisions, le Club et les SPV, les règles et les mentions légales. Les valeurs connues sont pré-remplies depuis les sites de l'associé. Lien : https://claude.ai/artifact/X7tNXna79Lp9xryq6qk4nr
