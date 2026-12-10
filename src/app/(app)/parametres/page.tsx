@@ -6,6 +6,7 @@ import { RegleEditable } from "@/components/parametres/regle";
 import { FormulaireInvitation, LigneMembre } from "@/components/parametres/utilisateurs";
 import { BibliothequePrix } from "@/components/parametres/bibliotheque-prix";
 import { LotsTypes } from "@/components/parametres/lots-types";
+import { EditeurEcheancierType } from "@/components/chantiers/echeancier";
 import { FormulaireVille } from "@/components/parametres/villes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ const EXPORTS: [string, string][] = [
 export default async function PageParametres({ searchParams }: PageProps<"/parametres">) {
   const onglet = (await searchParams).onglet;
   const { supabase, profil } = await exigerAcces("/parametres");
-  const [parametres, membres, villes, modeles, lotsTypes, biblio, stockage] = await Promise.all([
+  const [parametres, membres, villes, modeles, lotsTypes, biblio, stockage, echeancier] = await Promise.all([
     supabase.from("parametres").select("cle, valeur, unite, description, categorie, ordre").order("ordre"),
     supabase.from("profiles").select("id, nom, email, role, actif").is("archived_at", null).order("nom"),
     supabase.from("villes").select("id, nom, secteur").is("archived_at", null).order("ordre"),
@@ -40,6 +41,7 @@ export default async function PageParametres({ searchParams }: PageProps<"/param
     supabase.from("lots_types").select("id, nom").is("archived_at", null).order("ordre"),
     supabase.from("bibliotheque_prix").select("id, lot, designation, unite, cout_unitaire, prix_vente_ht").is("archived_at", null).order("lot").order("designation"),
     supabase.rpc("stockage_utilisation").maybeSingle(),
+    supabase.from("echeancier_type").select("id, libelle, moment, type_facture, pct").is("archived_at", null).order("ordre"),
   ]);
   const seuilStockage = (parametres.data ?? []).find((p) => p.cle === "stockage_alerte_pct")?.valeur ?? 80;
   const usage = stockage.data;
@@ -116,6 +118,15 @@ export default async function PageParametres({ searchParams }: PageProps<"/param
             </CardHeader>
             <CardContent className="px-4">
               <LotsTypes lots={lotsTypes.data ?? []} />
+            </CardContent>
+          </Card>
+          <Card className="gap-3 py-4">
+            <CardHeader className="px-4">
+              <CardTitle className="text-sm">Échéancier de facturation type</CardTitle>
+              <CardDescription>Les tranches proposées pour préparer les factures d&apos;un chantier signé, en % du devis HT.</CardDescription>
+            </CardHeader>
+            <CardContent className="px-4">
+              <EditeurEcheancierType tranches={echeancier.data ?? []} />
             </CardContent>
           </Card>
         </TabsContent>

@@ -549,3 +549,18 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 
 ### D-090 : la société suit le dossier, même invisible pour la personne qui écrit
 - Le remplissage automatique de la société (financements, mouvements, engagements, décisions) lit la société de l'opération ou du chantier avec les droits du système : le développement, qui ne voit pas tous les chantiers, obtient quand même la bonne société.
+
+### D-091 : provision pour imprévus (par défaut 5 %)
+- Paramètre `provision_imprevus_pct` (Chantiers). Dans un devis, elle s'ajoute au coût interne pour calculer le **prix conseillé** et la « marge après imprévus ». Sur un chantier, elle est réservée sur le budget : « Reste au budget » affiche aussi le reste une fois les imprévus mis de côté.
+- La marge enregistrée du devis, l'alerte sous `reno_marge_min` et la confirmation à l'envoi restent calculées sur la marge brute (sans imprévus), comme avant : les tableaux de bord ne changent pas.
+
+### D-092 : prix conseillé dans l'éditeur de devis
+- Prix conseillé = (coût interne + imprévus) / (1 − `reno_marge_min`). L'écart avec le total HT est affiché. « Appliquer le prix conseillé » multiplie tous les prix unitaires par le même coefficient (les écarts entre lignes sont gardés) ; sans prix de départ, chaque ligne prend le prix de la marge visée sur son coût, imprévus compris.
+
+### D-093 : échéancier de facturation type
+- Quatre tranches par défaut, réglables dans Paramètres (total de 100 %) : acompte à la signature 30 %, démarrage 20 %, avancement à mi-chantier 30 %, réception 20 % (solde). Sur un chantier sans facture et avec un devis HT, « Préparer l'échéancier » crée les factures en **brouillon**, datées selon les dates du chantier (jamais dans le passé), à la TVA du devis accepté. La dernière tranche prend le reste au centime près.
+- Un brouillon ne compte pas dans le facturé. « Émettre » le passe en « Émise » à la date du jour, payable à réception.
+
+### D-094 : agenda à la semaine et au mois
+- Page « Agenda » (Ma semaine) pour la direction, le développement et l'exécution : semaine du lundi au dimanche ou mois en semaines complètes. Elle reprend tout ce qui est daté (visites, relances, tâches, échéances, actes, ventes, décisions, investisseurs, factures, fins de chantier) et les **rendez-vous à heure fixe** (réunion, rendez-vous, visite, appel), qui passent en tête de chaque jour.
+- L'exécution voit les rendez-vous où elle est invitée ou qu'elle a créés ; la direction et le développement voient tous les rendez-vous.

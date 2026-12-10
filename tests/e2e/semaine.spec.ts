@@ -59,13 +59,17 @@ test.describe("direction : ma semaine", () => {
     await expect(cellule).toHaveValue("");
     // Une seule des deux vues modifie la matrice (les deux tournent en même temps).
     if (isMobile) return;
+    const { data: activite } = await admin().from("activites_equipe").select("id").eq("nom", "Relation investisseurs").single();
     try {
       await cellule.selectOption("C");
+      // L'enregistrement est silencieux : on attend qu'il soit en base avant de recharger.
+      await expect
+        .poll(async () => (await admin().from("qui_fait_quoi").select("lettre").eq("activite_id", activite!.id).eq("profil_id", "22222222-2222-4222-8222-222222222222").maybeSingle()).data?.lettre)
+        .toBe("C");
       await page.reload();
       await expect(page.getByLabel("Relation investisseurs : Hugo Lambert")).toHaveValue("C");
     } finally {
-      const { data: a } = await admin().from("activites_equipe").select("id").eq("nom", "Relation investisseurs").single();
-      await admin().from("qui_fait_quoi").delete().eq("activite_id", a!.id).eq("profil_id", "22222222-2222-4222-8222-222222222222");
+      await admin().from("qui_fait_quoi").delete().eq("activite_id", activite!.id).eq("profil_id", "22222222-2222-4222-8222-222222222222");
     }
   });
 });

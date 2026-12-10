@@ -9,12 +9,16 @@ type Client = Awaited<ReturnType<typeof createClient>>;
 
 const ACTIVES = ["Nouveau", "À chiffrer", "Analysé", "Visité", "Offre faite", "Offre acceptée", "Compromis", "Acheté", "En travaux", "En vente"];
 
+const jourParis = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
+const heureParis = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
+
 /**
- * Tout ce qui tombe dans les 7 prochains jours, pris dans les dossiers existants.
- * Les droits de la base (RLS) filtrent selon le rôle : chacun ne voit que son périmètre.
+ * Tout ce qui tombe entre deux dates (par défaut les 7 prochains jours), pris dans les dossiers
+ * existants et les rendez-vous. Les droits de la base (RLS) filtrent selon le rôle : chacun ne
+ * voit que son périmètre.
  */
-export async function lireAgenda(supabase: Client, aujourdhui: string, societeId: string | null): Promise<ElementAgenda[]> {
-  const fin = plusJours(aujourdhui, 6);
+export async function lireAgenda(supabase: Client, aujourdhui: string, societeId: string | null, jusquAu?: string): Promise<ElementAgenda[]> {
+  const fin = jusquAu ?? plusJours(aujourdhui, 6);
   const condition = societeId ? await conditionChantiersSociete(supabase, societeId) : null;
   const parSociete = <T extends { eq: (c: "societe_id", v: string) => T }>(q: T) => (societeId ? q.eq("societe_id", societeId) : q);
   const chantiers = supabase
@@ -24,7 +28,7 @@ export async function lireAgenda(supabase: Client, aujourdhui: string, societeId
     .lte("date_fin_prevue", fin)
     .neq("statut", "Terminé")
     .is("archived_at", null);
-  const [visites, relances, taches, ops, decisions, engagements, factures, finsChantier] = await Promise.all([
+  const [visites, relances, taches, ops, decisions, engagements, factures, finsChantier, rendezVous] = await Promise.all([
     supabase
       .from("visites_techniques")
       .select("id, date_visite, leads_renovation(ref, ville), chantiers(ref, nom)")
@@ -69,9 +73,29 @@ export async function lireAgenda(supabase: Client, aujourdhui: string, societeId
         .is("archived_at", null),
     ),
     condition ? chantiers.or(condition) : chantiers,
+    supabase
+      .from("rendez_vous")
+      .select("id, titre, type, debut, lieu, operations(ref), chantiers(ref)")
+      .gte("debut", `${plusJours(aujourdhui, -1)}T00:00:00Z`)
+      .lte("debut", `${plusJours(fin, 1)}T23:59:59Z`)
+      .is("archived_at", null),
   ]);
 
   const elements: ElementAgenda[] = [];
+  for (const r of rendezVous.data ?? []) {
+    const jour = jourParis.format(new Date(r.debut));
+    if (jour < aujourdhui || jour > fin) continue;
+    const ref = r.chantiers?.ref ?? r.operations?.ref;
+    elements.push({
+      id: r.id,
+      date: jour,
+      heure: heureParis.format(new Date(r.debut)),
+      type: "rdv",
+      titre: r.titre,
+      detail: [r.type, r.lieu, ref].filter(Boolean).join(" · "),
+      href: r.chantiers?.ref ? `/chantiers/${r.chantiers.ref}` : r.operations?.ref ? `/immobilier/${r.operations.ref}` : undefined,
+    });
+  }
   for (const v of visites.data ?? []) {
     const ref = v.leads_renovation?.ref ?? v.chantiers?.ref;
     elements.push({ date: v.date_visite, type: "visite", titre: `Visite technique ${ref ?? ""}`.trim(), detail: v.leads_renovation?.ville ?? v.chantiers?.nom, href: v.leads_renovation ? `/renovation/${v.leads_renovation.ref}` : "/renovation" });

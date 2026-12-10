@@ -28,6 +28,9 @@ import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
 import { BoutonRapport } from "@/components/chantiers/bouton-rapport";
+import { EmettreFacture, PreparerEcheancier } from "@/components/chantiers/echeancier";
+import { preparerEcheancier, type TrancheType } from "@/lib/calculs/echeancier";
+import { provisionImprevus } from "@/lib/calculs/devis";
 import type { Profil } from "@/lib/session";
 import type { Database } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
@@ -198,7 +201,7 @@ async function SectionApercu({
   lots: Lot[];
   responsable: string | null;
 }) {
-  const [photos, problemes, operation] = await Promise.all([
+  const [photos, problemes, operation, p] = await Promise.all([
     supabase
       .from("medias")
       .select("id, miniature_path, bucket_path, legende")
@@ -217,7 +220,11 @@ async function SectionApercu({
       .order("created_at", { ascending: false })
       .limit(5),
     ch.operation_id ? supabase.from("operations").select("ref, titre").eq("id", ch.operation_id).maybeSingle() : Promise.resolve({ data: null }),
+    lireParametres(),
   ]);
+  // Provision pour imprévus (Paramètres) : réservée sur le budget, elle ne change pas le reste affiché.
+  const provision = ch.budget !== null ? provisionImprevus(ch.budget, p.valeur("provision_imprevus_pct")) : 0;
+  const resteApresImprevus = ch.reste_budget !== null ? ch.reste_budget - provision : null;
   const liens = await liensPhotos(supabase, (photos.data ?? []).map((p) => p.miniature_path ?? p.bucket_path));
   const consomme = consommationBudgetPct(ch.budget, ch.depense_ht ?? 0, ch.engage_ht ?? 0);
 
@@ -231,7 +238,8 @@ async function SectionApercu({
           <CarteChiffre
             libelle="Reste au budget"
             valeur={euros(ch.reste_budget)}
-            ton={ch.reste_budget !== null && ch.reste_budget < 0 ? "danger" : undefined}
+            detail={provision > 0 && resteApresImprevus !== null ? `${euros(resteApresImprevus)} après imprévus (${euros(provision)})` : undefined}
+            ton={ch.reste_budget !== null && ch.reste_budget < 0 ? "danger" : resteApresImprevus !== null && resteApresImprevus < 0 ? "alerte" : undefined}
           />
         </section>
       )}
@@ -349,7 +357,7 @@ async function SectionApercu({
 // ---------------------------------------------------------------------------
 async function SectionFinances({ ctx: { supabase, direction }, id, ch }: { ctx: Ctx; id: string; ch: LigneChantier }) {
   const aujourdhui = aujourdhuiParis();
-  const [depenses, devis, factures, p] = await Promise.all([
+  const [depenses, devis, factures, p, tranches] = await Promise.all([
     supabase
       .from("depenses")
       .select("id, libelle, montant_ht, statut, validation_statut, motif_refus, date_depense, justificatif_media_id, lots(nom), profiles!depenses_proposee_par_fkey(nom)")
@@ -369,12 +377,15 @@ async function SectionFinances({ ctx: { supabase, direction }, id, ch }: { ctx: 
     direction
       ? supabase
           .from("factures")
-          .select("id, ref, type, montant_ht, montant_ttc, emise_le, echeance, statut, encaissements(montant, archived_at)")
+          .select("id, ref, type, libelle, montant_ht, montant_ttc, emise_le, echeance, statut, encaissements(montant, archived_at)")
           .eq("chantier_id", id)
           .is("archived_at", null)
-          .order("emise_le", { ascending: false })
+          .order("emise_le", { ascending: true })
       : Promise.resolve({ data: [] }),
     lireParametres(),
+    direction
+      ? supabase.from("echeancier_type").select("libelle, moment, type_facture, pct").is("archived_at", null).order("ordre")
+      : Promise.resolve({ data: [] }),
   ]);
   const listeDepenses = depenses.data ?? [];
   const listeDevis = devis.data ?? [];
@@ -387,6 +398,16 @@ async function SectionFinances({ ctx: { supabase, direction }, id, ch }: { ctx: 
     tvaPct: initial?.tva_taux ?? null,
     acomptePct: initial?.acompte_pct ?? null,
   };
+  const apercuEcheancier =
+    direction && (factures.data ?? []).length === 0 && ch.devis_ht
+      ? preparerEcheancier((tranches.data ?? []) as TrancheType[], {
+          montantHt: ch.devis_ht,
+          tvaPct: facturable.tvaPct ?? p.valeur("tva_taux") ?? 20,
+          aujourdhui,
+          debut: ch.date_debut,
+          fin: ch.date_fin_prevue,
+        })
+      : [];
 
   return (
     <div className="space-y-5">
@@ -484,7 +505,10 @@ async function SectionFinances({ ctx: { supabase, direction }, id, ch }: { ctx: 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold">Factures</h2>
               {ch.statut !== "Terminé" && (
-                <NouvelleFacture chantiers={[facturable]} aujourdhui={aujourdhui} tvaDefaut={p.valeur("tva_taux") ?? 20} acompteDefaut={p.valeur("acompte_min") ?? 30} />
+                <div className="flex flex-wrap gap-2">
+                  {apercuEcheancier.length > 0 && <PreparerEcheancier chantierId={id} apercu={apercuEcheancier} />}
+                  <NouvelleFacture chantiers={[facturable]} aujourdhui={aujourdhui} tvaDefaut={p.valeur("tva_taux") ?? 20} acompteDefaut={p.valeur("acompte_min") ?? 30} />
+                </div>
               )}
             </div>
             {(factures.data ?? []).length === 0 ? (
@@ -498,10 +522,10 @@ async function SectionFinances({ ctx: { supabase, direction }, id, ch }: { ctx: 
                   return (
                     <li key={f.id} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 py-2">
                       <span className="min-w-0 flex-1">
-                        <span className="font-medium">{f.ref}</span> <span className="text-muted-foreground">· {f.type}</span>
+                        <span className="font-medium">{f.ref}</span> <span className="text-muted-foreground">· {f.libelle ?? f.type}</span>
                         <span className="block text-xs text-muted-foreground">
-                          Émise le {date(f.emise_le)}
-                          {f.echeance && ` · échéance ${date(f.echeance)}`}
+                          {f.statut === "Brouillon" ? `Prévue le ${date(f.emise_le)}` : `Émise le ${date(f.emise_le)}`}
+                          {f.statut !== "Brouillon" && f.echeance && ` · échéance ${date(f.echeance)}`}
                         </span>
                       </span>
                       <span className="flex flex-col items-end gap-1">
@@ -511,7 +535,12 @@ async function SectionFinances({ ctx: { supabase, direction }, id, ch }: { ctx: 
                           <Pastille ton={TON_FACTURE[f.statut]}>{f.statut}</Pastille>
                         </span>
                       </span>
-                      {reste > 0 && f.statut !== "Annulée" && (
+                      {f.statut === "Brouillon" && (
+                        <div className="w-full sm:w-auto">
+                          <EmettreFacture id={f.id} reference={f.ref ?? ""} />
+                        </div>
+                      )}
+                      {reste > 0 && f.statut !== "Annulée" && f.statut !== "Brouillon" && (
                         <div className="w-full sm:w-auto">
                           <Encaisser factureId={f.id} reference={f.ref ?? ""} reste={reste} aujourdhui={aujourdhui} />
                         </div>

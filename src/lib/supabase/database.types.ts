@@ -455,6 +455,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"echeancier_type": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"libelle": string,"moment": string,"ordre": number,"pct": number,"type_facture": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"libelle": string,"moment": string,"ordre"?: number,"pct": number,"type_facture": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"libelle"?: string,"moment"?: string,"ordre"?: number,"pct"?: number,"type_facture"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "echeancier_type_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"encaissements": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"created_by": string | null,"date_encaissement": string,"facture_id": string,"id": string,"montant": number,"moyen": string,"updated_at": string
@@ -565,14 +585,14 @@ isOneToOne: false
                   ]
                 },"factures": {
                   Row: {
-                    "archived_at": string | null,"chantier_id": string,"client_id": string | null,"created_at": string,"created_by": string | null,"echeance": string | null,"emise_le": string,"id": string,"montant_ht": number,"montant_ttc": number,"ref": string | null,"societe_id": string | null,"statut": string,"type": string,"updated_at": string
+                    "archived_at": string | null,"chantier_id": string,"client_id": string | null,"created_at": string,"created_by": string | null,"echeance": string | null,"emise_le": string,"id": string,"libelle": string | null,"montant_ht": number,"montant_ttc": number,"ref": string | null,"societe_id": string | null,"statut": string,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"chantier_id": string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"montant_ht": number,"montant_ttc": number,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"type": string,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id": string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"libelle"?: string | null,"montant_ht": number,"montant_ttc": number,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"chantier_id"?: string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"montant_ht"?: number,"montant_ttc"?: number,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"type"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id"?: string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"libelle"?: string | null,"montant_ht"?: number,"montant_ttc"?: number,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1322,6 +1342,56 @@ isOneToOne: false
       columns: ["responsable_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rendez_vous": {
+                  Row: {
+                    "archived_at": string | null,"chantier_id": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"debut": string,"fin": string | null,"id": string,"lieu": string | null,"notes": string | null,"operation_id": string | null,"participants": (string)[],"titre": string,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"debut": string,"fin"?: string | null,"id"?: string,"lieu"?: string | null,"notes"?: string | null,"operation_id"?: string | null,"participants"?: (string)[],"titre": string,"type"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"debut"?: string,"fin"?: string | null,"id"?: string,"lieu"?: string | null,"notes"?: string | null,"operation_id"?: string | null,"participants"?: (string)[],"titre"?: string,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rendez_vous_chantier_id_fkey"
+      columns: ["chantier_id"]
+isOneToOne: false
+      referencedRelation: "chantiers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rendez_vous_chantier_id_fkey"
+      columns: ["chantier_id"]
+isOneToOne: false
+      referencedRelation: "chantiers_vue"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rendez_vous_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rendez_vous_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rendez_vous_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rendez_vous_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations_vue"
       referencedColumns: ["id"]
     }
                   ]

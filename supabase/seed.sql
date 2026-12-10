@@ -799,3 +799,21 @@ set statut = case when e.ordre <= 20 then 'Faite' when e.ordre = 30 then 'En cou
     faite_le = case when e.ordre = 10 then current_date - 30 when e.ordre = 20 then current_date - 10 end,
     date_prevue = case when e.ordre = 30 then current_date + 5 when e.ordre = 40 then current_date + 20 end
 where e.operation_id = (select id from public.operations where ref = 'IM-006');
+
+-- 16. Agenda (phase 7f) : rendez-vous à heure fixe de la semaine et du mois.
+insert into public.rendez_vous (titre, type, debut, fin, lieu, chantier_id, operation_id, participants, created_by)
+select r.titre, r.type,
+       (current_date + r.jours + r.debut::time) at time zone 'Europe/Paris',
+       (current_date + r.jours + r.fin::time) at time zone 'Europe/Paris',
+       r.lieu,
+       (select id from public.chantiers where ref = r.chantier),
+       (select id from public.operations where ref = r.operation),
+       r.participants::uuid[],
+       '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('Appel du notaire : projet d''acte', 'Appel', 0, '17:00', '17:30', null, null, 'IM-005', '{22222222-2222-4222-8222-222222222222}'),
+  ('Réunion de chantier hebdomadaire', 'Réunion', 1, '08:30', '09:30', 'Sur place', 'CH-002', null, '{11111111-1111-4111-8111-111111111111,33333333-3333-4333-8333-333333333333}'),
+  ('Rendez-vous banque : financement du SPV', 'Rendez-vous', 2, '14:30', '15:30', 'Agence bancaire', null, 'IM-010', '{11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222}'),
+  ('Visite avec l''architecte', 'Visite', 8, '10:00', '11:30', null, null, 'IM-015', '{22222222-2222-4222-8222-222222222222}'),
+  ('Point mensuel entre associés', 'Réunion', 15, '11:00', '12:30', 'Bureau', null, null, '{11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222}')
+) as r(titre, type, jours, debut, fin, lieu, chantier, operation, participants);

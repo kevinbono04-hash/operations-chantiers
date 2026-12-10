@@ -16,7 +16,7 @@ import { Bloc, Ligne } from "./commun";
 type Client = Awaited<ReturnType<typeof createClient>>;
 
 export const TON_IMPACT: Record<string, Ton> = { Fort: "danger", Moyen: "alerte", Faible: "neutre" };
-const TON_AGENDA: Partial<Record<TypeAgenda, Ton>> = { decision: "alerte", acte: "bon", vente: "bon", facture: "info", investisseur: "info" };
+export const TON_AGENDA: Partial<Record<TypeAgenda, Ton>> = { rdv: "info", decision: "alerte", acte: "bon", vente: "bon", facture: "info", investisseur: "info" };
 /** Au-delà, le jour affiche « et N autres » pour garder l'agenda lisible sur téléphone. */
 const PAR_JOUR = 4;
 const ACTIVES = ["Nouveau", "À chiffrer", "Analysé", "Visité", "Offre faite", "Offre acceptée", "Compromis", "Acheté", "En travaux", "En vente"];
@@ -79,7 +79,7 @@ export async function BlocsSemaine({ supabase, profil, societe }: { supabase: Cl
         )}
       </Bloc>
 
-      <Bloc titre="Agenda des 7 jours" compteur={nbAgenda} className="lg:row-span-2">
+      <Bloc titre="Agenda des 7 jours" compteur={nbAgenda} className="lg:row-span-2" lien={{ href: "/agenda", libelle: "Agenda complet" }}>
         <ol className="space-y-3" data-testid="agenda">
           {agenda.map((jour) => (
             <li key={jour.date}>
@@ -92,7 +92,7 @@ export async function BlocsSemaine({ supabase, profil, societe }: { supabase: Cl
                     <li key={`${e.type}-${i}`}>
                       <Ligne href={e.href} className="min-h-10 py-1.5">
                         <Pastille ton={TON_AGENDA[e.type] ?? "neutre"} className="shrink-0">
-                          {TYPES_AGENDA[e.type]}
+                          {e.heure ?? TYPES_AGENDA[e.type]}
                         </Pastille>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{e.titre}</span>
