@@ -2,27 +2,24 @@ import { Point } from "@/components/commun/point";
 import { DecisionDepense } from "@/components/finances/decision-depense";
 import { MurPhotos, type PhotoMur } from "@/components/photos/mur-photos";
 import { liensPhotos } from "@/lib/photos-serveur";
-import { Building2, CircleCheck, HandCoins, HardHat, Landmark, PaintRoller, PiggyBank, TrendingUp } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
-import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { Pastille, TON_STATUT_OPERATION } from "@/components/commun/pastille";
 import { BarreObjectif } from "@/components/pilotage/objectifs";
 import { Carte, type PointCarte } from "@/components/tableaux/carte";
 import { lireAlertes } from "@/lib/alertes";
 import { lireObjectifs } from "@/lib/objectifs-serveur";
-import { consommationBudgetPct } from "@/lib/calculs/chantier";
 import { euros, ilYA, pourcent } from "@/lib/format";
 import type { Profil } from "@/lib/session";
-import { conditionChantiersSociete, lireSocieteActive, montreRenovation } from "@/lib/societes-serveur";
+import { conditionChantiersSociete, lireSocieteActive } from "@/lib/societes-serveur";
 import type { createClient } from "@/lib/supabase/server";
 import { Bloc, Bonjour, Ligne } from "./commun";
+import { CartesSocietes } from "@/components/tableaux/societes";
 import { BlocsSemaine } from "./semaine";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
 const ACTIVES = ["Nouveau", "À chiffrer", "Analysé", "Visité", "Offre faite", "Offre acceptée", "Compromis", "Acheté", "En travaux", "En vente"];
-const ENGAGEES = ["Compromis", "Acheté", "En travaux", "En vente"];
-const somme = (valeurs: (number | null)[]) => valeurs.reduce<number>((s, v) => s + (v ?? 0), 0);
 
 export async function TableauDirection({ supabase, profil }: { supabase: Client; profil: Profil }) {
   // Le sélecteur de société du haut de l'écran filtre opérations, chantiers et dépenses.
@@ -42,9 +39,8 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
     .select("id, libelle, montant_ht, created_at, chantiers_vue(ref), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
     .eq("validation_statut", "En attente")
     .is("archived_at", null);
-  const [ops, leads, chantiers, depenses, journal, alertes, photos, objectifs] = await Promise.all([
+  const [ops, chantiers, depenses, journal, alertes, photos, objectifs] = await Promise.all([
     societe ? requeteOps.eq("societe_id", societe.id) : requeteOps,
-    montreRenovation(societe) ? supabase.from("leads_vue").select("etape, devis_ht, marge_ponderee").is("archived_at", null) : Promise.resolve({ data: [] }),
     (condition ? requeteChantiers.or(condition) : requeteChantiers).order("ref"),
     (societe ? requeteDepenses.eq("societe_id", societe.id) : requeteDepenses).order("created_at", { ascending: false }),
     supabase.from("journal_activite").select("id, ref, action, resume, created_at, profiles(nom)").order("created_at", { ascending: false }).limit(8),
@@ -62,12 +58,7 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
   ]);
 
   const operations = ops.data ?? [];
-  const listeLeads = leads.data ?? [];
   const listeChantiers = chantiers.data ?? [];
-  const enCours = listeChantiers.filter((c) => c.statut === "En cours");
-  const pipeline = listeLeads.filter((l) => l.etape === "Devis envoyé" || l.etape === "Négociation");
-  const ouverts = listeLeads.filter((l) => l.etape !== "Signé" && l.etape !== "Perdu");
-  const budget = somme(enCours.map((c) => c.budget));
   const refs = Object.fromEntries(listeChantiers.filter((c) => c.id && c.ref).map((c) => [c.id!, c.ref!]));
   const dernieres = photos.data ?? [];
   const liens = await liensPhotos(supabase, dernieres.map((m) => m.miniature_path ?? m.bucket_path));
@@ -87,7 +78,6 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
         : [],
     ),
   ];
-  const consomme = consommationBudgetPct(budget, somme(enCours.map((c) => c.depense_ht)), somme(enCours.map((c) => c.engage_ht)));
 
   return (
     <>
@@ -100,18 +90,12 @@ export async function TableauDirection({ supabase, profil }: { supabase: Client;
         }
       />
 
-      <BlocsSemaine supabase={supabase} profil={profil} societe={societe} />
+      <CartesSocietes supabase={supabase} societe={societe} />
 
-      <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CarteChiffre libelle="Opérations actives" valeur={String(operations.length)} Icone={Building2} href="/immobilier" detail={`${operations.filter((o) => ENGAGEES.includes(o.statut)).length} engagées`} />
-        <CarteChiffre libelle="Marge potentielle" valeur={euros(somme(operations.map((o) => o.benefice)))} Icone={TrendingUp} ton="bon" detail="Bénéfice cumulé, hors TVA" />
-        <CarteChiffre libelle="Capital engagé" valeur={euros(somme(operations.filter((o) => ENGAGEES.includes(o.statut)).map((o) => o.capital_necessaire)))} Icone={Landmark} detail="Du compromis à la vente" />
-        <CarteChiffre libelle="Pipeline devis HT" valeur={euros(somme(pipeline.map((l) => l.devis_ht)))} Icone={PaintRoller} href="/renovation" detail={`${pipeline.length} devis en attente`} />
-        <CarteChiffre libelle="Marge pondérée" valeur={euros(somme(ouverts.map((l) => l.marge_ponderee)))} Icone={PiggyBank} detail="Leads ouverts × probabilité" />
-        <CarteChiffre libelle="Chantiers en cours" valeur={String(enCours.length)} Icone={HardHat} href="/chantiers" detail={`${listeChantiers.filter((c) => (c.jours_retard ?? 0) > 0).length} en retard`} />
-        <CarteChiffre libelle="Budget consommé" valeur={pourcent(consomme, 0)} Icone={HandCoins} ton={consomme !== null && consomme > 100 ? "danger" : "neutre"} detail={`sur ${euros(budget)} de budget`} />
-        <CarteChiffre libelle="Reste à encaisser" valeur={euros(somme(listeChantiers.map((c) => c.reste_a_encaisser)))} Icone={Landmark} href="/finances" detail="Factures émises non payées" />
-      </section>
+      <div className="mt-4 lg:mt-6">
+        <BlocsSemaine supabase={supabase} profil={profil} societe={societe} />
+      </div>
+
 
       <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:items-start">
         <Bloc titre="Dernières photos" lien={{ href: "/chantiers", libelle: "Chantiers" }} className="lg:col-span-3">

@@ -1,15 +1,11 @@
-import Link from "next/link";
 import { Pastille, type Ton } from "@/components/commun/pastille";
-import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { PrioritesSemaine, RevueSemaine } from "@/components/semaine";
-import { aujourdhuiParis, date, euros } from "@/lib/format";
+import { aujourdhuiParis, date } from "@/lib/format";
 import { agendaSemaine, lundiDe, TYPES_AGENDA, type TypeAgenda } from "@/lib/semaine";
 import { lireAgenda } from "@/lib/semaine-serveur";
 import type { Profil } from "@/lib/session";
 import type { Societe } from "@/lib/societes";
-import { listerSocietes } from "@/lib/societes-serveur";
 import type { createClient } from "@/lib/supabase/server";
-import { lireTresorerie } from "@/lib/tresorerie-serveur";
 import { cn } from "@/lib/utils";
 import { Bloc, Ligne } from "./commun";
 
@@ -19,7 +15,6 @@ export const TON_IMPACT: Record<string, Ton> = { Fort: "danger", Moyen: "alerte"
 export const TON_AGENDA: Partial<Record<TypeAgenda, Ton>> = { rdv: "info", decision: "alerte", acte: "bon", vente: "bon", facture: "info", investisseur: "info" };
 /** Au-delà, le jour affiche « et N autres » pour garder l'agenda lisible sur téléphone. */
 const PAR_JOUR = 4;
-const ACTIVES = ["Nouveau", "À chiffrer", "Analysé", "Visité", "Offre faite", "Offre acceptée", "Compromis", "Acheté", "En travaux", "En vente"];
 
 /**
  * « Ma semaine » : les 3 priorités, les décisions à prendre, l'agenda des 7 jours ; pour la
@@ -112,62 +107,10 @@ export async function BlocsSemaine({ supabase, profil, societe }: { supabase: Cl
       </Bloc>
 
       {direction && (
-        <>
-          <Bloc titre="Revue de la semaine">
-            <RevueSemaine points={points.data ?? []} coches={(coches.data ?? []).map((c) => c.point_id)} modifiable />
-          </Bloc>
-          <ParSociete supabase={supabase} societe={societe} />
-        </>
+        <Bloc titre="Revue de la semaine" className="lg:col-span-2">
+          <RevueSemaine points={points.data ?? []} coches={(coches.data ?? []).map((c) => c.point_id)} modifiable />
+        </Bloc>
       )}
     </section>
-  );
-}
-
-/** Chiffres clés et trésorerie de chaque société (direction). */
-async function ParSociete({ supabase, societe }: { supabase: Client; societe: Societe | null }) {
-  const toutes = (await listerSocietes()).filter((s) => !societe || s.id === societe.id);
-  const [ops, chantiers, tresorerie] = await Promise.all([
-    supabase.from("operations_vue").select("societe_id, benefice").in("statut", ACTIVES).is("archived_at", null),
-    supabase.from("chantiers_vue").select("societe_id, statut").eq("statut", "En cours").is("archived_at", null),
-    lireTresorerie(supabase, toutes),
-  ]);
-  const lignes = toutes.map((s) => {
-    const siennes = (ops.data ?? []).filter((o) => o.societe_id === s.id);
-    const t = tresorerie.societes.find((x) => x.societe.id === s.id);
-    return {
-      societe: s,
-      operations: siennes.length,
-      marge: siennes.reduce((n, o) => n + (o.benefice ?? 0), 0),
-      chantiers: (chantiers.data ?? []).filter((c) => c.societe_id === s.id).length,
-      solde: t?.solde ?? null,
-      plusBas: t?.projection.plusBas.solde ?? null,
-      aActualiser: t?.aActualiser ?? false,
-    };
-  });
-  return (
-    <Bloc titre="Par société" lien={{ href: "/finances/tresorerie", libelle: "Trésorerie" }} className="lg:col-span-1">
-      <ul data-testid="par-societe">
-        {lignes.map((l) => (
-          <li key={l.societe.id} className="border-b py-2.5 last:border-b-0">
-            <div className="flex items-center justify-between gap-2">
-              <PastilleSociete societe={l.societe} />
-              {l.solde !== null && (
-                <Link href="/finances/tresorerie" className="chiffres text-sm font-semibold hover:underline">
-                  {euros(l.solde)}
-                </Link>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {l.operations} opération{l.operations > 1 ? "s" : ""} · {euros(l.marge)} de marge · {l.chantiers} chantier{l.chantiers > 1 ? "s" : ""} en cours
-            </p>
-            {l.solde !== null && (
-              <p className={cn("text-xs", l.plusBas !== null && l.plusBas < 0 ? "text-destructive" : "text-muted-foreground")}>
-                {l.aActualiser ? "Solde à actualiser · " : ""}point bas à 30 jours : {euros(l.plusBas)}
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
-    </Bloc>
   );
 }

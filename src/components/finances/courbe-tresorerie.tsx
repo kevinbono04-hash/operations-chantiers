@@ -154,3 +154,58 @@ export function CourbeTresorerie({ series, seuil }: { series: SerieTresorerie[];
     </figure>
   );
 }
+
+/**
+ * Petite courbe du solde prévu d'une seule société (tableau de bord) : pas d'axe ni de légende,
+ * la valeur du jour s'affiche au survol. Le zéro (et le seuil bas s'il est réglé) reste visible.
+ */
+export function MiniCourbe({ serie, seuil }: { serie: SerieTresorerie; seuil: number | null }) {
+  const { resolvedTheme } = useTheme();
+  const monte = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const couleur = couleurTrait(serie.couleur, monte && resolvedTheme === "dark");
+  const valeurs = serie.points.map((p) => p.solde);
+  const bas = Math.min(...valeurs, 0, seuil ?? 0);
+  const haut = Math.max(...valeurs, 0);
+  const marge = (haut - bas || Math.abs(haut) || 1) * 0.08;
+  const dernier = serie.points.at(-1);
+  return (
+    <div
+      className="h-20 w-full"
+      role="img"
+      aria-label={`Solde prévu de ${serie.nom} : ${euros(serie.points[0]?.solde)} aujourd'hui, ${euros(dernier?.solde)} le ${dateFr(dernier?.date)}.`}
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={serie.points} margin={{ top: 6, right: 6, bottom: 6, left: 6 }}>
+          <XAxis dataKey="date" hide />
+          <YAxis hide domain={[bas - marge, haut + marge]} />
+          <ReferenceLine y={0} stroke="var(--border)" strokeWidth={1} />
+          {seuil !== null && seuil > 0 && <ReferenceLine y={seuil} stroke="var(--destructive)" strokeOpacity={0.4} strokeDasharray="3 3" strokeWidth={1} />}
+          <Tooltip
+            cursor={{ stroke: "var(--muted-foreground)", strokeWidth: 1 }}
+            content={({ active, payload }) =>
+              active && payload?.length ? (
+                <div className="rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                  <p className="text-muted-foreground">{dateFr(String(payload[0].payload.date))}</p>
+                  <p className="chiffres font-semibold text-foreground">{euros(Number(payload[0].value))}</p>
+                </div>
+              ) : null
+            }
+          />
+          <Line
+            dataKey="solde"
+            type="stepAfter"
+            stroke={couleur}
+            strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 4, stroke: "var(--card)", strokeWidth: 2, fill: couleur }}
+            isAnimationActive={false}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

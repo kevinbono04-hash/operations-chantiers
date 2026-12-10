@@ -7,7 +7,9 @@ test.describe("tableau de bord de la direction", () => {
 
   test("chiffres clés, alertes et dépense en attente", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("Opérations actives")).toBeVisible();
+    await expect(page.getByTestId("carte-societe")).toHaveCount(4);
+    await expect(page.getByTestId("carte-societe").filter({ hasText: "AM INVEST" })).toContainText("Opérations actives");
+    await expect(page.getByTestId("carte-societe").filter({ hasText: "Devis en attente" })).toContainText("Chantiers en cours");
     await expect(page.getByText("IM-005 : marge de 6,7 %")).toBeVisible();
     await expect(page.getByText("CH-003 : budget dépassé")).toBeVisible();
     await expect(page.getByText("Faïence de remplacement (teinte sable)").first()).toBeVisible();

@@ -564,3 +564,7 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 ### D-094 : agenda à la semaine et au mois
 - Page « Agenda » (Ma semaine) pour la direction, le développement et l'exécution : semaine du lundi au dimanche ou mois en semaines complètes. Elle reprend tout ce qui est daté (visites, relances, tâches, échéances, actes, ventes, décisions, investisseurs, factures, fins de chantier) et les **rendez-vous à heure fixe** (réunion, rendez-vous, visite, appel), qui passent en tête de chaque jour.
 - L'exécution voit les rendez-vous où elle est invitée ou qu'elle a créés ; la direction et le développement voient tous les rendez-vous.
+
+### D-095 : tableau de bord de la direction, une carte par société
+- Les 8 chiffres clés mélangés sont remplacés par une carte par société : son solde en banque, la courbe de sa trésorerie prévue (horizon `tresorerie_horizon_jours`) avec le point bas, puis les chiffres de son activité. Marchand de biens : opérations actives, marge potentielle, capital engagé (et chantiers en cours s'il y en a). Rénovation : devis en attente, marge pondérée, chantiers en cours, reste à encaisser. Club : membres accompagnés, rémunération prévue, marge des projets.
+- Rien n'est additionné d'une société à l'autre. Les leads de rénovation, sans société, vont à la société de rénovation. Avec une société choisie en haut de l'écran, seule sa carte s'affiche.
