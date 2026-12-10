@@ -13,6 +13,7 @@ import { SectionFinancement } from "@/components/immobilier/section-financement"
 import { ChoixSociete } from "@/components/commun/choix-societe";
 import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { BoutonLettreOffre } from "@/components/immobilier/bouton-lettre-offre";
+import { SectionClub, SectionSpv } from "@/components/immobilier/section-modeles";
 import { Calculateur } from "@/components/immobilier/calculateur";
 import { type PhotoOperation, PhotosOperation } from "@/components/immobilier/photos-operation";
 import { ChangerStatut } from "@/components/immobilier/changer-statut";
@@ -35,6 +36,8 @@ import { cn } from "@/lib/utils";
 const ONGLETS = [
   { valeur: "synthese", libelle: "Synthèse" },
   { valeur: "financement", libelle: "Financement" },
+  { valeur: "investisseurs", libelle: "Investisseurs", modele: "SPV investisseurs" },
+  { valeur: "accompagnement", libelle: "Accompagnement", modele: "Accompagnement Club" },
   { valeur: "scenarios", libelle: "Scénarios" },
   { valeur: "verifications", libelle: "Vérifications" },
   { valeur: "documents", libelle: "Documents" },
@@ -138,6 +141,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
             ) : (
               <PastilleSociete societe={op.societe_id ? societes.get(op.societe_id) : null} />
             )}
+            {op.modele && op.modele !== "Achat-revente" && <Pastille ton="info">{op.modele}</Pastille>}
             {modifiable ? (
               <ChangerStatut id={id} statut={op.statut ?? "Nouveau"} estDirection={estDirection} />
             ) : (
@@ -177,7 +181,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
 
       <nav aria-label="Rubriques de l'opération" className="relative -mx-4 mb-5 overflow-x-auto border-b px-4 lg:mx-0 lg:px-0">
         <ul className="flex min-w-max gap-1">
-          {ONGLETS.map((o) => (
+          {ONGLETS.filter((o) => !("modele" in o) || o.modele === op.modele).map((o) => (
             <li key={o.valeur}>
               <Link
                 href={`/immobilier/${op.ref}${o.valeur === "synthese" ? "" : `?onglet=${o.valeur}`}`}
@@ -200,6 +204,8 @@ export default async function PageOperation({ params, searchParams }: PageProps<
       )}
 
       {onglet === "financement" && <SectionFinancement op={op} modifiable={modifiable} />}
+      {onglet === "investisseurs" && op.modele === "SPV investisseurs" && <SectionSpv op={op} modifiable={modifiable} />}
+      {onglet === "accompagnement" && op.modele === "Accompagnement Club" && <SectionClub op={op} modifiable={modifiable} />}
 
       {onglet === "scenarios" && (
         <Scenarios

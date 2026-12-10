@@ -5,7 +5,45 @@ export type Database = {
   
   "public": {
           Tables: {
-            "activites_equipe": {
+            "accompagnements_club": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"formule": string,"honoraires": number | null,"id": string,"membre_id": string | null,"notes": string | null,"operation_id": string,"pourcentage": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"formule"?: string,"honoraires"?: number | null,"id"?: string,"membre_id"?: string | null,"notes"?: string | null,"operation_id": string,"pourcentage"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"formule"?: string,"honoraires"?: number | null,"id"?: string,"membre_id"?: string | null,"notes"?: string | null,"operation_id"?: string,"pourcentage"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "accompagnements_club_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "accompagnements_club_membre_id_fkey"
+      columns: ["membre_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "accompagnements_club_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: true
+      referencedRelation: "operations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "accompagnements_club_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: true
+      referencedRelation: "operations_vue"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"activites_equipe": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"nom": string,"ordre": number,"updated_at": string
                   }
@@ -490,6 +528,38 @@ isOneToOne: false
       columns: ["societe_id"]
 isOneToOne: false
       referencedRelation: "societes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"etapes_club": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"date_prevue": string | null,"faite_le": string | null,"id": string,"livrable": string | null,"nom": string,"operation_id": string,"ordre": number,"statut": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_prevue"?: string | null,"faite_le"?: string | null,"id"?: string,"livrable"?: string | null,"nom": string,"operation_id": string,"ordre"?: number,"statut"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_prevue"?: string | null,"faite_le"?: string | null,"id"?: string,"livrable"?: string | null,"nom"?: string,"operation_id"?: string,"ordre"?: number,"statut"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "etapes_club_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "etapes_club_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "etapes_club_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations_vue"
       referencedColumns: ["id"]
     }
                   ]
@@ -1045,14 +1115,14 @@ isOneToOne: false
                   ]
                 },"operations": {
                   Row: {
-                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"cloture_benefice": number | null,"cloture_le": string | null,"cloture_marge_pct": number | null,"contact_source_id": string | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_notaire_reels": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"frais_vente_reels": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"mode_revente": string,"montant_emprunte": number | null,"motif": string | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_achat_reel": number | null,"prix_demande": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"revente_reelle": number | null,"secteur": string | null,"societe_id": string | null,"source": string | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"type": string | null,"updated_at": string,"ville": string | null
+                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"cloture_benefice": number | null,"cloture_le": string | null,"cloture_marge_pct": number | null,"contact_source_id": string | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_notaire_reels": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"frais_vente_reels": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"mode_revente": string,"modele": string,"montant_emprunte": number | null,"motif": string | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_achat_reel": number | null,"prix_demande": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"revente_reelle": number | null,"secteur": string | null,"societe_id": string | null,"source": string | null,"spv_part_surplus_investisseurs_pct": number | null,"spv_rendement_prioritaire_pct": number | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"type": string | null,"updated_at": string,"ville": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"cloture_benefice"?: number | null,"cloture_le"?: string | null,"cloture_marge_pct"?: number | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_notaire_reels"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"frais_vente_reels"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_achat_reel"?: number | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"revente_reelle"?: number | null,"secteur"?: string | null,"societe_id"?: string | null,"source"?: string | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
+                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"cloture_benefice"?: number | null,"cloture_le"?: string | null,"cloture_marge_pct"?: number | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_notaire_reels"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"frais_vente_reels"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"modele"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_achat_reel"?: number | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"revente_reelle"?: number | null,"secteur"?: string | null,"societe_id"?: string | null,"source"?: string | null,"spv_part_surplus_investisseurs_pct"?: number | null,"spv_rendement_prioritaire_pct"?: number | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
                   }
                   Update: {
-                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"cloture_benefice"?: number | null,"cloture_le"?: string | null,"cloture_marge_pct"?: number | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_notaire_reels"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"frais_vente_reels"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_achat_reel"?: number | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"revente_reelle"?: number | null,"secteur"?: string | null,"societe_id"?: string | null,"source"?: string | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
+                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"cloture_benefice"?: number | null,"cloture_le"?: string | null,"cloture_marge_pct"?: number | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_notaire_reels"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"frais_vente_reels"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"modele"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_achat_reel"?: number | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"revente_reelle"?: number | null,"secteur"?: string | null,"societe_id"?: string | null,"source"?: string | null,"spv_part_surplus_investisseurs_pct"?: number | null,"spv_rendement_prioritaire_pct"?: number | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
                   }
                   Relationships: [
                     {
@@ -1408,6 +1478,44 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"spv_apports": {
+                  Row: {
+                    "archived_at": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"id": string,"montant": number,"notes": string | null,"operation_id": string,"updated_at": string,"verse_le": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"montant": number,"notes"?: string | null,"operation_id": string,"updated_at"?: string,"verse_le"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"montant"?: number,"notes"?: string | null,"operation_id"?: string,"updated_at"?: string,"verse_le"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "spv_apports_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "spv_apports_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "spv_apports_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "spv_apports_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "operations_vue"
       referencedColumns: ["id"]
     }
                   ]
@@ -1794,7 +1902,7 @@ isOneToOne: false
                   ]
                 },"operations_vue": {
                   Row: {
-                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"benefice": number | null,"benefice_avec_tva": number | null,"capital_necessaire": number | null,"cloture_benefice": number | null,"cloture_le": string | null,"cloture_marge_pct": number | null,"contact_source_id": string | null,"cout_total": number | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"financement_retenu": number | null,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_notaire_reels": number | null,"frais_notaire_retenus": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"frais_vente_reels": number | null,"frais_vente_retenus": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"marge_avec_tva_pct": number | null,"marge_pct": number | null,"mode_revente": string,"montant_emprunte": number | null,"motif": string | null,"nb_lots": number | null,"nb_lots_vendus": number | null,"nb_verifications": number | null,"nb_verifications_faites": number | null,"nb_verifications_probleme": number | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_achat": number | null,"prix_achat_reel": number | null,"prix_achat_retenu": number | null,"prix_demande": number | null,"prix_m2": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"revente_fai_retenue": number | null,"revente_nette": number | null,"revente_reelle": number | null,"secteur": string | null,"societe_id": string | null,"source": string | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"tva_due": number | null,"tva_taux_pct": number | null,"type": string | null,"updated_at": string,"ville": string | null
+                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"benefice": number | null,"benefice_avec_tva": number | null,"capital_necessaire": number | null,"cloture_benefice": number | null,"cloture_le": string | null,"cloture_marge_pct": number | null,"contact_source_id": string | null,"cout_total": number | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"financement_retenu": number | null,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_notaire_reels": number | null,"frais_notaire_retenus": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"frais_vente_reels": number | null,"frais_vente_retenus": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"marge_avec_tva_pct": number | null,"marge_pct": number | null,"mode_revente": string,"modele": string,"montant_emprunte": number | null,"motif": string | null,"nb_lots": number | null,"nb_lots_vendus": number | null,"nb_verifications": number | null,"nb_verifications_faites": number | null,"nb_verifications_probleme": number | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_achat": number | null,"prix_achat_reel": number | null,"prix_achat_retenu": number | null,"prix_demande": number | null,"prix_m2": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"revente_fai_retenue": number | null,"revente_nette": number | null,"revente_reelle": number | null,"secteur": string | null,"societe_id": string | null,"source": string | null,"spv_part_surplus_investisseurs_pct": number | null,"spv_rendement_prioritaire_pct": number | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"tva_due": number | null,"tva_taux_pct": number | null,"type": string | null,"updated_at": string,"ville": string | null
                   }
                   ComputedFields: never
                   Relationships: [

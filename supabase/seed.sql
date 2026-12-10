@@ -766,3 +766,36 @@ from (values
   ('Commercialisation', '22222222-2222-4222-8222-222222222222', 'R'), ('Commercialisation', '11111111-1111-4111-8111-111111111111', 'A')
 ) as q (activite, profil, lettre)
 join public.activites_equipe a on a.nom = q.activite;
+
+-- -----------------------------------------------------------------------------
+-- 15. Modèles d'opération (phase 7e) : un SPV investisseurs et un accompagnement Club.
+--     Données FICTIVES.
+-- -----------------------------------------------------------------------------
+-- SPV : l'apport de 160 000 € de la maison avec piscine vient de 3 investisseurs et de l'opérateur.
+update public.operations set modele = 'SPV investisseurs' where ref = 'IM-010';
+insert into public.spv_apports (operation_id, contact_id, montant, verse_le, notes, created_by)
+select o.id, a.contact::uuid, a.montant, current_date - 36, a.notes, '11111111-1111-4111-8111-111111111111'::uuid
+from public.operations o
+cross join (values
+  ('c0000000-0000-4000-8000-0000000000a1', 60000, 'Versé à la signature de l''acte.'),
+  ('c0000000-0000-4000-8000-0000000000a2', 40000, null),
+  ('c0000000-0000-4000-8000-0000000000a3', 30000, null),
+  (null, 30000, 'Apport d''AM INVEST, l''opérateur.')
+) as a (contact, montant, notes)
+where o.ref = 'IM-010';
+
+-- Club : un membre accompagné sur la maison de village (20 % de la marge).
+insert into public.contacts (id, type, societe, nom, prenom, telephone, email, ville, tags) values
+  ('c0000000-0000-4000-8000-0000000000a4', 'client', null, 'Mercier', 'Julien', '06 70 00 00 04', 'julien.mercier@exemple.example', 'Mougins', '{club}');
+update public.operations
+set modele = 'Accompagnement Club', societe_id = (select id from public.societes where nom = 'Club des marchands de biens')
+where ref = 'IM-006';
+update public.accompagnements_club
+set membre_id = 'c0000000-0000-4000-8000-0000000000a4', formule = 'Pourcentage de la marge', pourcentage = 20,
+    notes = 'Premier achat-revente du membre ; il finance seul, nous l''accompagnons de bout en bout.'
+where operation_id = (select id from public.operations where ref = 'IM-006');
+update public.etapes_club e
+set statut = case when e.ordre <= 20 then 'Faite' when e.ordre = 30 then 'En cours' else 'À faire' end,
+    faite_le = case when e.ordre = 10 then current_date - 30 when e.ordre = 20 then current_date - 10 end,
+    date_prevue = case when e.ordre = 30 then current_date + 5 when e.ordre = 40 then current_date + 20 end
+where e.operation_id = (select id from public.operations where ref = 'IM-006');

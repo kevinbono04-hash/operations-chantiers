@@ -55,6 +55,7 @@ export type CarteOperation = {
   type: string | null;
   statut: string;
   societe?: Pick<Societe, "nom" | "nom_court" | "couleur"> | null;
+  modele?: string | null;
   benefice: number | null;
   marge_pct: number | null;
   responsable: string | null;
@@ -393,6 +394,9 @@ function ContenuCarte({
       <p className="mt-0.5 truncate text-xs text-muted-foreground">{[op.type, op.ville].filter(Boolean).join(" · ")}</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
         <PastilleSociete societe={op.societe} />
+        {op.modele && op.modele !== "Achat-revente" && (
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] font-medium text-primary">{op.modele === "SPV investisseurs" ? "SPV" : "Club"}</span>
+        )}
         <span className="rounded-full border px-2 py-0.5 text-[0.7rem] text-muted-foreground">{JALONS_STATUT[op.statut as StatutOperation] ?? op.statut}</span>
       </div>
       <div className="chiffres mt-2.5 flex items-center justify-between gap-2">

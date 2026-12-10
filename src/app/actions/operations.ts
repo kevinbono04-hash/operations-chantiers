@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Retour } from "@/app/actions/parametres";
 import { scenariosParDefaut } from "@/lib/calculs/scenarios";
-import { SOURCES_OPERATION, STATUTS_OPERATION, STATUTS_VERIFICATION, TYPES_OPERATION } from "@/lib/operations";
+import { MODELES_OPERATION, type ModeleOperation, SOURCES_OPERATION, STATUTS_OPERATION, STATUTS_VERIFICATION, TYPES_OPERATION } from "@/lib/operations";
 import { lirePrevuReel } from "@/lib/argent-serveur";
 import { aujourdhuiParis } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
@@ -112,6 +112,7 @@ const SchemaCreation = z.object({
     .string()
     .transform((v) => (v === "" ? null : v))
     .pipe(z.uuid().nullable()),
+  modele: z.enum(MODELES_OPERATION.map((m) => m.valeur) as [ModeleOperation, ...ModeleOperation[]]),
 });
 
 const nombreFr = (v: FormDataEntryValue | null) =>
@@ -128,6 +129,7 @@ export async function creerOperation(_etat: Retour | undefined, formData: FormDa
     source: formData.get("source"),
     titre: formData.get("titre") ?? null,
     societe_id: String(formData.get("societe_id") ?? ""),
+    modele: String(formData.get("modele") || "Achat-revente"),
   });
   if (!champs.success) return { ok: false, message: champs.error.issues[0]?.message ?? "Formulaire incomplet." };
   const c = champs.data;

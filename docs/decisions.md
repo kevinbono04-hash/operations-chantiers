@@ -536,3 +536,16 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 
 ### D-086 : charge de travail (par défaut)
 - Pour chaque personne : tâches de chantier, opérations et clients suivis, relances à faire, décisions à trancher, et ce qui est en retard. « Chargée » à partir de `charge_seuil_dossiers` (15) dossiers ou de 3 retards ; « Normale » à partir du tiers de ce seuil.
+
+### D-087 : créer une opération à partir d'un modèle (par défaut)
+- « Nouvelle opération » propose trois modèles : Achat-rénovation-revente (comme avant), SPV investisseurs et Accompagnement Club. Le modèle ajoute l'onglet qui lui est propre (« Investisseurs » ou « Accompagnement ») et une pastille « SPV » ou « Club » sur les cartes. Un accompagnement Club se range par défaut dans la société du Club.
+
+### D-088 : partage des gains d'un SPV (par défaut, à confirmer avec le comptable)
+- Cascade à la revente : chacun récupère son apport ; puis le rendement prioritaire (`spv_rendement_prioritaire_pct`, 8 %/an par défaut) est servi au prorata de la durée de chaque apport (du versement à la vente, sinon la durée prévue), au prorata si le bénéfice ne suffit pas ; puis le surplus est partagé : `spv_part_surplus_investisseurs_pct` (50 % par défaut) aux apporteurs au prorata du capital, le reste à l'opérateur. Une perte est supportée au prorata du capital. L'apport de l'opérateur compte comme celui d'un investisseur. Les deux taux se règlent opération par opération.
+- Le calcul se fait sur le bénéfice prévu de la fiche, puis sur le bénéfice réel figé à la vente (D-078). Un compte rendu PDF aux investisseurs est téléchargeable depuis l'onglet.
+
+### D-089 : accompagnement Club (par défaut)
+- La fiche indique le membre accompagné et la formule : honoraires fixes, pourcentage de la marge (jamais négatif) ou participation au capital (qui supporte aussi les pertes). Sept étapes types avec ce qui est remis à chacune : projet et budget, recherche, analyse et offre, financement, compromis et acte, travaux, revente ou location.
+
+### D-090 : la société suit le dossier, même invisible pour la personne qui écrit
+- Le remplissage automatique de la société (financements, mouvements, engagements, décisions) lit la société de l'opération ou du chantier avec les droits du système : le développement, qui ne voit pas tous les chantiers, obtient quand même la bonne société.

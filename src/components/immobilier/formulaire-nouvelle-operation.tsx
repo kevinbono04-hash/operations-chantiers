@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { creerOperation } from "@/app/actions/operations";
 import { Champ, CLASSE_CHAMP, SelectNatif } from "@/components/commun/champs";
 import { useActionFormulaire } from "@/components/commun/use-action-formulaire";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SOURCES_OPERATION, TYPES_OPERATION } from "@/lib/operations";
+import { MODELES_OPERATION, SOURCES_OPERATION, TYPES_OPERATION } from "@/lib/operations";
+import { cn } from "@/lib/utils";
 import type { Societe } from "@/lib/societes";
 
 /** Création en quelques champs, sans étape bloquante : le reste se complète sur la fiche. */
@@ -15,12 +17,41 @@ export function FormulaireNouvelleOperation({
   societeParDefaut,
 }: {
   villes: { nom: string; secteur: string | null }[];
-  societes: Pick<Societe, "id" | "nom">[];
+  societes: Pick<Societe, "id" | "nom" | "activite">[];
   societeParDefaut: string | null;
 }) {
   const [etat, envoyer, enCours] = useActionFormulaire(creerOperation);
+  const [modele, setModele] = useState<string>("Achat-revente");
+  const [societe, setSociete] = useState(societeParDefaut ?? "");
+  const club = societes.find((s) => s.activite === "Club");
+  // Un accompagnement Club se range dans la société du Club ; les autres modèles, dans une société de marchand de biens.
+  function choisirModele(valeur: string) {
+    setModele(valeur);
+    if (valeur === "Accompagnement Club" && club) setSociete(club.id);
+    else if (societe === club?.id) setSociete(societeParDefaut ?? "");
+  }
   return (
     <form onSubmit={envoyer} className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="sm:col-span-2">
+        <legend className="mb-2 text-sm font-medium">Modèle</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {MODELES_OPERATION.map((m) => (
+            <label
+              key={m.valeur}
+              className={cn(
+                "flex min-h-11 cursor-pointer flex-col gap-0.5 rounded-lg border p-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                modele === m.valeur ? "border-primary bg-primary/5" : "hover:bg-accent",
+              )}
+            >
+              <span className="flex items-center gap-2 font-medium">
+                <input type="radio" name="modele" value={m.valeur} checked={modele === m.valeur} onChange={() => choisirModele(m.valeur)} className="size-4" />
+                {m.libelle}
+              </span>
+              <span className="text-xs text-muted-foreground">{m.description}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <Champ libelle="Ville" htmlFor="op-ville" aide="Choisissez dans la liste ou tapez une nouvelle ville.">
         <Input id="op-ville" name="ville" list="op-villes" required autoComplete="off" maxLength={80} className={CLASSE_CHAMP} />
         <datalist id="op-villes">
@@ -78,7 +109,7 @@ export function FormulaireNouvelleOperation({
         </SelectNatif>
       </Champ>
       <Champ libelle="Société" htmlFor="op-societe" aide="Celle qui achète et revend le bien.">
-        <SelectNatif id="op-societe" name="societe_id" defaultValue={societeParDefaut ?? ""}>
+        <SelectNatif id="op-societe" name="societe_id" value={societe} onChange={(e) => setSociete(e.target.value)}>
           {societes.length === 0 && <option value="">Aucune société</option>}
           {societes.map((s) => (
             <option key={s.id} value={s.id}>

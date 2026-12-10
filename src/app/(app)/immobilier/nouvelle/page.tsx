@@ -30,7 +30,7 @@ export default async function PageNouvelleOperation() {
         description="Quelques informations suffisent. Les frais de notaire et de vente sont préremplis avec les hypothèses de Paramètres ; vous compléterez le reste sur la fiche."
       />
       <Card className="p-4 sm:p-6">
-        <FormulaireNouvelleOperation villes={villes ?? []} societes={marchands.length ? marchands : societes} societeParDefaut={parDefaut} />
+        <FormulaireNouvelleOperation villes={villes ?? []} societes={marchands.length ? [...marchands, ...societes.filter((s) => s.activite === "Club")] : societes} societeParDefaut={parDefaut} />
       </Card>
     </div>
   );

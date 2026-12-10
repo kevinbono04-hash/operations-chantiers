@@ -31,15 +31,18 @@ export async function supprimerOperations(titre: string) {
   const base = admin();
   const { data: ops } = await base.from("operations").select("id").eq("titre", titre);
   for (const { id } of ops ?? []) {
-    const [{ data: lots }, { data: scenarios }] = await Promise.all([
+    const [{ data: lots }, { data: scenarios }, { data: apports }, { data: etapes }, { data: club }] = await Promise.all([
       base.from("lots_revente").select("id").eq("operation_id", id),
       base.from("scenarios").select("id").eq("operation_id", id),
+      base.from("spv_apports").select("id").eq("operation_id", id),
+      base.from("etapes_club").select("id").eq("operation_id", id),
+      base.from("accompagnements_club").select("id").eq("operation_id", id),
     ]);
     const { data: medias } = await base.from("medias").select("id, bucket_path, miniature_path").eq("objet_type", "operation").eq("objet_id", id);
     const fichiers = (medias ?? []).flatMap((m) => [m.bucket_path, m.miniature_path]).filter((f): f is string => !!f);
     if (fichiers.length) await base.storage.from("photos").remove(fichiers);
     if (medias?.length) await base.from("medias").delete().in("id", medias.map((m) => m.id));
-    const ids = [id, ...(lots ?? []).map((l) => l.id), ...(scenarios ?? []).map((s) => s.id), ...(medias ?? []).map((m) => m.id)];
+    const ids = [id, ...[lots, scenarios, apports, etapes, club, medias].flatMap((liste) => (liste ?? []).map((x) => x.id))];
     await base.from("journal_activite").delete().in("record_id", ids);
     await base.from("operations").delete().eq("id", id);
   }

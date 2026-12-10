@@ -92,3 +92,18 @@ export function estStatutOperation(v: string): v is StatutOperation {
 export const CATEGORIES_VERIFICATION = ["Bien", "Copropriété", "Technique", "Urbanisme", "Finance", "Commercial", "Documents"] as const;
 export const STATUTS_VERIFICATION = ["À vérifier", "OK", "Problème", "Sans objet"] as const;
 export type StatutVerification = (typeof STATUTS_VERIFICATION)[number];
+
+// -----------------------------------------------------------------------------
+// Modèles d'opération (phase 7e, D-087)
+// -----------------------------------------------------------------------------
+
+export const MODELES_OPERATION = [
+  { valeur: "Achat-revente", libelle: "Achat-rénovation-revente", description: "La société achète, rénove et revend.", court: null },
+  { valeur: "SPV investisseurs", libelle: "SPV investisseurs", description: "Des investisseurs apportent les fonds ; les gains sont partagés à la revente.", court: "SPV" },
+  { valeur: "Accompagnement Club", libelle: "Accompagnement Club", description: "Un membre du Club achète ; nous l'accompagnons étape par étape.", court: "Club" },
+] as const;
+export type ModeleOperation = (typeof MODELES_OPERATION)[number]["valeur"];
+
+export function estModeleOperation(v: string): v is ModeleOperation {
+  return MODELES_OPERATION.some((m) => m.valeur === v);
+}

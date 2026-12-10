@@ -57,7 +57,7 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
   let requete = supabase
     .from("operations_vue")
     .select(
-      "id, ref, titre, ville, secteur, adresse, type, statut, potentiel, responsable_id, echeance, updated_at, cout_total, benefice, marge_pct, marge_avec_tva_pct, mode_revente, nb_lots, nb_verifications, nb_verifications_faites, nb_verifications_probleme, societe_id",
+      "id, ref, titre, ville, secteur, adresse, type, statut, potentiel, responsable_id, echeance, updated_at, cout_total, benefice, marge_pct, marge_avec_tva_pct, mode_revente, nb_lots, nb_verifications, nb_verifications_faites, nb_verifications_probleme, societe_id, modele",
     )
     .is("archived_at", null);
   // Sélecteur du haut de l'écran : une seule société, ou toutes.
@@ -158,6 +158,7 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
               type: o.type,
               statut: o.statut,
               societe: societeDe(o.societe_id),
+              modele: o.modele,
               benefice: o.benefice,
               marge_pct: o.marge_pct,
               responsable: o.responsable_id ? (nomDe.get(o.responsable_id) ?? null) : null,
