@@ -197,6 +197,12 @@ insert into public.lots_revente (operation_id, nom, surface_m2, prix_vente_fai, 
 update public.operations set date_fin_conditions = current_date + 5, date_acte_achat = current_date + 45 where ref = 'IM-009';
 update public.operations set date_compromis = current_date + 6 where ref = 'IM-008';
 
+-- Phase 7a (D-070) : les opérations sont portées par les deux sociétés de marchand de biens.
+-- Le déclencheur a tout mis sur AM INVEST ; un tiers passe chez Cargnoni Immobilier.
+update public.operations o set societe_id = s.id
+from public.societes s
+where s.nom = 'Cargnoni Immobilier' and o.ref in ('IM-002', 'IM-004', 'IM-008', 'IM-011', 'IM-014');
+
 -- Vérifications avant achat : la base a généré les 39 points de chaque opération
 -- (déclencheur generer_verifications). On simule l'avancement réel des dossiers.
 update public.verifications v set statut = 'OK', responsable_id = o.responsable_id

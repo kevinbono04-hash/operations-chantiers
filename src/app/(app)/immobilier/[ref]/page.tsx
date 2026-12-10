@@ -7,8 +7,10 @@ import { ListeEchanges } from "@/components/contacts/liste-echanges";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Historique } from "@/components/commun/historique";
-import { Pastille, TON_STATUT_CHANTIER, TON_STATUT_OPERATION } from "@/components/commun/pastille";
-import { BarrePhases } from "@/components/immobilier/barre-phases";
+import { Pastille, TON_ETAPE_OPERATION, TON_STATUT_CHANTIER } from "@/components/commun/pastille";
+import { ParcoursEtapes } from "@/components/immobilier/parcours-etapes";
+import { ChoixSociete } from "@/components/commun/choix-societe";
+import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { BoutonLettreOffre } from "@/components/immobilier/bouton-lettre-offre";
 import { Calculateur } from "@/components/immobilier/calculateur";
 import { type PhotoOperation, PhotosOperation } from "@/components/immobilier/photos-operation";
@@ -23,7 +25,9 @@ import { echeancesProches } from "@/lib/calculs/echeances";
 import { aujourdhuiParis, date, euros, nombre, plusJours } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
+import { estStatutOperation, etapeOperation, JALONS_STATUT, type StatutOperation } from "@/lib/operations";
 import { exigerAcces } from "@/lib/session";
+import { societesParId } from "@/lib/societes-serveur";
 import type { Database } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +62,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
   if (!op?.id) notFound();
   const id = op.id;
 
-  const [p, lots, scenarios, verifications, profils, nbEchanges, chantiers, medias] = await Promise.all([
+  const [p, lots, scenarios, verifications, profils, nbEchanges, chantiers, medias, societes] = await Promise.all([
     lireParametres(),
     supabase.from("lots_revente").select("id, nom, surface_m2, prix_vente_fai, frais_vente, statut").eq("operation_id", id).is("archived_at", null).order("ordre"),
     supabase.from("scenarios").select("id, nom, prix_achat, frais_notaire, travaux, financement, portage, revente_fai, frais_vente, duree_mois").eq("operation_id", id).is("archived_at", null),
@@ -75,6 +79,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
       .is("archived_at", null)
       .order("created_at")
       .order("id"),
+    societesParId(),
   ]);
   const liens = await liensPhotos(supabase, (medias.data ?? []).flatMap((m) => [m.miniature_path, m.bucket_path]));
   const photos: PhotoOperation[] = (medias.data ?? []).flatMap((m) => {
@@ -108,7 +113,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
     <>
       <p className="mb-2 text-sm">
         <Link href="/immobilier" className="text-muted-foreground hover:text-foreground">
-          ← Immobilier
+          ← Opérations
         </Link>
       </p>
 
@@ -127,9 +132,16 @@ export default async function PageOperation({ params, searchParams }: PageProps<
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {modifiable ? (
+              <ChoixSociete table="operations" id={id} societeId={op.societe_id} societes={[...societes.values()]} className="w-48" />
+            ) : (
+              <PastilleSociete societe={op.societe_id ? societes.get(op.societe_id) : null} />
+            )}
+            {modifiable ? (
               <ChangerStatut id={id} statut={op.statut ?? "Nouveau"} estDirection={estDirection} />
             ) : (
-              <Pastille ton={TON_STATUT_OPERATION[op.statut ?? ""]}>{op.statut}</Pastille>
+              <Pastille ton={TON_ETAPE_OPERATION[etapeOperation(op.statut ?? "Nouveau")]}>
+                {etapeOperation(op.statut ?? "Nouveau")} · {estStatutOperation(op.statut ?? "") ? JALONS_STATUT[op.statut as StatutOperation] : op.statut}
+              </Pastille>
             )}
             {modifiable &&
               (op.offre_cible ? (
@@ -143,9 +155,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
           </div>
         </div>
         <PhotosOperation operationId={id} reference={op.ref ?? ""} photos={photos} modifiable={modifiable} />
-        <div className="max-w-xl">
-          <BarrePhases statut={op.statut ?? "Nouveau"} />
-        </div>
+        <ParcoursEtapes statut={op.statut ?? "Nouveau"} />
         {op.statut === "Abandonné" && op.motif && <p className="text-sm text-muted-foreground">Motif d&apos;abandon : {op.motif}</p>}
         {echeances.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label="Dates clés proches">

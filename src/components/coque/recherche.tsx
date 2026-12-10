@@ -96,14 +96,19 @@ export function Recherche({ menu, className }: { menu: EntreeMenu[]; className?:
           <CommandEmpty>{enCours ? "Recherche…" : aRecherche ? "Aucun résultat." : "Tapez au moins 2 caractères."}</CommandEmpty>
           {!aRecherche && (
             <CommandGroup heading="Aller à">
-              {menu.map((e) => {
+              {menu.flatMap((e) => {
                 const Icone = ICONES[e.icone];
-                return (
-                  <CommandItem key={e.href} value={e.libelle} onSelect={() => aller(e.href)}>
+                // Chaque onglet d'une section est une destination (« Chantiers › Clients et devis »).
+                const destinations =
+                  e.onglets && e.onglets.length > 1
+                    ? e.onglets.map((o) => ({ href: o.href, libelle: o.href === e.href ? e.libelle : `${e.libelle} › ${o.libelle}` }))
+                    : [{ href: e.href, libelle: e.libelle }];
+                return destinations.map((d) => (
+                  <CommandItem key={d.href} value={d.libelle} onSelect={() => aller(d.href)}>
                     <Icone aria-hidden="true" />
-                    {e.libelle}
+                    {d.libelle}
                   </CommandItem>
-                );
+                ));
               })}
             </CommandGroup>
           )}

@@ -8,7 +8,7 @@ import { SelectNatif } from "@/components/commun/champs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { STATUTS_DIRECTION, STATUTS_OPERATION } from "@/lib/operations";
+import { ETAPES_OPERATION, JALONS_STATUT, NOMS_ETAPES, STATUTS_DIRECTION } from "@/lib/operations";
 
 /** Demande le motif d'abandon avant de classer l'opération (champ « motif »). */
 export function DialogueAbandon({
@@ -59,19 +59,26 @@ export function ChangerStatut({ id, statut, estDirection }: { id: string; statut
   return (
     <>
       <SelectNatif
-        aria-label="Statut de l'opération"
+        aria-label="Étape de l'opération"
         value={statut}
         disabled={enCours}
         onChange={(e) => (e.target.value === "Abandonné" ? setAbandon(true) : appliquer(e.target.value))}
-        className="w-48"
+        className="w-60"
       >
-        {STATUTS_OPERATION.map((s) => {
-          const reserve = !estDirection && STATUTS_DIRECTION.includes(s) && s !== statut;
+        {NOMS_ETAPES.map((etape) => {
+          const statuts = etape === "Abandonnée" ? (["Abandonné"] as const) : ETAPES_OPERATION.find((e) => e.nom === etape)!.statuts;
           return (
-            <option key={s} value={s} disabled={reserve}>
-              {s}
-              {reserve ? " (direction)" : ""}
-            </option>
+            <optgroup key={etape} label={etape}>
+              {statuts.map((s) => {
+                const reserve = !estDirection && STATUTS_DIRECTION.includes(s) && s !== statut;
+                return (
+                  <option key={s} value={s} disabled={reserve}>
+                    {etape} · {JALONS_STATUT[s]}
+                    {reserve ? " (direction)" : ""}
+                  </option>
+                );
+              })}
+            </optgroup>
           );
         })}
       </SelectNatif>

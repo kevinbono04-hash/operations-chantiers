@@ -22,6 +22,7 @@ import { lireObjectifs } from "@/lib/objectifs-serveur";
 import { consommationBudgetPct } from "@/lib/calculs/chantier";
 import { euros, ilYA, pourcent } from "@/lib/format";
 import type { Profil } from "@/lib/session";
+import { conditionChantiersSociete, lireSocieteActive, montreRenovation } from "@/lib/societes-serveur";
 import type { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { Bloc, Bonjour, Ligne } from "./commun";
@@ -33,20 +34,28 @@ const ENGAGEES = ["Compromis", "Acheté", "En travaux", "En vente"];
 const somme = (valeurs: (number | null)[]) => valeurs.reduce<number>((s, v) => s + (v ?? 0), 0);
 
 export async function TableauDirection({ supabase, profil }: { supabase: Client; profil: Profil }) {
+  // Le sélecteur de société du haut de l'écran filtre opérations, chantiers et dépenses.
+  const societe = await lireSocieteActive();
+  const condition = societe ? await conditionChantiersSociete(supabase, societe.id) : null;
+  const requeteOps = supabase
+    .from("operations_vue")
+    .select("ref, titre, ville, statut, benefice, marge_pct, capital_necessaire, latitude, longitude")
+    .in("statut", ACTIVES)
+    .is("archived_at", null);
+  const requeteChantiers = supabase
+    .from("chantiers_vue")
+    .select("id, ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard, latitude, longitude")
+    .is("archived_at", null);
+  const requeteDepenses = supabase
+    .from("depenses")
+    .select("id, libelle, montant_ht, created_at, chantiers_vue(ref), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
+    .eq("validation_statut", "En attente")
+    .is("archived_at", null);
   const [ops, leads, chantiers, depenses, journal, alertes, photos, objectifs] = await Promise.all([
-    supabase.from("operations_vue").select("ref, titre, ville, statut, benefice, marge_pct, capital_necessaire, latitude, longitude").in("statut", ACTIVES).is("archived_at", null),
-    supabase.from("leads_vue").select("etape, devis_ht, marge_ponderee").is("archived_at", null),
-    supabase
-      .from("chantiers_vue")
-      .select("id, ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard, latitude, longitude")
-      .is("archived_at", null)
-      .order("ref"),
-    supabase
-      .from("depenses")
-      .select("id, libelle, montant_ht, created_at, chantiers_vue(ref), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
-      .eq("validation_statut", "En attente")
-      .is("archived_at", null)
-      .order("created_at", { ascending: false }),
+    societe ? requeteOps.eq("societe_id", societe.id) : requeteOps,
+    montreRenovation(societe) ? supabase.from("leads_vue").select("etape, devis_ht, marge_ponderee").is("archived_at", null) : Promise.resolve({ data: [] }),
+    (condition ? requeteChantiers.or(condition) : requeteChantiers).order("ref"),
+    (societe ? requeteDepenses.eq("societe_id", societe.id) : requeteDepenses).order("created_at", { ascending: false }),
     supabase.from("journal_activite").select("id, ref, action, resume, created_at, profiles(nom)").order("created_at", { ascending: false }).limit(8),
     lireAlertes(supabase),
     supabase

@@ -5,7 +5,7 @@ import { evaluerRegles } from "@/lib/calculs/regles";
 import { calculerScenario, scenariosParDefaut } from "@/lib/calculs/scenarios";
 import { versCsv } from "@/lib/csv";
 import { filtrerOperations, lireFiltres, paramsFiltres, valeursDistinctes, type OperationListe } from "@/lib/liste-operations";
-import { phaseOperation, STATUTS_OPERATION } from "@/lib/operations";
+import { etapeOperation, NOMS_ETAPES, rangEtape, statutPourEtape, STATUTS_OPERATION } from "@/lib/operations";
 
 // Exemple D-011, exprimé avec les hypothèses de l'opération (pourcentages).
 const HYPOTHESES = {
@@ -183,9 +183,19 @@ describe("scenariosParDefaut", () => {
   });
 });
 
-describe("phaseOperation (D-008)", () => {
-  it("regroupe les 12 statuts en 4 phases, abandonné hors barre", () => {
-    expect(STATUTS_OPERATION.map(phaseOperation)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, null]);
+describe("étapes d'une opération (D-073)", () => {
+  it("regroupe les 12 statuts en 6 étapes, abandonné hors parcours", () => {
+    expect(STATUTS_OPERATION.map(rangEtape)).toEqual([0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, null]);
+    expect(etapeOperation("Compromis")).toBe("Financement");
+    expect(etapeOperation("Abandonné")).toBe("Abandonnée");
+    expect(NOMS_ETAPES).toHaveLength(7);
+  });
+
+  it("garde le jalon actuel s'il appartient déjà à l'étape visée", () => {
+    expect(statutPourEtape("Analyse", "Visité")).toBe("Visité");
+    expect(statutPourEtape("Financement", "Visité")).toBe("Offre acceptée");
+    expect(statutPourEtape("Travaux", "Compromis")).toBe("Acheté");
+    expect(statutPourEtape("Abandonnée", "Nouveau")).toBe("Abandonné");
   });
 });
 

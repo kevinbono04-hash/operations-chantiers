@@ -1,6 +1,8 @@
 // Filtres et tris de la liste des opérations. La même logique sert à l'écran et à
 // l'export CSV : on exporte exactement ce que l'on voit.
 
+import { estEtapeOperation, etapeOperation } from "@/lib/operations";
+
 export const TRIS_OPERATIONS = {
   recent: "Plus récentes",
   marge: "Meilleure marge",
@@ -12,6 +14,8 @@ export type TriOperations = keyof typeof TRIS_OPERATIONS;
 
 export type FiltresOperations = {
   q: string;
+  /** Étape (Opportunité… Clôturée, Abandonnée) : le filtre principal depuis la phase 7. */
+  etape: string;
   statut: string;
   ville: string;
   type: string;
@@ -46,6 +50,7 @@ export function lireFiltres(params: Params): FiltresOperations {
   const tri = texte(params.tri);
   return {
     q: texte(params.q),
+    etape: estEtapeOperation(texte(params.etape)) ? texte(params.etape) : "",
     statut: texte(params.statut),
     ville: texte(params.ville),
     type: texte(params.type),
@@ -88,6 +93,7 @@ export function filtrerOperations<T extends OperationListe>(ops: readonly T[], f
   const filtrees = ops.filter(
     (o) =>
       (sansStatut || !f.statut || o.statut === f.statut) &&
+      (sansStatut || !f.etape || etapeOperation(o.statut ?? "") === f.etape) &&
       (!f.ville || o.ville === f.ville) &&
       (!f.type || o.type === f.type) &&
       (!f.responsable || (f.responsable === "aucun" ? o.responsable_id === null : o.responsable_id === f.responsable)) &&

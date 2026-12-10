@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"chantiers": {
                   Row: {
-                    "adresse": string | null,"archived_at": string | null,"budget": number | null,"client_id": string | null,"created_at": string,"created_by": string | null,"date_debut": string | null,"date_fin_prevue": string | null,"date_fin_reelle": string | null,"demarrage_force": boolean,"devis_ht": number | null,"equipe": (string)[],"id": string,"latitude": number | null,"lead_id": string | null,"longitude": number | null,"nom": string,"operation_id": string | null,"ref": string | null,"responsable_id": string | null,"statut": string,"updated_at": string,"ville": string | null
+                    "adresse": string | null,"archived_at": string | null,"budget": number | null,"client_id": string | null,"created_at": string,"created_by": string | null,"date_debut": string | null,"date_fin_prevue": string | null,"date_fin_reelle": string | null,"demarrage_force": boolean,"devis_ht": number | null,"equipe": (string)[],"id": string,"latitude": number | null,"lead_id": string | null,"longitude": number | null,"nom": string,"operation_id": string | null,"ref": string | null,"responsable_id": string | null,"societe_id": string | null,"statut": string,"updated_at": string,"ville": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adresse"?: string | null,"archived_at"?: string | null,"budget"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_debut"?: string | null,"date_fin_prevue"?: string | null,"date_fin_reelle"?: string | null,"demarrage_force"?: boolean,"devis_ht"?: number | null,"equipe"?: (string)[],"id"?: string,"latitude"?: number | null,"lead_id"?: string | null,"longitude"?: number | null,"nom": string,"operation_id"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"statut"?: string,"updated_at"?: string,"ville"?: string | null
+                    "adresse"?: string | null,"archived_at"?: string | null,"budget"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_debut"?: string | null,"date_fin_prevue"?: string | null,"date_fin_reelle"?: string | null,"demarrage_force"?: boolean,"devis_ht"?: number | null,"equipe"?: (string)[],"id"?: string,"latitude"?: number | null,"lead_id"?: string | null,"longitude"?: number | null,"nom": string,"operation_id"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"societe_id"?: string | null,"statut"?: string,"updated_at"?: string,"ville"?: string | null
                   }
                   Update: {
-                    "adresse"?: string | null,"archived_at"?: string | null,"budget"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_debut"?: string | null,"date_fin_prevue"?: string | null,"date_fin_reelle"?: string | null,"demarrage_force"?: boolean,"devis_ht"?: number | null,"equipe"?: (string)[],"id"?: string,"latitude"?: number | null,"lead_id"?: string | null,"longitude"?: number | null,"nom"?: string,"operation_id"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"statut"?: string,"updated_at"?: string,"ville"?: string | null
+                    "adresse"?: string | null,"archived_at"?: string | null,"budget"?: number | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_debut"?: string | null,"date_fin_prevue"?: string | null,"date_fin_reelle"?: string | null,"demarrage_force"?: boolean,"devis_ht"?: number | null,"equipe"?: (string)[],"id"?: string,"latitude"?: number | null,"lead_id"?: string | null,"longitude"?: number | null,"nom"?: string,"operation_id"?: string | null,"ref"?: string | null,"responsable_id"?: string | null,"societe_id"?: string | null,"statut"?: string,"updated_at"?: string,"ville"?: string | null
                   }
                   Relationships: [
                     {
@@ -124,6 +124,12 @@ isOneToOne: false
       columns: ["responsable_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chantiers_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
       referencedColumns: ["id"]
     }
                   ]
@@ -175,14 +181,14 @@ isOneToOne: false
                   ]
                 },"depenses": {
                   Row: {
-                    "archived_at": string | null,"chantier_id": string | null,"created_at": string,"created_by": string | null,"date_depense": string,"fournisseur_id": string | null,"id": string,"justificatif_media_id": string | null,"libelle": string,"lot_id": string | null,"montant_ht": number,"montant_ttc": number | null,"motif_refus": string | null,"operation_id": string | null,"proposee_par": string | null,"statut": string,"tva": number,"updated_at": string,"validation_requise": boolean,"validation_statut": string,"validee_le": string | null,"validee_par": string | null
+                    "archived_at": string | null,"chantier_id": string | null,"created_at": string,"created_by": string | null,"date_depense": string,"fournisseur_id": string | null,"id": string,"justificatif_media_id": string | null,"libelle": string,"lot_id": string | null,"montant_ht": number,"montant_ttc": number | null,"motif_refus": string | null,"operation_id": string | null,"proposee_par": string | null,"societe_id": string | null,"statut": string,"tva": number,"updated_at": string,"validation_requise": boolean,"validation_statut": string,"validee_le": string | null,"validee_par": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_depense"?: string,"fournisseur_id"?: string | null,"id"?: string,"justificatif_media_id"?: string | null,"libelle": string,"lot_id"?: string | null,"montant_ht": number,"montant_ttc"?: never,"motif_refus"?: string | null,"operation_id"?: string | null,"proposee_par"?: string | null,"statut"?: string,"tva"?: number,"updated_at"?: string,"validation_requise"?: boolean,"validation_statut"?: string,"validee_le"?: string | null,"validee_par"?: string | null
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_depense"?: string,"fournisseur_id"?: string | null,"id"?: string,"justificatif_media_id"?: string | null,"libelle": string,"lot_id"?: string | null,"montant_ht": number,"montant_ttc"?: never,"motif_refus"?: string | null,"operation_id"?: string | null,"proposee_par"?: string | null,"societe_id"?: string | null,"statut"?: string,"tva"?: number,"updated_at"?: string,"validation_requise"?: boolean,"validation_statut"?: string,"validee_le"?: string | null,"validee_par"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_depense"?: string,"fournisseur_id"?: string | null,"id"?: string,"justificatif_media_id"?: string | null,"libelle"?: string,"lot_id"?: string | null,"montant_ht"?: number,"montant_ttc"?: never,"motif_refus"?: string | null,"operation_id"?: string | null,"proposee_par"?: string | null,"statut"?: string,"tva"?: number,"updated_at"?: string,"validation_requise"?: boolean,"validation_statut"?: string,"validee_le"?: string | null,"validee_par"?: string | null
+                    "archived_at"?: string | null,"chantier_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_depense"?: string,"fournisseur_id"?: string | null,"id"?: string,"justificatif_media_id"?: string | null,"libelle"?: string,"lot_id"?: string | null,"montant_ht"?: number,"montant_ttc"?: never,"motif_refus"?: string | null,"operation_id"?: string | null,"proposee_par"?: string | null,"societe_id"?: string | null,"statut"?: string,"tva"?: number,"updated_at"?: string,"validation_requise"?: boolean,"validation_statut"?: string,"validee_le"?: string | null,"validee_par"?: string | null
                   }
                   Relationships: [
                     {
@@ -250,6 +256,12 @@ isOneToOne: false
       columns: ["proposee_par"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "depenses_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "depenses_validee_par_fkey"
@@ -331,14 +343,14 @@ isOneToOne: false
                   ]
                 },"factures": {
                   Row: {
-                    "archived_at": string | null,"chantier_id": string,"client_id": string | null,"created_at": string,"created_by": string | null,"echeance": string | null,"emise_le": string,"id": string,"montant_ht": number,"montant_ttc": number,"ref": string | null,"statut": string,"type": string,"updated_at": string
+                    "archived_at": string | null,"chantier_id": string,"client_id": string | null,"created_at": string,"created_by": string | null,"echeance": string | null,"emise_le": string,"id": string,"montant_ht": number,"montant_ttc": number,"ref": string | null,"societe_id": string | null,"statut": string,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"chantier_id": string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"montant_ht": number,"montant_ttc": number,"ref"?: string | null,"statut"?: string,"type": string,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id": string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"montant_ht": number,"montant_ttc": number,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"chantier_id"?: string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"montant_ht"?: number,"montant_ttc"?: number,"ref"?: string | null,"statut"?: string,"type"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"chantier_id"?: string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"echeance"?: string | null,"emise_le"?: string,"id"?: string,"montant_ht"?: number,"montant_ttc"?: number,"ref"?: string | null,"societe_id"?: string | null,"statut"?: string,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -364,6 +376,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "factures_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
       referencedColumns: ["id"]
     }
                   ]
@@ -781,14 +799,14 @@ isOneToOne: false
                   ]
                 },"operations": {
                   Row: {
-                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"contact_source_id": string | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"mode_revente": string,"montant_emprunte": number | null,"motif": string | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_demande": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"secteur": string | null,"source": string | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"type": string | null,"updated_at": string,"ville": string | null
+                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"contact_source_id": string | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"mode_revente": string,"montant_emprunte": number | null,"motif": string | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_demande": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"secteur": string | null,"societe_id": string | null,"source": string | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"type": string | null,"updated_at": string,"ville": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"secteur"?: string | null,"source"?: string | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
+                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"secteur"?: string | null,"societe_id"?: string | null,"source"?: string | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
                   }
                   Update: {
-                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"secteur"?: string | null,"source"?: string | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
+                    "adresse"?: string | null,"apport"?: number | null,"archived_at"?: string | null,"contact_source_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_acte_achat"?: string | null,"date_compromis"?: string | null,"date_fin_conditions"?: string | null,"date_mise_en_vente"?: string | null,"date_offre"?: string | null,"date_vente"?: string | null,"decision"?: string | null,"documents_complets"?: boolean,"duree_mois"?: number | null,"echeance"?: string | null,"financement"?: number | null,"financement_calcule"?: boolean,"frais_financement"?: number | null,"frais_notaire"?: number | null,"frais_notaire_pct"?: number | null,"frais_vente"?: number | null,"frais_vente_pct"?: number | null,"id"?: string,"latitude"?: number | null,"lien_annonce"?: string | null,"longitude"?: number | null,"mode_revente"?: string,"montant_emprunte"?: number | null,"motif"?: string | null,"notes"?: string | null,"offre_cible"?: number | null,"portage"?: number | null,"potentiel"?: string | null,"prix_demande"?: number | null,"prochaine_action"?: string | null,"ref"?: string | null,"regime_tva"?: string,"responsable_id"?: string | null,"revente_fai"?: number | null,"secteur"?: string | null,"societe_id"?: string | null,"source"?: string | null,"statut"?: string,"surface_m2"?: number | null,"taux_credit_annuel"?: number | null,"titre"?: string | null,"travaux"?: number | null,"type"?: string | null,"updated_at"?: string,"ville"?: string | null
                   }
                   Relationships: [
                     {
@@ -808,6 +826,12 @@ isOneToOne: false
       columns: ["responsable_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "operations_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
       referencedColumns: ["id"]
     }
                   ]
@@ -962,6 +986,26 @@ isOneToOne: false
       columns: ["operation_id"]
 isOneToOne: false
       referencedRelation: "operations_vue"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"societes": {
+                  Row: {
+                    "activite": string,"adresse": string | null,"archived_at": string | null,"associes": string | null,"assurance_decennale": string | null,"capital_social": number | null,"conditions_paiement": string | null,"couleur": string,"created_at": string,"created_by": string | null,"forme_juridique": string | null,"id": string,"nom": string,"nom_court": string | null,"notes": string | null,"ordre": number,"rcs": string | null,"regime_tva": string | null,"siret": string | null,"statut": string,"tva_intracom": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activite"?: string,"adresse"?: string | null,"archived_at"?: string | null,"associes"?: string | null,"assurance_decennale"?: string | null,"capital_social"?: number | null,"conditions_paiement"?: string | null,"couleur"?: string,"created_at"?: string,"created_by"?: string | null,"forme_juridique"?: string | null,"id"?: string,"nom": string,"nom_court"?: string | null,"notes"?: string | null,"ordre"?: number,"rcs"?: string | null,"regime_tva"?: string | null,"siret"?: string | null,"statut"?: string,"tva_intracom"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "activite"?: string,"adresse"?: string | null,"archived_at"?: string | null,"associes"?: string | null,"assurance_decennale"?: string | null,"capital_social"?: number | null,"conditions_paiement"?: string | null,"couleur"?: string,"created_at"?: string,"created_by"?: string | null,"forme_juridique"?: string | null,"id"?: string,"nom"?: string,"nom_court"?: string | null,"notes"?: string | null,"ordre"?: number,"rcs"?: string | null,"regime_tva"?: string | null,"siret"?: string | null,"statut"?: string,"tva_intracom"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "societes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1186,7 +1230,7 @@ isOneToOne: false
                   ]
                 },"chantiers_vue": {
                   Row: {
-                    "adresse": string | null,"archived_at": string | null,"avancement_prevu": number | null,"avancement_reel": number | null,"budget": number | null,"client_id": string | null,"created_at": string,"created_by": string | null,"date_debut": string | null,"date_fin_prevue": string | null,"date_fin_reelle": string | null,"demarrage_force": boolean,"depense_ht": number | null,"depenses_en_attente": number | null,"devis_ht": number | null,"ecart_avancement": number | null,"encaisse": number | null,"engage_ht": number | null,"equipe": (string)[],"facture_ttc": number | null,"id": string,"jours_retard": number | null,"latitude": number | null,"lead_id": string | null,"longitude": number | null,"nb_problemes_ouverts": number | null,"nb_taches": number | null,"nb_taches_bloquees": number | null,"nom": string,"operation_id": string | null,"ref": string | null,"responsable_id": string | null,"reste_a_encaisser": number | null,"reste_budget": number | null,"statut": string,"updated_at": string,"ville": string | null
+                    "adresse": string | null,"archived_at": string | null,"avancement_prevu": number | null,"avancement_reel": number | null,"budget": number | null,"client_id": string | null,"created_at": string,"created_by": string | null,"date_debut": string | null,"date_fin_prevue": string | null,"date_fin_reelle": string | null,"demarrage_force": boolean,"depense_ht": number | null,"depenses_en_attente": number | null,"devis_ht": number | null,"ecart_avancement": number | null,"encaisse": number | null,"engage_ht": number | null,"equipe": (string)[],"facture_ttc": number | null,"id": string,"jours_retard": number | null,"latitude": number | null,"lead_id": string | null,"longitude": number | null,"nb_problemes_ouverts": number | null,"nb_taches": number | null,"nb_taches_bloquees": number | null,"nom": string,"operation_id": string | null,"ref": string | null,"responsable_id": string | null,"reste_a_encaisser": number | null,"reste_budget": number | null,"societe_id": string | null,"statut": string,"updated_at": string,"ville": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1231,6 +1275,12 @@ isOneToOne: false
       columns: ["responsable_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chantiers_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
       referencedColumns: ["id"]
     }
                   ]
@@ -1354,7 +1404,7 @@ isOneToOne: false
                   ]
                 },"operations_vue": {
                   Row: {
-                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"benefice": number | null,"benefice_avec_tva": number | null,"capital_necessaire": number | null,"contact_source_id": string | null,"cout_total": number | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"financement_retenu": number | null,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_notaire_retenus": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"frais_vente_retenus": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"marge_avec_tva_pct": number | null,"marge_pct": number | null,"mode_revente": string,"montant_emprunte": number | null,"motif": string | null,"nb_lots": number | null,"nb_lots_vendus": number | null,"nb_verifications": number | null,"nb_verifications_faites": number | null,"nb_verifications_probleme": number | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_achat": number | null,"prix_achat_retenu": number | null,"prix_demande": number | null,"prix_m2": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"revente_fai_retenue": number | null,"revente_nette": number | null,"secteur": string | null,"source": string | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"tva_due": number | null,"tva_taux_pct": number | null,"type": string | null,"updated_at": string,"ville": string | null
+                    "adresse": string | null,"apport": number | null,"archived_at": string | null,"benefice": number | null,"benefice_avec_tva": number | null,"capital_necessaire": number | null,"contact_source_id": string | null,"cout_total": number | null,"created_at": string,"created_by": string | null,"date_acte_achat": string | null,"date_compromis": string | null,"date_fin_conditions": string | null,"date_mise_en_vente": string | null,"date_offre": string | null,"date_vente": string | null,"decision": string | null,"documents_complets": boolean,"duree_mois": number | null,"echeance": string | null,"financement": number | null,"financement_calcule": boolean,"financement_retenu": number | null,"frais_financement": number | null,"frais_notaire": number | null,"frais_notaire_pct": number | null,"frais_notaire_retenus": number | null,"frais_vente": number | null,"frais_vente_pct": number | null,"frais_vente_retenus": number | null,"id": string,"latitude": number | null,"lien_annonce": string | null,"longitude": number | null,"marge_avec_tva_pct": number | null,"marge_pct": number | null,"mode_revente": string,"montant_emprunte": number | null,"motif": string | null,"nb_lots": number | null,"nb_lots_vendus": number | null,"nb_verifications": number | null,"nb_verifications_faites": number | null,"nb_verifications_probleme": number | null,"notes": string | null,"offre_cible": number | null,"portage": number | null,"potentiel": string | null,"prix_achat": number | null,"prix_achat_retenu": number | null,"prix_demande": number | null,"prix_m2": number | null,"prochaine_action": string | null,"ref": string | null,"regime_tva": string,"responsable_id": string | null,"revente_fai": number | null,"revente_fai_retenue": number | null,"revente_nette": number | null,"secteur": string | null,"societe_id": string | null,"source": string | null,"statut": string,"surface_m2": number | null,"taux_credit_annuel": number | null,"titre": string | null,"travaux": number | null,"tva_due": number | null,"tva_taux_pct": number | null,"type": string | null,"updated_at": string,"ville": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1375,6 +1425,12 @@ isOneToOne: false
       columns: ["responsable_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "operations_societe_id_fkey"
+      columns: ["societe_id"]
+isOneToOne: false
+      referencedRelation: "societes"
       referencedColumns: ["id"]
     }
                   ]

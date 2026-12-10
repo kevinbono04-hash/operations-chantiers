@@ -6,23 +6,30 @@ import { useActionFormulaire } from "@/components/commun/use-action-formulaire";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SOURCES_OPERATION, TYPES_OPERATION } from "@/lib/operations";
+import type { Societe } from "@/lib/societes";
 
-/** Création en 5 champs, sans étape bloquante : le reste se complète sur la fiche. */
-export function FormulaireNouvelleOperation({ villes }: { villes: { nom: string; secteur: string | null }[] }) {
+/** Création en quelques champs, sans étape bloquante : le reste se complète sur la fiche. */
+export function FormulaireNouvelleOperation({
+  villes,
+  societes,
+  societeParDefaut,
+}: {
+  villes: { nom: string; secteur: string | null }[];
+  societes: Pick<Societe, "id" | "nom">[];
+  societeParDefaut: string | null;
+}) {
   const [etat, envoyer, enCours] = useActionFormulaire(creerOperation);
   return (
     <form onSubmit={envoyer} className="grid gap-4 sm:grid-cols-2">
-      <Champ libelle="Ville" htmlFor="op-ville">
-        <SelectNatif id="op-ville" name="ville" required defaultValue="">
-          <option value="" disabled>
-            Choisir…
-          </option>
+      <Champ libelle="Ville" htmlFor="op-ville" aide="Choisissez dans la liste ou tapez une nouvelle ville.">
+        <Input id="op-ville" name="ville" list="op-villes" required autoComplete="off" maxLength={80} className={CLASSE_CHAMP} />
+        <datalist id="op-villes">
           {villes.map((v) => (
             <option key={v.nom} value={v.nom}>
-              {v.nom}
+              {v.secteur ?? ""}
             </option>
           ))}
-        </SelectNatif>
+        </datalist>
       </Champ>
       <Champ libelle="Type de bien" htmlFor="op-type">
         <SelectNatif id="op-type" name="type" required defaultValue="">
@@ -67,6 +74,16 @@ export function FormulaireNouvelleOperation({ villes }: { villes: { nom: string;
           </option>
           {SOURCES_OPERATION.map((s) => (
             <option key={s}>{s}</option>
+          ))}
+        </SelectNatif>
+      </Champ>
+      <Champ libelle="Société" htmlFor="op-societe" aide="Celle qui achète et revend le bien.">
+        <SelectNatif id="op-societe" name="societe_id" defaultValue={societeParDefaut ?? ""}>
+          {societes.length === 0 && <option value="">Aucune société</option>}
+          {societes.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.nom}
+            </option>
           ))}
         </SelectNatif>
       </Champ>

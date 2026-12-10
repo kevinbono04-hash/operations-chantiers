@@ -106,6 +106,10 @@ const SchemaCreation = z.object({
   surface_m2: z.coerce.number({ error: "Indiquez la surface." }).positive({ error: "Indiquez la surface." }).max(100_000),
   source: z.enum(SOURCES_OPERATION, { error: "Choisissez la source." }),
   titre: texte(140),
+  societe_id: z
+    .string()
+    .transform((v) => (v === "" ? null : v))
+    .pipe(z.uuid().nullable()),
 });
 
 const nombreFr = (v: FormDataEntryValue | null) =>
@@ -121,10 +125,15 @@ export async function creerOperation(_etat: Retour | undefined, formData: FormDa
     surface_m2: nombreFr(formData.get("surface_m2")),
     source: formData.get("source"),
     titre: formData.get("titre") ?? null,
+    societe_id: String(formData.get("societe_id") ?? ""),
   });
   if (!champs.success) return { ok: false, message: champs.error.issues[0]?.message ?? "Formulaire incomplet." };
   const c = champs.data;
-  const { data: ville } = await supabase.from("villes").select("secteur").eq("nom", c.ville).maybeSingle();
+  // Ville libre (D-071) : une ville inconnue rejoint la liste, secteur « Autre ».
+  const { data: villes } = await supabase.from("villes").select("nom, secteur").is("archived_at", null);
+  const ville = (villes ?? []).find((v) => v.nom.toLocaleLowerCase("fr") === c.ville.toLocaleLowerCase("fr"));
+  if (ville) c.ville = ville.nom;
+  else await supabase.from("villes").insert({ nom: c.ville, secteur: "Autre", ordre: 900 });
   const { data, error } = await supabase
     .from("operations")
     .insert({

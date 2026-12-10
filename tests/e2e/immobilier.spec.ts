@@ -15,7 +15,7 @@ test.describe("direction : opérations", () => {
     const titre = titreUnique(info);
     try {
       await page.goto("/immobilier/nouvelle");
-      await page.getByLabel("Ville").selectOption({ index: 1 });
+      await page.getByLabel("Ville").fill("Antibes");
       await page.getByLabel("Type de bien").selectOption("Appartement");
       await page.getByLabel("Prix demandé").fill("250000");
       await page.getByLabel("Surface").fill("60");

@@ -15,36 +15,46 @@ import { aujourdhuiParis, date, euros, ilYA } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
+import { conditionChantiersSociete, lireSocieteActive } from "@/lib/societes-serveur";
 
-export const metadata: Metadata = { title: "Finances" };
+export const metadata: Metadata = { title: "Argent" };
 
 export default async function PageFinances() {
   const { supabase } = await exigerAcces("/finances");
   const p = await lireParametres();
   const aujourdhui = aujourdhuiParis();
+  const societe = await lireSocieteActive();
+  const condition = societe ? await conditionChantiersSociete(supabase, societe.id) : null;
+  // Le sélecteur du haut filtre dépenses, factures et chantiers sur la société choisie.
+  const parSociete = <T extends { eq: (colonne: "societe_id", valeur: string) => T }>(r: T) => (societe ? r.eq("societe_id", societe.id) : r);
+  const chantiersFiltres = supabase
+    .from("chantiers_vue")
+    .select("id, ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, devis_ht, facture_ttc, encaisse, reste_a_encaisser")
+    .is("archived_at", null)
+    .order("ref");
   const [attente, depenses, factures, chantiers, devis] = await Promise.all([
-    supabase
-      .from("depenses")
-      .select("id, libelle, montant_ht, montant_ttc, date_depense, created_at, justificatif_media_id, chantiers_vue(ref, nom), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
-      .eq("validation_statut", "En attente")
-      .is("archived_at", null)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("depenses")
-      .select("id, libelle, montant_ht, statut, validation_statut, date_depense, justificatif_media_id, chantiers_vue(ref), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
-      .is("archived_at", null)
+    parSociete(
+      supabase
+        .from("depenses")
+        .select("id, libelle, montant_ht, montant_ttc, date_depense, created_at, justificatif_media_id, chantiers_vue(ref, nom), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
+        .eq("validation_statut", "En attente")
+        .is("archived_at", null),
+    ).order("created_at", { ascending: false }),
+    parSociete(
+      supabase
+        .from("depenses")
+        .select("id, libelle, montant_ht, statut, validation_statut, date_depense, justificatif_media_id, chantiers_vue(ref), operations(ref), profiles!depenses_proposee_par_fkey(nom)")
+        .is("archived_at", null),
+    )
       .order("created_at", { ascending: false })
       .limit(25),
-    supabase
-      .from("factures")
-      .select("id, ref, type, montant_ht, montant_ttc, emise_le, echeance, statut, chantiers_vue(ref, nom), encaissements(montant, archived_at)")
-      .is("archived_at", null)
-      .order("emise_le", { ascending: false }),
-    supabase
-      .from("chantiers_vue")
-      .select("id, ref, nom, statut, budget, depense_ht, engage_ht, reste_budget, devis_ht, facture_ttc, encaisse, reste_a_encaisser")
-      .is("archived_at", null)
-      .order("ref"),
+    parSociete(
+      supabase
+        .from("factures")
+        .select("id, ref, type, montant_ht, montant_ttc, emise_le, echeance, statut, chantiers_vue(ref, nom), encaissements(montant, archived_at)")
+        .is("archived_at", null),
+    ).order("emise_le", { ascending: false }),
+    condition ? chantiersFiltres.or(condition) : chantiersFiltres,
     supabase.from("devis_vue").select("chantier_id, tva_taux, acompte_pct").eq("type", "Devis").eq("statut", "Accepté").not("chantier_id", "is", null),
   ]);
 
@@ -78,7 +88,7 @@ export default async function PageFinances() {
   return (
     <>
       <EnTetePage
-        titre="Finances"
+        titre={societe ? `Argent · ${societe.nom}` : "Argent"}
         description={`Une dépense au-dessus de ${euros(p.valeur("seuil_validation_depense_ht"))} HT attend votre validation (Paramètres → Règles).`}
         actions={<><BoutonExport href="/exports/depenses" /><NouvelleFacture chantiers={facturables} aujourdhui={aujourdhui} tvaDefaut={p.valeur("tva_taux") ?? 20} acompteDefaut={p.valeur("acompte_min") ?? 30} /></>}
       />
