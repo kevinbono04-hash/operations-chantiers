@@ -1,27 +1,28 @@
 import { versCsv, type Cellule } from "@/lib/csv";
 import { aujourdhuiParis } from "@/lib/format";
 import { filtrerOperations, lireFiltres } from "@/lib/liste-operations";
-import { PHASES_OPERATION, phaseOperation } from "@/lib/operations";
+import { etapeOperation } from "@/lib/operations";
 import { peutAcceder } from "@/lib/roles";
 import { lireSession } from "@/lib/session";
+import { lireSocieteActive, listerSocietes } from "@/lib/societes-serveur";
 
 // Export CSV de la liste des opérations, avec les mêmes filtres que l'écran.
 // La lecture passe par la session de l'utilisateur : la RLS s'applique.
 
-const COLONNES: [string, (o: Ligne, nom: (id: string | null) => string) => Cellule][] = [
+type Noms = { personne: (id: string | null) => string; societe: (id: string | null) => string };
+
+const COLONNES: [string, (o: Ligne, nom: Noms) => Cellule][] = [
   ["Réf.", (o) => o.ref],
+  ["Société", (o, nom) => nom.societe(o.societe_id)],
   ["Titre", (o) => o.titre],
   ["Type", (o) => o.type],
   ["Ville", (o) => o.ville],
   ["Secteur", (o) => o.secteur],
   ["Adresse", (o) => o.adresse],
-  ["Statut", (o) => o.statut],
-  ["Phase", (o) => {
-    const i = phaseOperation(o.statut ?? "");
-    return i === null ? "" : PHASES_OPERATION[i]?.nom;
-  }],
+  ["Étape", (o) => etapeOperation(o.statut ?? "")],
+  ["Jalon", (o) => o.statut],
   ["Potentiel", (o) => o.potentiel],
-  ["Responsable", (o, nom) => nom(o.responsable_id)],
+  ["Responsable", (o, nom) => nom.personne(o.responsable_id)],
   ["Source", (o) => o.source],
   ["Prix demandé", (o) => o.prix_demande],
   ["Offre cible", (o) => o.offre_cible],
@@ -62,8 +63,10 @@ const COLONNES: [string, (o: Ligne, nom: (id: string | null) => string) => Cellu
 
 type Ligne = Awaited<ReturnType<typeof lire>>[number];
 
-async function lire(supabase: NonNullable<Awaited<ReturnType<typeof lireSession>>>["supabase"]) {
-  const { data } = await supabase.from("operations_vue").select("*").is("archived_at", null);
+async function lire(supabase: NonNullable<Awaited<ReturnType<typeof lireSession>>>["supabase"], societeId: string | null) {
+  let requete = supabase.from("operations_vue").select("*").is("archived_at", null);
+  if (societeId) requete = requete.eq("societe_id", societeId);
+  const { data } = await requete;
   return data ?? [];
 }
 
@@ -74,9 +77,18 @@ export async function GET(requete: Request) {
   }
   const { supabase } = session;
   const filtres = lireFiltres(Object.fromEntries(new URL(requete.url).searchParams));
-  const [ops, { data: equipe }] = await Promise.all([lire(supabase), supabase.from("profiles").select("id, nom")]);
+  const active = await lireSocieteActive();
+  const [ops, { data: equipe }, societes] = await Promise.all([
+    lire(supabase, active?.id ?? null),
+    supabase.from("profiles").select("id, nom"),
+    listerSocietes(),
+  ]);
   const noms = new Map((equipe ?? []).map((p) => [p.id, p.nom]));
-  const nom = (id: string | null) => (id ? (noms.get(id) ?? "") : "");
+  const nomsSocietes = new Map(societes.map((s) => [s.id, s.nom]));
+  const nom: Noms = {
+    personne: (id) => (id ? (noms.get(id) ?? "") : ""),
+    societe: (id) => (id ? (nomsSocietes.get(id) ?? "") : ""),
+  };
 
   const lignes = filtrerOperations(ops, filtres).map((o) => COLONNES.map(([, f]) => f(o, nom)));
   const csv = versCsv(

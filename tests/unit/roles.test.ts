@@ -9,36 +9,34 @@ describe("menus par rôle (critère de la phase 1)", () => {
     expect(new Set(menus).size).toBe(4);
   });
 
-  it("la direction voit les 9 rubriques du CLAUDE.md + Tâches", () => {
-    expect(libelles("direction")).toEqual([
-      "Tableau de bord",
-      "Immobilier",
-      "Rénovation",
-      "Chantiers",
-      "Tâches",
-      "Contacts",
-      "Sous-traitants",
-      "Finances",
-      "Comptes rendus",
-      "Paramètres",
-    ]);
+  it("la direction voit les 7 rubriques de la phase 7 (D-072)", () => {
+    expect(libelles("direction")).toEqual(["Ma semaine", "Opérations", "Chantiers", "Argent", "Partenaires", "Équipe", "Paramètres"]);
+  });
+
+  it("les onglets d'une rubrique suivent le rôle", () => {
+    const chantiers = (role: (typeof ROLES)[number]) => menuPour(role).find((e) => e.href === "/chantiers")?.onglets?.map((o) => o.libelle);
+    expect(chantiers("direction")).toEqual(["Chantiers", "Clients et devis", "Tâches"]);
+    expect(chantiers("execution")).toEqual(["Chantiers", "Tâches"]);
+    expect(peutAcceder("execution", "/renovation")).toBe(false);
+    expect(peutAcceder("direction", "/parametres/societes")).toBe(true);
+    expect(peutAcceder("developpement", "/parametres/societes")).toBe(false);
   });
 
   it("l'exécution ne voit ni l'immobilier, ni la rénovation, ni les finances", () => {
     const m = libelles("execution");
-    for (const interdit of ["Immobilier", "Rénovation", "Finances", "Paramètres", "Contacts"]) {
+    for (const interdit of ["Opérations", "Argent", "Paramètres"]) {
       expect(m).not.toContain(interdit);
     }
     expect(m).toContain("Chantiers");
   });
 
-  it("le développement ne voit ni les finances ni les paramètres", () => {
-    expect(libelles("developpement")).not.toContain("Finances");
+  it("le développement ne voit ni l'argent ni les paramètres", () => {
+    expect(libelles("developpement")).not.toContain("Argent");
     expect(libelles("developpement")).not.toContain("Paramètres");
   });
 
   it("le sous-traitant ne voit que son tableau de bord et ses tâches", () => {
-    expect(libelles("sous_traitant")).toEqual(["Tableau de bord", "Tâches"]);
+    expect(libelles("sous_traitant")).toEqual(["Ma semaine", "Tâches"]);
   });
 
   it("barre d'onglets du téléphone : 4 onglets, toujours Accueil et Moi", () => {

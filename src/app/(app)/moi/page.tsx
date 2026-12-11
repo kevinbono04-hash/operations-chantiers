@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initiales } from "@/lib/format";
-import { LIBELLES_ROLES, menuPour, PAGES_SECONDAIRES, peutAcceder } from "@/lib/roles";
+import { LIBELLES_ROLES, menuPour, peutAcceder } from "@/lib/roles";
 import { exigerProfil } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Moi" };
@@ -45,23 +45,6 @@ export default async function PageMoi() {
           })}
         </nav>
       </Card>
-
-      {PAGES_SECONDAIRES.some((e) => e.roles.includes(profil.role)) && (
-        <Card className="gap-0 py-1">
-          <nav aria-label="Pilotage">
-            {PAGES_SECONDAIRES.filter((e) => e.roles.includes(profil.role)).map((e) => {
-              const Icone = ICONES[e.icone];
-              return (
-                <Link key={e.href} href={e.href} className="flex min-h-12 items-center gap-3 border-b px-4 text-sm last:border-b-0">
-                  <Icone className="size-4.5 text-muted-foreground" aria-hidden="true" />
-                  <span className="flex-1">{e.libelle}</span>
-                  <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-                </Link>
-              );
-            })}
-          </nav>
-        </Card>
-      )}
 
       {peutAcceder(profil.role, "/depenses") && (
         <Card className="gap-0 py-1">

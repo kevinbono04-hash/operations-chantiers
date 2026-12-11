@@ -1,16 +1,17 @@
 "use client";
 
-import { BookOpen, Check, CopyPlus, FileDown, Loader2, Plus, Send, Trash2, TriangleAlert, X } from "lucide-react";
+import { BookOpen, Check, CopyPlus, FileDown, Loader2, Plus, Send, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changerStatutDevis, enregistrerDevis, nouvelleVersionDevis } from "@/app/actions/renovation";
+import { Point } from "@/components/commun/point";
 import { Champ, CLASSE_CHAMP, lireNombre, SelectNatif } from "@/components/commun/champs";
 import { Pastille, TON_DEVIS } from "@/components/commun/pastille";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { prixParLaMarge, sousTotauxParLot, totalLigne, totauxDevis } from "@/lib/calculs/devis";
+import { ajusterPrix, margeApresImprevus, prixConseille, prixParLaMarge, sousTotauxParLot, totalLigne, totauxDevis } from "@/lib/calculs/devis";
 import { euros, pourcent } from "@/lib/format";
 import type { DonneesDevisPdf } from "@/lib/pdf/donnees-devis";
 import { cn } from "@/lib/utils";
@@ -49,17 +50,21 @@ export type DevisEditeur = {
 
 const TAUX_TVA = [20, 10, 5.5, 0];
 let compteur = 0;
-const nouvelleCle = () => `l${++compteur}`;
+// Lignes du devis : clés fixes au chargement (identiques côté serveur et navigateur), puis compteur.
+const nouvelleCle = () => `n${++compteur}`;
 
 export function EditeurDevis({
   devis,
   bibliotheque,
   margeMin,
+  provisionPct = null,
   pdf,
 }: {
   devis: DevisEditeur;
   bibliotheque: PrixBibliotheque[];
   margeMin: number | null;
+  /** Provision pour imprévus (Paramètres) : sert au prix conseillé. */
+  provisionPct?: number | null;
   /** En-tête, client et mentions : le reste du PDF vient de l'écran. */
   pdf: Omit<DonneesDevisPdf, "lignes" | "objet" | "date" | "tvaTaux" | "acomptePct" | "conditions">;
 }) {
@@ -71,7 +76,7 @@ export function EditeurDevis({
   const [tva, setTva] = useState(devis.tvaTaux);
   const [acompte, setAcompte] = useState<number | null>(devis.acomptePct);
   const [conditions, setConditions] = useState(devis.conditions);
-  const [lignes, setLignes] = useState<LigneEditeur[]>(() => devis.lignes.map((l) => ({ ...l, cle: nouvelleCle() })));
+  const [lignes, setLignes] = useState<LigneEditeur[]>(() => devis.lignes.map((l, i) => ({ ...l, cle: `d${i}` })));
   const [modeMarge, setModeMarge] = useState(false);
   const [margeVisee, setMargeVisee] = useState<number | null>(margeMin);
   const [modifie, setModifie] = useState(false);
@@ -81,6 +86,9 @@ export function EditeurDevis({
   const lots = useMemo(() => sousTotauxParLot(lignes), [lignes]);
   const sousSeuil = t.margePct !== null && margeMin !== null && t.margePct < margeMin;
   const sansCout = lignes.filter((l) => l.coutUnitaire === null).length;
+  const conseil = prixConseille(t.coutTotal, provisionPct, margeMin);
+  const apresImprevus = margeApresImprevus(t.totalHt, conseil.coutRevient);
+  const ecartConseil = conseil.prixHt === null ? null : Math.round((conseil.prixHt - t.totalHt) * 100) / 100;
 
   const toucher = () => setModifie(true);
   function majLigne(cle: string, champs: Partial<LigneEditeur>) {
@@ -337,6 +345,16 @@ export function EditeurDevis({
             <dd className={cn("text-right font-semibold", sousSeuil ? "text-destructive" : "text-success")} data-testid="marge">
               {euros(t.margeHt, true)} · {pourcent(t.margePct)}
             </dd>
+            {conseil.provision > 0 && (
+              <>
+                <dt className="text-muted-foreground">Imprévus ({pourcent(provisionPct, 0)})</dt>
+                <dd className="text-right text-muted-foreground">{euros(conseil.provision, true)}</dd>
+                <dt className="text-muted-foreground">Marge après imprévus</dt>
+                <dd className="text-right text-muted-foreground" data-testid="marge-apres-imprevus">
+                  {euros(apresImprevus.margeHt, true)} · {pourcent(apresImprevus.margePct)}
+                </dd>
+              </>
+            )}
             <dt className="text-muted-foreground">TVA {String(tva).replace(".", ",")} %</dt>
             <dd className="text-right text-muted-foreground">{euros(t.tva, true)}</dd>
             <dt className="font-medium">Total TTC</dt>
@@ -348,9 +366,40 @@ export function EditeurDevis({
               </>
             )}
           </dl>
+          {conseil.prixHt !== null && ecartConseil !== null && (
+            <div className="space-y-2 rounded-lg border border-dashed p-2 text-xs" data-testid="prix-conseille">
+              <p className="flex items-baseline justify-between gap-2">
+                <span className="font-medium">Prix conseillé</span>
+                <span className="chiffres text-sm font-semibold">{euros(conseil.prixHt, true)} HT</span>
+              </p>
+              <p className="text-muted-foreground">
+                Pour {pourcent(margeMin, 0)} de marge
+                {conseil.provision > 0 ? `, imprévus de ${pourcent(provisionPct, 0)} compris` : ""}.{" "}
+                {ecartConseil > 0.5
+                  ? `Il manque ${euros(ecartConseil, true)} HT.`
+                  : ecartConseil < -0.5
+                    ? `Votre prix le dépasse de ${euros(-ecartConseil, true)} HT.`
+                    : "Votre prix est au niveau conseillé."}
+              </p>
+              {modifiable && ecartConseil > 0.5 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="min-h-11 w-full"
+                  onClick={() => {
+                    setLignes((ls) => ajusterPrix(ls, conseil.prixHt ?? 0, provisionPct ?? 0, margeMin ?? 0));
+                    toucher();
+                  }}
+                >
+                  Appliquer le prix conseillé
+                </Button>
+              )}
+            </div>
+          )}
           {sousSeuil && (
             <p role="alert" className="flex gap-2 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">
-              <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+              <Point className="mt-px" />
               Marge sous le minimum de {pourcent(margeMin, 0)} (Paramètres).
             </p>
           )}

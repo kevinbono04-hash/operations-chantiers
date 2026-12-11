@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Retour } from "@/app/actions/parametres";
 import { scenariosParDefaut } from "@/lib/calculs/scenarios";
-import { SOURCES_OPERATION, STATUTS_OPERATION, STATUTS_VERIFICATION, TYPES_OPERATION } from "@/lib/operations";
+import { MODELES_OPERATION, type ModeleOperation, SOURCES_OPERATION, STATUTS_OPERATION, STATUTS_VERIFICATION, TYPES_OPERATION } from "@/lib/operations";
+import { lirePrevuReel } from "@/lib/argent-serveur";
+import { aujourdhuiParis } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { exigerRole } from "@/lib/session";
 
@@ -106,6 +108,11 @@ const SchemaCreation = z.object({
   surface_m2: z.coerce.number({ error: "Indiquez la surface." }).positive({ error: "Indiquez la surface." }).max(100_000),
   source: z.enum(SOURCES_OPERATION, { error: "Choisissez la source." }),
   titre: texte(140),
+  societe_id: z
+    .string()
+    .transform((v) => (v === "" ? null : v))
+    .pipe(z.uuid().nullable()),
+  modele: z.enum(MODELES_OPERATION.map((m) => m.valeur) as [ModeleOperation, ...ModeleOperation[]]),
 });
 
 const nombreFr = (v: FormDataEntryValue | null) =>
@@ -121,10 +128,16 @@ export async function creerOperation(_etat: Retour | undefined, formData: FormDa
     surface_m2: nombreFr(formData.get("surface_m2")),
     source: formData.get("source"),
     titre: formData.get("titre") ?? null,
+    societe_id: String(formData.get("societe_id") ?? ""),
+    modele: String(formData.get("modele") || "Achat-revente"),
   });
   if (!champs.success) return { ok: false, message: champs.error.issues[0]?.message ?? "Formulaire incomplet." };
   const c = champs.data;
-  const { data: ville } = await supabase.from("villes").select("secteur").eq("nom", c.ville).maybeSingle();
+  // Ville libre (D-071) : une ville inconnue rejoint la liste, secteur « Autre ».
+  const { data: villes } = await supabase.from("villes").select("nom, secteur").is("archived_at", null);
+  const ville = (villes ?? []).find((v) => v.nom.toLocaleLowerCase("fr") === c.ville.toLocaleLowerCase("fr"));
+  if (ville) c.ville = ville.nom;
+  else await supabase.from("villes").insert({ nom: c.ville, secteur: "Autre", ordre: 900 });
   const { data, error } = await supabase
     .from("operations")
     .insert({
@@ -147,6 +160,20 @@ const SchemaStatut = z.object({
 });
 
 /** Changement de statut (kanban ou fiche). Les dates clés se remplissent en base. */
+/**
+ * Clôture (D-078) : au passage en « Vendu », le bénéfice et la marge réels sont figés.
+ * Ils ne bougent plus ensuite, même si une dépense arrive en retard.
+ */
+async function figerResultat(supabase: Awaited<ReturnType<typeof exigerRole>>["supabase"], id: string) {
+  const { data: op } = await supabase.from("operations_vue").select("*").eq("id", id).maybeSingle();
+  if (!op || op.cloture_le) return;
+  const r = await lirePrevuReel(supabase, op);
+  await supabase
+    .from("operations")
+    .update({ cloture_benefice: r.beneficeReel, cloture_marge_pct: r.margeReelPct, cloture_le: aujourdhuiParis() })
+    .eq("id", id);
+}
+
 export async function changerStatut(id: string, statut: string, motif?: string | null): Promise<Retour> {
   const { supabase } = await exigerRole(ROLES_IMMO);
   const valide = SchemaStatut.safeParse({ id, statut, motif: motif ?? null });
@@ -155,6 +182,7 @@ export async function changerStatut(id: string, statut: string, motif?: string |
   if (valide.data.statut === "Abandonné" && valide.data.motif) maj.motif = valide.data.motif;
   const { error, count } = await supabase.from("operations").update(maj, { count: "exact" }).eq("id", valide.data.id);
   if (error || count === 0) return { ok: false, message: messageErreur(error, "Changement de statut refusé.") };
+  if (valide.data.statut === "Vendu") await figerResultat(supabase, valide.data.id);
   rafraichir();
   return { ok: true, message: `Statut : ${valide.data.statut}.` };
 }

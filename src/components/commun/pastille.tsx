@@ -92,3 +92,14 @@ export const TON_DEVIS: Record<string, Ton> = {
   Accepté: "bon",
   Refusé: "danger",
 };
+
+// Couleur par étape d'opération (phase 7, D-073).
+export const TON_ETAPE_OPERATION: Record<string, Ton> = {
+  Opportunité: "info",
+  Analyse: "neutre",
+  Financement: "alerte",
+  Travaux: "bon",
+  Commercialisation: "bon",
+  Clôturée: "discret",
+  Abandonnée: "discret",
+};

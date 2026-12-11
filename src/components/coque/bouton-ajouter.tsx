@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Camera, Images, Phone, Plus, Receipt, StickyNote, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Building2, Flag, Camera, Images, Phone, Plus, Receipt, StickyNote, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const ICONES_ACTIONS: Record<ActionRapide, LucideIcon> = {
   photo: Camera,
   note: StickyNote,
-  probleme: TriangleAlert,
+  probleme: Flag,
   depense: Receipt,
   contact: Phone,
   operation: Building2,

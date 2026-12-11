@@ -7,9 +7,13 @@ import { ListeEchanges } from "@/components/contacts/liste-echanges";
 import { BarreAvancement } from "@/components/commun/barre-avancement";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Historique } from "@/components/commun/historique";
-import { Pastille, TON_STATUT_CHANTIER, TON_STATUT_OPERATION } from "@/components/commun/pastille";
-import { BarrePhases } from "@/components/immobilier/barre-phases";
+import { Pastille, TON_ETAPE_OPERATION, TON_STATUT_CHANTIER } from "@/components/commun/pastille";
+import { ParcoursEtapes } from "@/components/immobilier/parcours-etapes";
+import { SectionFinancement } from "@/components/immobilier/section-financement";
+import { ChoixSociete } from "@/components/commun/choix-societe";
+import { PastilleSociete } from "@/components/coque/selecteur-societe";
 import { BoutonLettreOffre } from "@/components/immobilier/bouton-lettre-offre";
+import { SectionClub, SectionSpv } from "@/components/immobilier/section-modeles";
 import { Calculateur } from "@/components/immobilier/calculateur";
 import { type PhotoOperation, PhotosOperation } from "@/components/immobilier/photos-operation";
 import { ChangerStatut } from "@/components/immobilier/changer-statut";
@@ -23,12 +27,17 @@ import { echeancesProches } from "@/lib/calculs/echeances";
 import { aujourdhuiParis, date, euros, nombre, plusJours } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
+import { etapeOperation, libelleEtapeJalon } from "@/lib/operations";
 import { exigerAcces } from "@/lib/session";
+import { societesParId } from "@/lib/societes-serveur";
 import type { Database } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
 
 const ONGLETS = [
   { valeur: "synthese", libelle: "Synthèse" },
+  { valeur: "financement", libelle: "Financement" },
+  { valeur: "investisseurs", libelle: "Investisseurs", modele: "SPV investisseurs" },
+  { valeur: "accompagnement", libelle: "Accompagnement", modele: "Accompagnement Club" },
   { valeur: "scenarios", libelle: "Scénarios" },
   { valeur: "verifications", libelle: "Vérifications" },
   { valeur: "documents", libelle: "Documents" },
@@ -58,14 +67,14 @@ export default async function PageOperation({ params, searchParams }: PageProps<
   if (!op?.id) notFound();
   const id = op.id;
 
-  const [p, lots, scenarios, verifications, profils, nbEchanges, chantiers, medias] = await Promise.all([
+  const [p, lots, scenarios, verifications, profils, nbEchanges, chantiers, medias, societes] = await Promise.all([
     lireParametres(),
     supabase.from("lots_revente").select("id, nom, surface_m2, prix_vente_fai, frais_vente, statut").eq("operation_id", id).is("archived_at", null).order("ordre"),
     supabase.from("scenarios").select("id, nom, prix_achat, frais_notaire, travaux, financement, portage, revente_fai, frais_vente, duree_mois").eq("operation_id", id).is("archived_at", null),
     supabase.from("verifications").select("id, categorie, point, statut, notes").eq("operation_id", id).is("archived_at", null).order("ordre"),
     supabase.from("profiles").select("id, nom, role").in("role", ["direction", "developpement"]).eq("actif", true).order("nom"),
     supabase.from("interactions").select("*", { count: "exact", head: true }).eq("objet_type", "operation").eq("objet_id", id),
-    supabase.from("chantiers_vue").select("id, ref, nom, statut, avancement_reel, avancement_prevu, jours_retard, budget, depense_ht, engage_ht, date_debut, date_fin_prevue").eq("operation_id", id),
+    supabase.from("chantiers_vue").select("id, ref, nom, statut, societe_id, avancement_reel, avancement_prevu, jours_retard, budget, depense_ht, engage_ht, date_debut, date_fin_prevue").eq("operation_id", id),
     supabase
       .from("medias")
       .select("id, bucket_path, miniature_path, tags, legende")
@@ -75,6 +84,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
       .is("archived_at", null)
       .order("created_at")
       .order("id"),
+    societesParId(),
   ]);
   const liens = await liensPhotos(supabase, (medias.data ?? []).flatMap((m) => [m.miniature_path, m.bucket_path]));
   const photos: PhotoOperation[] = (medias.data ?? []).flatMap((m) => {
@@ -108,7 +118,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
     <>
       <p className="mb-2 text-sm">
         <Link href="/immobilier" className="text-muted-foreground hover:text-foreground">
-          ← Immobilier
+          ← Opérations
         </Link>
       </p>
 
@@ -127,9 +137,17 @@ export default async function PageOperation({ params, searchParams }: PageProps<
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {modifiable ? (
+              <ChoixSociete table="operations" id={id} societeId={op.societe_id} societes={[...societes.values()]} className="w-48" />
+            ) : (
+              <PastilleSociete societe={op.societe_id ? societes.get(op.societe_id) : null} />
+            )}
+            {op.modele && op.modele !== "Achat-revente" && <Pastille ton="info">{op.modele}</Pastille>}
+            {modifiable ? (
               <ChangerStatut id={id} statut={op.statut ?? "Nouveau"} estDirection={estDirection} />
             ) : (
-              <Pastille ton={TON_STATUT_OPERATION[op.statut ?? ""]}>{op.statut}</Pastille>
+              <Pastille ton={TON_ETAPE_OPERATION[etapeOperation(op.statut ?? "Nouveau")]}>
+                {libelleEtapeJalon(op.statut ?? "Nouveau")}
+              </Pastille>
             )}
             {modifiable &&
               (op.offre_cible ? (
@@ -143,9 +161,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
           </div>
         </div>
         <PhotosOperation operationId={id} reference={op.ref ?? ""} photos={photos} modifiable={modifiable} />
-        <div className="max-w-xl">
-          <BarrePhases statut={op.statut ?? "Nouveau"} />
-        </div>
+        <ParcoursEtapes statut={op.statut ?? "Nouveau"} />
         {op.statut === "Abandonné" && op.motif && <p className="text-sm text-muted-foreground">Motif d&apos;abandon : {op.motif}</p>}
         {echeances.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label="Dates clés proches">
@@ -165,7 +181,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
 
       <nav aria-label="Rubriques de l'opération" className="relative -mx-4 mb-5 overflow-x-auto border-b px-4 lg:mx-0 lg:px-0">
         <ul className="flex min-w-max gap-1">
-          {ONGLETS.map((o) => (
+          {ONGLETS.filter((o) => !("modele" in o) || o.modele === op.modele).map((o) => (
             <li key={o.valeur}>
               <Link
                 href={`/immobilier/${op.ref}${o.valeur === "synthese" ? "" : `?onglet=${o.valeur}`}`}
@@ -187,6 +203,10 @@ export default async function PageOperation({ params, searchParams }: PageProps<
         <SectionSynthese op={op} id={id} lots={lots.data ?? []} seuils={seuils} modifiable={modifiable} estDirection={estDirection} nouvelle={sp.nouvelle === "1"} profils={profils.data ?? []} />
       )}
 
+      {onglet === "financement" && <SectionFinancement op={op} modifiable={modifiable} />}
+      {onglet === "investisseurs" && op.modele === "SPV investisseurs" && <SectionSpv op={op} modifiable={modifiable} />}
+      {onglet === "accompagnement" && op.modele === "Accompagnement Club" && <SectionClub op={op} modifiable={modifiable} />}
+
       {onglet === "scenarios" && (
         <Scenarios
           operationId={id}
@@ -203,7 +223,7 @@ export default async function PageOperation({ params, searchParams }: PageProps<
 
       {onglet === "documents" && <SectionDocuments id={id} />}
 
-      {onglet === "chantier" && <SectionChantier chantiers={chantiers.data ?? []} travauxPrevus={op.travaux} statut={op.statut ?? ""} />}
+      {onglet === "chantier" && <SectionChantier chantiers={chantiers.data ?? []} travauxPrevus={op.travaux} statut={op.statut ?? ""} societes={societes} />}
 
       {onglet === "contacts" && <SectionContacts id={id} contactSourceId={op.contact_source_id} relance={plusJours(aujourdhui, p.valeur("agence_relance_jours") ?? 3)} />}
 
@@ -343,8 +363,10 @@ function SectionChantier({
   chantiers,
   travauxPrevus,
   statut,
+  societes,
 }: {
-  chantiers: { id: string | null; ref: string | null; nom: string | null; statut: string | null; avancement_reel: number | null; avancement_prevu: number | null; jours_retard: number | null; budget: number | null; depense_ht: number | null; engage_ht: number | null; date_debut: string | null; date_fin_prevue: string | null }[];
+  societes: Awaited<ReturnType<typeof societesParId>>;
+  chantiers: { id: string | null; ref: string | null; nom: string | null; statut: string | null; societe_id: string | null; avancement_reel: number | null; avancement_prevu: number | null; jours_retard: number | null; budget: number | null; depense_ht: number | null; engage_ht: number | null; date_debut: string | null; date_fin_prevue: string | null }[];
   travauxPrevus: number | null;
   statut: string;
 }) {
@@ -377,6 +399,11 @@ function SectionChantier({
                 <p className="text-xs text-muted-foreground">
                   {date(c.date_debut)} → {date(c.date_fin_prevue)}
                 </p>
+                {c.societe_id && societes.get(c.societe_id) && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    Réalisé par <PastilleSociete societe={societes.get(c.societe_id)} />
+                  </p>
+                )}
               </div>
               <Pastille ton={TON_STATUT_CHANTIER[c.statut ?? ""]}>{c.statut}</Pastille>
             </div>

@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Circle, Minus, StickyNote, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Check, Circle, Minus, StickyNote } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { modifierVerification } from "@/app/actions/operations";
+import { Point } from "@/components/commun/point";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES_VERIFICATION, type StatutVerification } from "@/lib/operations";
@@ -18,10 +19,10 @@ export type Verification = {
   notes: string | null;
 };
 
-const ETATS: { statut: StatutVerification; libelle: string; Icone: LucideIcon; actif: string }[] = [
+const ETATS: { statut: StatutVerification; libelle: string; Icone: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>; actif: string }[] = [
   { statut: "À vérifier", libelle: "À vérifier", Icone: Circle, actif: "border-border bg-muted text-foreground" },
   { statut: "OK", libelle: "OK", Icone: Check, actif: "border-success/40 bg-success/12 text-success" },
-  { statut: "Problème", libelle: "Problème", Icone: TriangleAlert, actif: "border-destructive/40 bg-destructive/10 text-destructive" },
+  { statut: "Problème", libelle: "Problème", Icone: Point, actif: "border-destructive/40 bg-destructive/10 text-destructive" },
   { statut: "Sans objet", libelle: "Sans objet", Icone: Minus, actif: "border-border bg-muted text-muted-foreground" },
 ];
 

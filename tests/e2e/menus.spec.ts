@@ -2,19 +2,44 @@ import { expect, test } from "@playwright/test";
 import { etat, ROLES_DEMO, type RoleDemo } from "./comptes";
 
 // Critère « terminé » de la phase 1 : « Je me connecte avec chacun des 4 rôles et je vois des menus différents ».
-const MENU_ORDINATEUR: Record<RoleDemo, string[]> = {
-  direction: ["Tableau de bord", "Immobilier", "Rénovation", "Chantiers", "Tâches", "Contacts", "Sous-traitants", "Finances", "Comptes rendus", "Paramètres"],
-  developpement: ["Tableau de bord", "Immobilier", "Rénovation", "Chantiers", "Contacts", "Sous-traitants", "Comptes rendus"],
-  execution: ["Tableau de bord", "Chantiers", "Tâches", "Sous-traitants", "Comptes rendus"],
-  sous_traitant: ["Tableau de bord", "Tâches"],
+// Phase 7 (D-072) : 7 rubriques, les onglets de chaque rubrique suivent le rôle.
+const MENU_ORDINATEUR: Record<RoleDemo, [string, string][]> = {
+  direction: [
+    ["Ma semaine", "/"],
+    ["Opérations", "/immobilier"],
+    ["Chantiers", "/chantiers"],
+    ["Argent", "/finances"],
+    ["Partenaires", "/contacts"],
+    ["Équipe", "/comptes-rendus"],
+    ["Paramètres", "/parametres"],
+  ],
+  developpement: [
+    ["Ma semaine", "/"],
+    ["Opérations", "/immobilier"],
+    ["Chantiers", "/chantiers"],
+    ["Partenaires", "/contacts"],
+    ["Équipe", "/comptes-rendus"],
+  ],
+  execution: [
+    ["Ma semaine", "/"],
+    ["Chantiers", "/chantiers"],
+    ["Sous-traitants", "/sous-traitants"],
+    ["Équipe", "/comptes-rendus"],
+  ],
+  sous_traitant: [
+    ["Ma semaine", "/"],
+    ["Tâches", "/taches"],
+  ],
 };
 
 const ONGLETS_TELEPHONE: Record<RoleDemo, string[]> = {
   direction: ["Accueil", "Chantiers", "Tâches", "Moi"],
-  developpement: ["Accueil", "Immobilier", "Rénovation", "Moi"],
+  developpement: ["Accueil", "Opérations", "Devis", "Moi"],
   execution: ["Accueil", "Chantiers", "Tâches", "Moi"],
   sous_traitant: ["Accueil", "Mes tâches", "Ma fiche", "Moi"],
 };
+
+const libelles = (role: RoleDemo) => MENU_ORDINATEUR[role].map(([l]) => l);
 
 for (const role of Object.keys(ROLES_DEMO) as RoleDemo[]) {
   test.describe(`rôle ${role}`, () => {
@@ -30,29 +55,18 @@ for (const role of Object.keys(ROLES_DEMO) as RoleDemo[]) {
         // Le menu complet est dans « Moi »
         await page.goto("/moi");
         const rubriques = page.getByRole("navigation", { name: "Toutes les rubriques" }).getByRole("link");
-        await expect(rubriques).toHaveText(MENU_ORDINATEUR[role]);
+        await expect(rubriques).toHaveText(libelles(role));
       } else {
         const menu = page.getByRole("navigation", { name: "Menu principal" }).getByRole("link");
-        await expect(menu).toHaveText(MENU_ORDINATEUR[role]);
+        await expect(menu).toHaveText(libelles(role));
       }
     });
 
     test("ouvre chaque rubrique de son menu sans erreur", async ({ page }) => {
       const erreurs: string[] = [];
       page.on("pageerror", (e) => erreurs.push(e.message));
-      for (const libelle of MENU_ORDINATEUR[role].slice(1)) {
-        const chemin = {
-          Immobilier: "/immobilier",
-          Rénovation: "/renovation",
-          Chantiers: "/chantiers",
-          Tâches: "/taches",
-          Contacts: "/contacts",
-          "Sous-traitants": "/sous-traitants",
-          Finances: "/finances",
-          "Comptes rendus": "/comptes-rendus",
-          Paramètres: "/parametres",
-        }[libelle];
-        const reponse = await page.goto(chemin ?? "/");
+      for (const [libelle, chemin] of MENU_ORDINATEUR[role].slice(1)) {
+        const reponse = await page.goto(chemin);
         expect(reponse?.status(), libelle).toBe(200);
         await expect(page).not.toHaveURL(/acces=refuse/);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

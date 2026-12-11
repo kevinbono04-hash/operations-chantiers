@@ -1,7 +1,8 @@
-import { CheckCircle2, HardHat, Mail, Phone, TriangleAlert } from "lucide-react";
+import { CheckCircle2, HardHat, Mail, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Point } from "@/components/commun/point";
 import { CarteChiffre } from "@/components/commun/carte-chiffre";
 import { Pastille, TON_DEVIS } from "@/components/commun/pastille";
 import { CreerDevis } from "@/components/renovation/creer-devis";
@@ -173,7 +174,7 @@ export default async function PageLead({ params }: PageProps<"/renovation/[ref]"
                   {faits} / {points.length} points renseignés
                   {risques > 0 && (
                     <span className="ml-2 inline-flex items-center gap-1 text-warning-foreground">
-                      <TriangleAlert className="size-3.5" aria-hidden="true" /> {risques} risque{risques > 1 ? "s" : ""}
+                      <Point className="size-3.5" /> {risques} risque{risques > 1 ? "s" : ""}
                     </span>
                   )}
                 </p>

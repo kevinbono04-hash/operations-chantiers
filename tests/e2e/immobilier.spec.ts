@@ -15,7 +15,7 @@ test.describe("direction : opérations", () => {
     const titre = titreUnique(info);
     try {
       await page.goto("/immobilier/nouvelle");
-      await page.getByLabel("Ville").selectOption({ index: 1 });
+      await page.getByLabel("Ville").fill("Antibes");
       await page.getByLabel("Type de bien").selectOption("Appartement");
       await page.getByLabel("Prix demandé").fill("250000");
       await page.getByLabel("Surface").fill("60");
@@ -43,15 +43,15 @@ test.describe("direction : opérations", () => {
     }
   });
 
-  test("kanban : glisser une carte vers une autre colonne", async ({ page, isMobile }, info) => {
+  test("kanban : glisser une carte vers l'étape suivante", async ({ page, isMobile }, info) => {
     test.skip(isMobile, "glisser à la souris (sur téléphone : appui long ou menu de la carte)");
     const titre = titreUnique(info);
     try {
-      const op = await operationDeTest(titre, { statut: "Analysé" });
+      const op = await operationDeTest(titre, { statut: "À chiffrer" });
       await page.goto(`/immobilier?vue=kanban&q=${encodeURIComponent(titre)}`);
       const carte = page.getByTestId(`carte-${op.ref}`);
-      const cible = page.getByRole("region", { name: /^Visité/ });
-      await expect(page.getByRole("region", { name: /^Analysé : 1 opération/ })).toBeVisible();
+      const cible = page.getByRole("region", { name: /^Analyse/ });
+      await expect(page.getByRole("region", { name: /^Opportunité : 1 opération/ })).toBeVisible();
 
       const depart = (await carte.boundingBox())!;
       const arrivee = (await cible.boundingBox())!;
@@ -61,25 +61,25 @@ test.describe("direction : opérations", () => {
       await page.mouse.move(arrivee.x + arrivee.width / 2, arrivee.y + 80, { steps: 15 });
       await page.mouse.up();
 
-      await expect(page.getByText(`${op.ref} : Visité.`)).toBeVisible();
-      await expect(page.getByRole("region", { name: /^Visité : 1 opération/ })).toBeVisible();
-      await expect.poll(async () => (await lireOperation(titre))?.statut).toBe("Visité");
+      await expect(page.getByText(`${op.ref} : Analyse · Chiffrée.`)).toBeVisible();
+      await expect(page.getByRole("region", { name: /^Analyse : 1 opération/ })).toBeVisible();
+      await expect.poll(async () => (await lireOperation(titre))?.statut).toBe("Analysé");
     } finally {
       await supprimerOperations(titre);
     }
   });
 
-  test("kanban : menu « Déplacer vers… » et motif d'abandon", async ({ page }, info) => {
+  test("kanban : menu de la carte et motif d'abandon", async ({ page }, info) => {
     const titre = titreUnique(info);
     try {
       const op = await operationDeTest(titre, { statut: "Visité" });
       await page.goto(`/immobilier?vue=kanban&q=${encodeURIComponent(titre)}`);
-      await page.getByRole("button", { name: `Changer le statut de ${op.ref}` }).click();
-      await page.getByRole("menuitem", { name: "Abandonné" }).click();
+      await page.getByRole("button", { name: `Changer l'étape de ${op.ref}` }).click();
+      await page.getByRole("menuitem", { name: "Abandonnée" }).click();
       await page.getByLabel("Motif d'abandon").fill("Marge insuffisante après visite");
       await page.getByRole("button", { name: "Abandonner" }).click();
 
-      await expect(page.getByText(`${op.ref} : Abandonné.`)).toBeVisible();
+      await expect(page.getByText(`${op.ref} : Abandonnée.`)).toBeVisible();
       await expect.poll(async () => (await lireOperation(titre))?.motif).toBe("Marge insuffisante après visite");
       expect((await lireOperation(titre))?.statut).toBe("Abandonné");
     } finally {
@@ -98,7 +98,7 @@ test.describe("direction : opérations", () => {
     expect(fichier.suggestedFilename()).toMatch(/^operations-\d{4}-\d{2}-\d{2}\.csv$/);
     const csv = await readFile((await fichier.path())!, "utf8");
     const lignes = csv.trim().split("\r\n");
-    expect(lignes[0]).toContain("Réf.;Titre;Type;Ville");
+    expect(lignes[0]).toContain("Réf.;Société;Titre;Type;Ville");
     expect(lignes).toHaveLength(2);
     expect(lignes[1]).toMatch(/^IM-009;/);
     expect(lignes[1]).toContain("Compromis");
@@ -169,26 +169,27 @@ test.describe("direction : opérations", () => {
   });
 });
 
-test.describe("développement : statuts d'achat réservés à la direction", () => {
+test.describe("développement : jalons d'achat réservés à la direction", () => {
   test.use({ storageState: etat("developpement") });
 
-  test("« Offre faite » refusée depuis le kanban", async ({ page }, info) => {
+  test("« Offre envoyée » refusée depuis le kanban", async ({ page }, info) => {
     const titre = titreUnique(info);
     try {
       const op = await operationDeTest(titre, { statut: "Visité" });
       await page.goto(`/immobilier?vue=kanban&q=${encodeURIComponent(titre)}`);
-      await page.getByRole("button", { name: `Changer le statut de ${op.ref}` }).click();
-      await expect(page.getByRole("menuitem", { name: /Offre faite/ })).toHaveAttribute("aria-disabled", "true");
-      await page.getByRole("menuitem", { name: "Analysé" }).click();
-      await expect(page.getByText(`${op.ref} : Analysé.`)).toBeVisible();
+      await page.getByRole("button", { name: `Changer l'étape de ${op.ref}` }).click();
+      await expect(page.getByRole("menuitem", { name: /Offre envoyée/ })).toHaveAttribute("aria-disabled", "true");
+      await expect(page.getByRole("menuitem", { name: /Financement/ })).toHaveAttribute("aria-disabled", "true");
+      await page.getByRole("menuitem", { name: "Chiffrée" }).click();
+      await expect(page.getByText(`${op.ref} : Analyse · Chiffrée.`)).toBeVisible();
       await expect.poll(async () => (await lireOperation(titre))?.statut).toBe("Analysé");
     } finally {
       await supprimerOperations(titre);
     }
   });
 
-  test("« Offre faite » grisée sur la fiche", async ({ page }) => {
+  test("« Offre envoyée » grisée sur la fiche", async ({ page }) => {
     await page.goto("/immobilier/IM-006");
-    await expect(page.getByLabel("Statut de l'opération").locator("option", { hasText: "Offre faite" })).toBeDisabled();
+    await expect(page.getByLabel("Étape de l'opération").locator("option", { hasText: "Offre envoyée" })).toBeDisabled();
   });
 });

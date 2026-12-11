@@ -1,23 +1,26 @@
-import { Building2, Columns3, Download, Image as ImageIcon, List, Plus, TriangleAlert } from "lucide-react";
+import { Building2, Columns3, Download, Image as ImageIcon, List, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Point } from "@/components/commun/point";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
-import { Pastille, TON_STATUT_OPERATION, type Ton } from "@/components/commun/pastille";
-import { BarrePhases } from "@/components/immobilier/barre-phases";
+import { Pastille, TON_ETAPE_OPERATION, type Ton } from "@/components/commun/pastille";
+import { PastilleSociete } from "@/components/coque/selecteur-societe";
+import { BarreEtapes } from "@/components/immobilier/barre-etapes";
 import { FiltresListe } from "@/components/immobilier/filtres-operations";
 import { Kanban, type CarteOperation } from "@/components/immobilier/kanban";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { date, euros, pourcent } from "@/lib/format";
 import { filtrerOperations, lireFiltres, paramsFiltres, valeursDistinctes, type FiltresOperations } from "@/lib/liste-operations";
-import { STATUTS_OPERATION } from "@/lib/operations";
+import { etapeOperation, NOMS_ETAPES } from "@/lib/operations";
 import { lireParametres } from "@/lib/parametres";
 import { liensPhotos } from "@/lib/photos-serveur";
 import { exigerAcces } from "@/lib/session";
+import { lireSocieteActive, societesParId } from "@/lib/societes-serveur";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Immobilier" };
+export const metadata: Metadata = { title: "Opérations" };
 
 function tonMarge(marge: number | null, min: number | null): Ton {
   if (marge === null || min === null) return "discret";
@@ -31,7 +34,7 @@ function Verifications({ faites, total, problemes }: { faites: number; total: nu
       {faites}/{total}
       {problemes > 0 && (
         <span className="inline-flex items-center gap-0.5 text-destructive" title={`${problemes} problème(s)`}>
-          <TriangleAlert className="size-3.5" aria-hidden="true" />
+          <Point className="size-3.5" />
           {problemes}
           <span className="sr-only">problème{problemes > 1 ? "s" : ""}</span>
         </span>
@@ -50,14 +53,19 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
   const filtres = lireFiltres(params);
   const vue = params.vue === "kanban" ? "kanban" : "tableau";
   const margeMin = (await lireParametres()).valeur("immo_marge_min");
+  const [societeActive, societes] = await Promise.all([lireSocieteActive(), societesParId()]);
+
+  let requete = supabase
+    .from("operations_vue")
+    .select(
+      "id, ref, titre, ville, secteur, adresse, type, statut, potentiel, responsable_id, echeance, updated_at, cout_total, benefice, marge_pct, marge_avec_tva_pct, mode_revente, nb_lots, nb_verifications, nb_verifications_faites, nb_verifications_probleme, societe_id, modele",
+    )
+    .is("archived_at", null);
+  // Sélecteur du haut de l'écran : une seule société, ou toutes.
+  if (societeActive) requete = requete.eq("societe_id", societeActive.id);
 
   const [{ data }, { data: equipe }, { data: couvertures }] = await Promise.all([
-    supabase
-      .from("operations_vue")
-      .select(
-        "id, ref, titre, ville, secteur, adresse, type, statut, potentiel, responsable_id, echeance, updated_at, cout_total, benefice, marge_pct, marge_avec_tva_pct, mode_revente, nb_lots, nb_verifications, nb_verifications_faites, nb_verifications_probleme",
-      )
-      .is("archived_at", null),
+    requete,
     supabase.from("profiles").select("id, nom").in("role", ["direction", "developpement"]).order("nom"),
     supabase.from("couvertures_operations").select("operation_id, miniature_path, bucket_path"),
   ]);
@@ -73,15 +81,16 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
   const toutes = (data ?? []).flatMap((o) => (o.id && o.ref && o.statut ? [{ ...o, id: o.id, ref: o.ref, statut: o.statut }] : []));
   const nomDe = new Map((equipe ?? []).map((p) => [p.id, p.nom]));
   const responsables = (equipe ?? []).filter((p) => toutes.some((o) => o.responsable_id === p.id));
-  // Le kanban montre toutes les colonnes : le filtre de statut ne s'y applique pas.
-  const filtresVue: FiltresOperations = vue === "kanban" ? { ...filtres, statut: "" } : filtres;
+  // Le kanban montre toutes les étapes : le filtre d'étape ne s'y applique pas.
+  const filtresVue: FiltresOperations = vue === "kanban" ? { ...filtres, statut: "", etape: "" } : filtres;
+  const societeDe = (id: string | null) => (id ? (societes.get(id) ?? null) : null);
   const filtrees = filtrerOperations(toutes, filtresVue);
 
   return (
     <>
       <EnTetePage
-        titre="Immobilier"
-        description={`${toutes.length} opérations · marge minimale ${margeMin ?? "—"} % (Paramètres)`}
+        titre="Opérations"
+        description={`${toutes.length} opération${toutes.length > 1 ? "s" : ""}${societeActive ? ` de ${societeActive.nom}` : ", toutes sociétés"} · marge minimale ${margeMin ?? "à définir"} %`}
         actions={
           <>
             <Button asChild variant="outline" className="h-10 gap-1.5">
@@ -119,7 +128,7 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
                   key={v}
                   href={lien(
                     "/immobilier",
-                    paramsFiltres(v === "kanban" ? { ...filtres, statut: "" } : filtres, v === "kanban" ? { vue: v } : {}),
+                    paramsFiltres(v === "kanban" ? { ...filtres, statut: "", etape: "" } : filtres, v === "kanban" ? { vue: v } : {}),
                   )}
                   aria-current={vue === v ? "page" : undefined}
                   className={cn(
@@ -134,7 +143,7 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
             </nav>
           }
         />
-        {vue === "tableau" && <PucesStatut filtres={filtres} nombres={compter(filtrerOperations(toutes, { ...filtres, statut: "" }))} />}
+        {vue === "tableau" && <PucesEtape filtres={filtres} nombres={compter(filtrerOperations(toutes, { ...filtres, statut: "", etape: "" }))} />}
       </div>
 
       {vue === "kanban" ? (
@@ -149,6 +158,8 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
               ville: o.ville,
               type: o.type,
               statut: o.statut,
+              societe: societeDe(o.societe_id),
+              modele: o.modele,
               benefice: o.benefice,
               marge_pct: o.marge_pct,
               responsable: o.responsable_id ? (nomDe.get(o.responsable_id) ?? null) : null,
@@ -179,8 +190,7 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
               <TableHeader>
                 <TableRow>
                   <TableHead>Bien</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Phase</TableHead>
+                  <TableHead>Étape</TableHead>
                   <TableHead>Vérif.</TableHead>
                   <TableHead className="text-right">Coût total</TableHead>
                   <TableHead className="text-right">Bénéfice</TableHead>
@@ -202,7 +212,8 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
                           >
                             {o.ref} · {o.titre}
                           </Link>
-                          <span className="block truncate text-xs text-muted-foreground">
+                          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+                            <PastilleSociete societe={societeDe(o.societe_id)} />
                             {o.type} · {o.ville}
                             {o.mode_revente === "lots" && ` · ${o.nb_lots} lots`}
                             {o.echeance && ` · échéance ${date(o.echeance)}`}
@@ -211,11 +222,12 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Pastille ton={TON_STATUT_OPERATION[o.statut]}>{o.statut}</Pastille>
-                    </TableCell>
-                    <TableCell>
-                      <div className="w-24">
-                        <BarrePhases statut={o.statut} compacte />
+                      <div className="w-32 space-y-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <Pastille ton={TON_ETAPE_OPERATION[etapeOperation(o.statut)]}>{etapeOperation(o.statut)}</Pastille>
+                        </div>
+                        <BarreEtapes statut={o.statut} compacte />
+                        <span className="block truncate text-xs text-muted-foreground">{o.statut}</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-sm">
@@ -252,14 +264,15 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
                       <p className="truncate font-medium">
                         {o.ref} · {o.titre}
                       </p>
-                      <p className="truncate text-xs text-muted-foreground">
+                      <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+                        <PastilleSociete societe={societeDe(o.societe_id)} />
                         {o.type} · {o.ville}
                       </p>
                     </div>
-                    <Pastille ton={TON_STATUT_OPERATION[o.statut]}>{o.statut}</Pastille>
+                    <Pastille ton={TON_ETAPE_OPERATION[etapeOperation(o.statut)]}>{etapeOperation(o.statut)}</Pastille>
                   </div>
                   <div className="mt-2.5">
-                    <BarrePhases statut={o.statut} compacte />
+                    <BarreEtapes statut={o.statut} compacte />
                   </div>
                   <dl className="chiffres mt-3 grid grid-cols-3 gap-2 text-xs">
                     <div>
@@ -295,29 +308,32 @@ export default async function PageImmobilier({ searchParams }: PageProps<"/immob
 
 function compter(ops: readonly { statut: string }[]): Map<string, number> {
   const m = new Map<string, number>();
-  for (const o of ops) m.set(o.statut, (m.get(o.statut) ?? 0) + 1);
+  for (const o of ops) {
+    const e = etapeOperation(o.statut);
+    m.set(e, (m.get(e) ?? 0) + 1);
+  }
   return m;
 }
 
-/** Puces de statut : elles gardent les autres filtres actifs. */
-function PucesStatut({ filtres, nombres }: { filtres: FiltresOperations; nombres: Map<string, number> }) {
+/** Puces d'étape : elles gardent les autres filtres actifs. */
+function PucesEtape({ filtres, nombres }: { filtres: FiltresOperations; nombres: Map<string, number> }) {
   const total = [...nombres.values()].reduce((a, b) => a + b, 0);
   const options = [
     { valeur: "", libelle: "Toutes", nombre: total },
-    ...STATUTS_OPERATION.map((s) => ({
-      valeur: s,
-      libelle: s,
-      nombre: nombres.get(s) ?? 0,
+    ...NOMS_ETAPES.map((e) => ({
+      valeur: e,
+      libelle: e,
+      nombre: nombres.get(e) ?? 0,
     })),
   ];
   return (
-    <nav aria-label="Filtrer par statut" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+    <nav aria-label="Filtrer par étape" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
       {options.map((o) => {
-        const actif = filtres.statut === o.valeur;
+        const actif = filtres.etape === o.valeur && !filtres.statut;
         return (
           <Link
             key={o.valeur || "toutes"}
-            href={lien("/immobilier", paramsFiltres({ ...filtres, statut: o.valeur }))}
+            href={lien("/immobilier", paramsFiltres({ ...filtres, statut: "", etape: o.valeur }))}
             scroll={false}
             aria-current={actif ? "page" : undefined}
             className={cn(

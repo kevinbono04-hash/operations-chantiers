@@ -5,20 +5,20 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
 import type { EntreeMenu } from "@/lib/roles";
 import { cn } from "@/lib/utils";
-import { estActif } from "./actif";
+import { sectionActive } from "./actif";
 import { ICONES } from "./icones";
 
 export function BarreLaterale({ menu }: { menu: EntreeMenu[] }) {
   const chemin = usePathname();
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground lg:flex">
-      <Link href="/" className="flex h-16 items-center px-5" aria-label="Tableau de bord">
+      <Link href="/" className="flex h-16 items-center px-5" aria-label="Ma semaine">
         <Logo />
       </Link>
       <nav aria-label="Menu principal" className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
         {menu.map((entree) => {
           const Icone = ICONES[entree.icone];
-          const actif = estActif(chemin, entree.href);
+          const actif = sectionActive(chemin, entree);
           return (
             <Link
               key={entree.href}

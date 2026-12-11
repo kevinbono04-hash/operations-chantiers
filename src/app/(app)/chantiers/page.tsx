@@ -14,19 +14,26 @@ import { avertissementSimultanes } from "@/lib/chantiers";
 import { lireParametres } from "@/lib/parametres";
 import { date, euros, pourcent } from "@/lib/format";
 import { exigerAcces } from "@/lib/session";
+import type { Societe } from "@/lib/societes";
+import { conditionChantiersSociete, lireSocieteActive, societesParId } from "@/lib/societes-serveur";
+import { PastilleSociete } from "@/components/coque/selecteur-societe";
 
 export const metadata: Metadata = { title: "Chantiers" };
 
 export default async function PageChantiers({ searchParams }: PageProps<"/chantiers">) {
   const { supabase, profil } = await exigerAcces("/chantiers");
   const q = texteParam((await searchParams).q);
-  const { data } = await supabase
+  const avecSocietes = profil.role === "direction" || profil.role === "developpement";
+  const [societeActive, societes] = avecSocietes ? await Promise.all([lireSocieteActive(), societesParId()]) : [null, new Map<string, Societe>()];
+  let requete = supabase
     .from("chantiers_vue")
     .select(
-      "id, ref, nom, adresse, ville, latitude, longitude, statut, date_debut, date_fin_prevue, budget, depense_ht, engage_ht, reste_budget, devis_ht, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard, nb_problemes_ouverts, operation_id",
+      "id, ref, nom, adresse, ville, latitude, longitude, statut, date_debut, date_fin_prevue, budget, depense_ht, engage_ht, reste_budget, devis_ht, reste_a_encaisser, avancement_reel, avancement_prevu, jours_retard, nb_problemes_ouverts, operation_id, societe_id",
     )
     .is("archived_at", null)
     .order("ref");
+  if (societeActive) requete = requete.or(await conditionChantiersSociete(supabase, societeActive.id));
+  const { data } = await requete;
   const r = q.toLowerCase();
   const chantiers = (data ?? []).filter((c) => !r || [c.ref, c.nom, c.adresse, c.ville].some((v) => v?.toLowerCase().includes(r)));
   const lectureSeule = profil.role === "developpement";
@@ -43,7 +50,7 @@ export default async function PageChantiers({ searchParams }: PageProps<"/chanti
             ? "Lecture seule : avancement et planning, sans les montants."
             : profil.role === "execution"
               ? "Vos chantiers (responsable ou membre de l'équipe)."
-              : `${chantiers.length} chantier(s)`
+              : `${chantiers.length} chantier(s)${societeActive ? ` · ${societeActive.nom}` : ""}`
         }
         actions={
           <>
@@ -72,8 +79,9 @@ export default async function PageChantiers({ searchParams }: PageProps<"/chanti
             <Card key={c.id} className="relative gap-3 px-4 py-4 transition-colors hover:border-primary/40">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-muted-foreground">
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     {c.ref} · {c.operation_id ? "Opération interne" : "Client"}
+                    {c.societe_id && societes.get(c.societe_id) && <PastilleSociete societe={societes.get(c.societe_id)} />}
                   </p>
                   <h2 className="truncate font-semibold">
                     <Link href={`/chantiers/${c.ref}`} className="after:absolute after:inset-0 hover:underline">

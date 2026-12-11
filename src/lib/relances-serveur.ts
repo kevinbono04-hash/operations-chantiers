@@ -1,4 +1,6 @@
 import "server-only";
+import { objetDansPerimetre } from "@/lib/perimetre";
+import { lirePerimetre } from "@/lib/perimetre-serveur";
 import type { RelanceAffichee } from "@/components/pilotage/liste-relances";
 import { aujourdhuiParis } from "@/lib/format";
 import type { createClient } from "@/lib/supabase/server";
@@ -19,8 +21,9 @@ export async function lireRelances(supabase: Client, { jusquau, responsableId }:
     .order("date_prevue");
   if (jusquau) requete = requete.lte("date_prevue", jusquau);
   if (responsableId) requete = requete.eq("responsable_id", responsableId);
-  const { data } = await requete;
-  const relances = data ?? [];
+  const [{ data }, perimetre] = await Promise.all([requete, lirePerimetre()]);
+  // Avec une société choisie, seules les relances de son périmètre (D-096).
+  const relances = (data ?? []).filter((r) => objetDansPerimetre(perimetre, r.objet_type, r.objet_id));
   const idsDevis = relances.filter((r) => r.objet_type === "devis").map((r) => r.objet_id);
   const idsAgences = relances.filter((r) => r.objet_type === "agence").map((r) => r.objet_id);
   const [devis, agences] = await Promise.all([

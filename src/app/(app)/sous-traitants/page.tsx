@@ -1,12 +1,16 @@
-import { Handshake, ShieldAlert } from "lucide-react";
+import { Handshake } from "lucide-react";
 import type { Metadata } from "next";
+import { Point } from "@/components/commun/point";
 import { EnTetePage } from "@/components/commun/en-tete-page";
 import { EtatVide } from "@/components/commun/etat-vide";
 import { Filtre, texteParam } from "@/components/commun/filtre";
 import { Pastille, type Ton } from "@/components/commun/pastille";
-import { etatAssurance, Note } from "@/components/sous-traitants";
+import { Conformite } from "@/components/partenaires";
+import { Note } from "@/components/sous-traitants";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { aujourdhuiParis } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
+import { conformite } from "@/lib/partenaires";
 import { exigerAcces } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Sous-traitants" };
@@ -14,19 +18,21 @@ export const metadata: Metadata = { title: "Sous-traitants" };
 const TON_STATUT: Record<string, Ton> = { "À qualifier": "info", Validé: "bon", "À éviter": "danger" };
 
 export default async function PageSousTraitants({ searchParams }: PageProps<"/sous-traitants">) {
-  const { supabase } = await exigerAcces("/sous-traitants");
+  const { supabase, profil } = await exigerAcces("/sous-traitants");
+  const aujourdhui = aujourdhuiParis();
   const q = texteParam((await searchParams).q);
   const jours = (await lireParametres()).valeur("assurance_alerte_jours") ?? 30;
   const { data } = await supabase
     .from("sous_traitants")
-    .select("id, ref, metiers, zone, assurance_decennale, assurance_expire_le, qualite, reactivite, disponibilite, statut, base_tarifaire, contacts(societe, prenom, nom, telephone)")
+    .select("id, ref, metiers, zone, assurance_decennale, assurance_expire_le, kbis_recu, kbis_expire_le, rc_pro_expire_le, urssaf_expire_le, qualite, reactivite, disponibilite, statut, base_tarifaire, contacts(societe, prenom, nom, telephone)")
     .is("archived_at", null)
     .order("ref");
   const r = q.toLowerCase();
-  const liste = (data ?? []).filter(
-    (s) => !r || [s.ref, s.zone, s.contacts?.societe, ...s.metiers].some((v) => v?.toLowerCase().includes(r)),
-  );
-  const alertes = liste.filter((s) => etatAssurance(s.assurance_expire_le, s.assurance_decennale, jours).ton !== "bon").length;
+  const liste = (data ?? [])
+    .filter((s) => !r || [s.ref, s.zone, s.contacts?.societe, ...s.metiers].some((v) => v?.toLowerCase().includes(r)))
+    .map((s) => ({ ...s, conformite: conformite(s, aujourdhui, jours) }));
+  // Les sous-traitants « À éviter » ne comptent pas : on ne les fait plus travailler.
+  const alertes = liste.filter((s) => s.statut !== "À éviter" && s.conformite.ton !== "bon").length;
 
   return (
     <>
@@ -35,8 +41,8 @@ export default async function PageSousTraitants({ searchParams }: PageProps<"/so
         description={
           alertes > 0 ? (
             <span className="inline-flex items-center gap-1.5">
-              <ShieldAlert className="size-4 text-warning" aria-hidden="true" />
-              {alertes} assurance(s) à vérifier (alerte à {jours} jours)
+              <Point className="text-warning" />
+              {alertes} sous-traitant(s) avec un document manquant ou à renouveler (alerte à {jours} jours)
             </span>
           ) : (
             `${liste.length} sous-traitants`
@@ -57,13 +63,12 @@ export default async function PageSousTraitants({ searchParams }: PageProps<"/so
                 <TableHead>Qualité</TableHead>
                 <TableHead>Réactivité</TableHead>
                 <TableHead>Disponibilité</TableHead>
-                <TableHead>Assurance</TableHead>
+                <TableHead>Conformité</TableHead>
                 <TableHead>Statut</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {liste.map((s) => {
-                const assurance = etatAssurance(s.assurance_expire_le, s.assurance_decennale, jours);
                 return (
                   <TableRow key={s.id}>
                     <TableCell className="font-medium">{s.ref}</TableCell>
@@ -80,7 +85,7 @@ export default async function PageSousTraitants({ searchParams }: PageProps<"/so
                     </TableCell>
                     <TableCell className="text-sm">{s.disponibilite ?? "—"}</TableCell>
                     <TableCell>
-                      <Pastille ton={assurance.ton}>{assurance.texte}</Pastille>
+                      <Conformite nom={s.contacts?.societe ?? s.ref ?? "Sous-traitant"} documents={s.conformite.documents} dossier={s} modifiable={profil.role === "direction"} />
                     </TableCell>
                     <TableCell>
                       <Pastille ton={TON_STATUT[s.statut]}>{s.statut}</Pastille>

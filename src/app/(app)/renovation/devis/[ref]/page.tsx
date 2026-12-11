@@ -80,6 +80,7 @@ export default async function PageDevis({ params }: PageProps<"/renovation/devis
       </header>
       <EditeurDevis
         margeMin={p.valeur("reno_marge_min")}
+        provisionPct={p.valeur("provision_imprevus_pct")}
         bibliotheque={bibliotheque}
         devis={{
           id: d.id,

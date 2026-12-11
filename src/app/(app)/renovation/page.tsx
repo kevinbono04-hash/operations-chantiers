@@ -13,6 +13,7 @@ import { euros, pourcent } from "@/lib/format";
 import { lireParametres } from "@/lib/parametres";
 import { heuresAvantDevis } from "@/lib/calculs/devis";
 import { ETAPES_COMPTE_A_REBOURS, ETAPES_LEAD, fourchetteBudget } from "@/lib/renovation";
+import { lirePerimetre } from "@/lib/perimetre-serveur";
 import { exigerAcces } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,20 @@ export const metadata: Metadata = { title: "Rénovation" };
 
 export default async function PageRenovation({ searchParams }: PageProps<"/renovation">) {
   const { supabase } = await exigerAcces("/renovation");
+  // Les clients et devis appartiennent à la société de rénovation (D-096).
+  const perimetre = await lirePerimetre();
+  if (perimetre && !perimetre.renovation) {
+    return (
+      <>
+        <EnTetePage titre="Clients et devis" />
+        <EtatVide
+          Icone={PaintRoller}
+          titre={`Rien pour ${perimetre.societe.nom}`}
+          description="Les clients, visites et devis de rénovation appartiennent à la société de rénovation. Choisissez-la, ou « Toutes les sociétés », dans le sélecteur en haut de l'écran."
+        />
+      </>
+    );
+  }
   const params = await searchParams;
   const q = texteParam(params.q);
   const vue = params.vue === "tableau" ? "tableau" : "kanban";

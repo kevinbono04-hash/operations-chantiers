@@ -6,7 +6,7 @@ import { TableauExecution } from "@/components/tableaux/execution";
 import { TableauSousTraitant } from "@/components/tableaux/sous-traitant";
 import { exigerProfil } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Tableau de bord" };
+export const metadata: Metadata = { title: "Ma semaine" };
 
 export default async function PageTableauDeBord({ searchParams }: PageProps<"/">) {
   const { supabase, profil } = await exigerProfil();

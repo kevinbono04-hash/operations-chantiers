@@ -9,6 +9,8 @@ import { Pastille, TON_STATUT_TACHE } from "@/components/commun/pastille";
 import { Progress } from "@/components/ui/progress";
 import { date } from "@/lib/format";
 import { STATUTS_TACHE } from "@/lib/chantiers";
+import { objetDansPerimetre } from "@/lib/perimetre";
+import { lirePerimetre } from "@/lib/perimetre-serveur";
 import { exigerAcces } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Tâches" };
@@ -21,7 +23,9 @@ export default async function PageTaches({ searchParams }: PageProps<"/taches">)
     .select("id, titre, zone, statut, avancement, debut, fin, priorite, lot_id, chantier_id, chantiers_vue(ref, nom), sous_traitants(contacts(societe))")
     .is("archived_at", null)
     .order("fin");
-  const toutes = data ?? [];
+  // Avec une société choisie : les tâches des chantiers de son périmètre (D-096).
+  const perimetre = await lirePerimetre();
+  const toutes = (data ?? []).filter((t) => objetDansPerimetre(perimetre, "chantier", t.chantier_id));
   const chantiers = [...new Set(toutes.map((t) => t.chantier_id))];
   const { data: lots } = chantiers.length ? await supabase.from("lots_vue").select("id, nom").in("chantier_id", chantiers) : { data: [] };
   const nomLot = new Map((lots ?? []).map((l) => [l.id ?? "", l.nom ?? ""]));

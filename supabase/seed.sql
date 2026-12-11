@@ -197,6 +197,12 @@ insert into public.lots_revente (operation_id, nom, surface_m2, prix_vente_fai, 
 update public.operations set date_fin_conditions = current_date + 5, date_acte_achat = current_date + 45 where ref = 'IM-009';
 update public.operations set date_compromis = current_date + 6 where ref = 'IM-008';
 
+-- Phase 7a (D-070) : les opérations sont portées par les deux sociétés de marchand de biens.
+-- Le déclencheur a tout mis sur AM INVEST ; un tiers passe chez Cargnoni Immobilier.
+update public.operations o set societe_id = s.id
+from public.societes s
+where s.nom = 'Cargnoni Immobilier' and o.ref in ('IM-002', 'IM-004', 'IM-008', 'IM-011', 'IM-014');
+
 -- Vérifications avant achat : la base a généré les 39 points de chaque opération
 -- (déclencheur generer_verifications). On simule l'avancement réel des dossiers.
 update public.verifications v set statut = 'OK', responsable_id = o.responsable_id
@@ -597,3 +603,217 @@ from (values
 --     (règle « Acheté → chantier », migration 000013), avec les lots types.
 -- -----------------------------------------------------------------------------
 select private.chantier_depuis_operation('0b000000-0000-4000-8000-000000000010');
+
+-- -----------------------------------------------------------------------------
+-- 12. Argent (phase 7b) : comptes, soldes datés, financements, mouvements prévus.
+--     Montants et banques FICTIFS. Les vrais chiffres se saisissent en ligne (D-074).
+-- -----------------------------------------------------------------------------
+insert into public.contacts (id, type, societe, nom, prenom, telephone, email, ville, tags) values
+  ('c0000000-0000-4000-8000-0000000000a1', 'investisseur', 'Famille Ravel', 'Ravel', 'Hélène', '06 70 00 00 01', 'helene.ravel@exemple.example', 'Cannes', '{investisseur}'),
+  ('c0000000-0000-4000-8000-0000000000a2', 'investisseur', null, 'Fontaine', 'Gérard', '06 70 00 00 02', 'gerard.fontaine@exemple.example', 'Antibes', '{investisseur}'),
+  ('c0000000-0000-4000-8000-0000000000a3', 'investisseur', 'Club Riviera Invest', 'Marchetti', 'Paul', '06 70 00 00 03', 'paul.marchetti@exemple.example', 'Monaco', '{investisseur,club}');
+
+insert into public.comptes_bancaires (id, societe_id, nom, banque, fin_iban, ordre)
+select c.id::uuid, s.id, c.nom, c.banque, c.fin, c.ordre
+from (values
+  ('cb000000-0000-4000-8000-000000000001', 'AM INVEST', 'Compte courant', 'Banque du Littoral', '4821', 10),
+  ('cb000000-0000-4000-8000-000000000002', 'AM INVEST', 'Compte travaux', 'Banque du Littoral', '0937', 20),
+  ('cb000000-0000-4000-8000-000000000003', 'Cargnoni Immobilier', 'Compte courant', 'Banque de la Riviera', '5510', 10),
+  ('cb000000-0000-4000-8000-000000000004', 'Société de rénovation', 'Compte courant', 'Banque du Littoral', '7702', 10)
+) as c (id, societe, nom, banque, fin, ordre)
+join public.societes s on s.nom = c.societe;
+
+insert into public.soldes_bancaires (compte_id, date_solde, montant, note, created_by) values
+  ('cb000000-0000-4000-8000-000000000001', current_date - 20, 142000, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000001', current_date - 9, 128500, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000001', current_date - 2, 118300, 'Relevé de la banque en ligne', '11111111-1111-4111-8111-111111111111'),
+  -- Plus de 7 jours : signalé « à actualiser ».
+  ('cb000000-0000-4000-8000-000000000002', current_date - 12, 24800, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000003', current_date - 1, 86200, null, '11111111-1111-4111-8111-111111111111'),
+  ('cb000000-0000-4000-8000-000000000004', current_date - 3, 31400, null, '11111111-1111-4111-8111-111111111111');
+
+-- La vente d'IM-012 est prévue dans 24 jours (acte chez le notaire).
+update public.operations set date_vente = current_date + 24 where ref = 'IM-012';
+
+insert into public.financements (operation_id, contact_id, type, libelle, montant, taux_annuel_pct, date_debut, echeance, ordre_remboursement, statut, notes, created_by)
+select ('0b000000-0000-4000-8000-0000000000' || f.op)::uuid, f.contact::uuid, f.type, f.libelle, f.montant, f.taux,
+       current_date + f.debut, current_date + f.fin, f.ordre, f.statut, f.notes, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('09', 'c0000000-0000-4000-8000-000000000044', 'Prêt bancaire', 'Prêt Banque du Littoral', 350000, 4.1, 45, 410, 1, 'À vérifier', 'Offre de prêt attendue avant la fin des conditions suspensives.'),
+  ('09', null, 'Apport', 'Apport des associés', 120000, null, 45, null, null, 'Connu', null),
+  ('10', 'c0000000-0000-4000-8000-000000000044', 'Prêt bancaire', 'Prêt Banque du Littoral', 560000, 3.8, -36, 329, 1, 'Signé', null),
+  ('10', null, 'Apport', 'Apport des associés', 160000, null, -36, null, null, 'Signé', null),
+  ('11', 'c0000000-0000-4000-8000-000000000044', 'Prêt bancaire', 'Prêt Banque du Littoral', 364000, 3.9, -84, 281, 1, 'Signé', null),
+  ('11', 'c0000000-0000-4000-8000-0000000000a2', 'Compte courant d''associé', 'Compte courant de Gérard Fontaine', 60000, 5, -84, 20, 2, 'Signé', 'Remboursé avant la fin des travaux, comme convenu.'),
+  ('12', 'c0000000-0000-4000-8000-0000000000a1', 'Prêt investisseur', 'Prêt de la famille Ravel', 200000, 7, -200, 24, 1, 'Signé', 'Remboursé le jour de la vente.'),
+  ('12', null, 'Apport', 'Apport des associés', 95000, null, -200, null, null, 'Signé', null)
+) as f (op, contact, type, libelle, montant, taux, debut, fin, ordre, statut, notes);
+
+insert into public.mouvements_prevus (societe_id, sens, libelle, montant, date_prevue, created_by)
+select s.id, m.sens, m.libelle, m.montant, current_date + m.j, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('AM INVEST', 'Sortie', 'Honoraires de l''expert-comptable', 2400, 5),
+  ('AM INVEST', 'Sortie', 'Acompte de TVA sur marge', 18500, 12),
+  ('Cargnoni Immobilier', 'Sortie', 'Loyer du bureau', 1800, 3),
+  ('Cargnoni Immobilier', 'Sortie', 'Taxe foncière IM-011', 2900, 15),
+  ('Société de rénovation', 'Sortie', 'Salaires de décembre', 14600, 18),
+  ('Société de rénovation', 'Sortie', 'Charges sociales', 6200, 22),
+  ('Société de rénovation', 'Entrée', 'Acompte d''un nouveau client', 12000, 7)
+) as m (societe, sens, libelle, montant, j)
+join public.societes s on s.nom = m.societe;
+
+-- Réel saisi sur les opérations achetées, résultat figé sur l'opération vendue (D-078).
+update public.operations set prix_achat_reel = 675000, frais_notaire_reels = 20250 where ref = 'IM-010';
+update public.operations set prix_achat_reel = 452000, frais_notaire_reels = 13600 where ref = 'IM-011';
+update public.operations
+set prix_achat_reel = 242000, frais_notaire_reels = 7300,
+    revente_reelle = revente_fai - 6000, frais_vente_reels = round((revente_fai - 6000) * 0.03)
+where ref = 'IM-013';
+update public.operations
+set cloture_benefice = revente_reelle - frais_vente_reels - (prix_achat_reel + frais_notaire_reels + coalesce(travaux, 0) + coalesce(portage, 0) + coalesce(financement, 0)),
+    cloture_marge_pct = round(
+      100 * (revente_reelle - frais_vente_reels - (prix_achat_reel + frais_notaire_reels + coalesce(travaux, 0) + coalesce(portage, 0) + coalesce(financement, 0)))
+      / (prix_achat_reel + frais_notaire_reels + coalesce(travaux, 0) + coalesce(portage, 0) + coalesce(financement, 0)), 2),
+    cloture_le = date_vente
+where ref = 'IM-013';
+
+-- -----------------------------------------------------------------------------
+-- 13. Partenaires (phase 7c) : engagements des investisseurs, conformité des
+--     sous-traitants. Données FICTIVES.
+-- -----------------------------------------------------------------------------
+insert into public.engagements_investisseurs (contact_id, societe_id, operation_id, montant, taux_annuel_pct, niveau,
+                                              prochaine_etape, prochaine_date, financement_id, notes, created_by)
+select e.contact::uuid,
+       (select s.id from public.societes s where s.nom = e.societe),
+       case when e.op is null then null else ('0b000000-0000-4000-8000-0000000000' || e.op)::uuid end,
+       e.montant, e.taux, e.niveau, e.etape, current_date + e.j,
+       (select f.id from public.financements f
+        where e.niveau = 'Contrat signé' and f.contact_id = e.contact::uuid
+          and f.operation_id = ('0b000000-0000-4000-8000-0000000000' || e.op)::uuid),
+       e.notes, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('c0000000-0000-4000-8000-0000000000a1', null, '12', 200000, 7, 'Contrat signé', 'Remboursement à la vente', 24, 'Contrat signé chez le notaire.'),
+  ('c0000000-0000-4000-8000-0000000000a2', null, '11', 60000, 5, 'Contrat signé', null, null, null),
+  ('c0000000-0000-4000-8000-0000000000a1', 'AM INVEST', null, 150000, 7, 'Accord verbal', 'Envoyer le projet de contrat', 3, 'Prête à suivre sur la prochaine opération à Cannes.'),
+  ('c0000000-0000-4000-8000-0000000000a2', 'AM INVEST', null, 80000, 6, 'Intention', 'Présenter le dossier IM-005', 7, null),
+  ('c0000000-0000-4000-8000-0000000000a3', 'Cargnoni Immobilier', null, 250000, 8, 'Intention', 'Rendez-vous de présentation', 10, 'Club de 6 investisseurs, tickets de 25 000 à 100 000 €.'),
+  ('c0000000-0000-4000-8000-0000000000a3', null, '08', 120000, 8, 'Accord verbal', 'Valider le taux et la durée', -1, null)
+) as e (contact, societe, op, montant, taux, niveau, etape, j, notes);
+
+update public.sous_traitants st
+set kbis_expire_le = current_date + d.kbis, rc_pro_expire_le = current_date + d.rc, urssaf_expire_le = current_date + d.urssaf
+from (values
+  ('ST-001', 60, 200, 120), ('ST-002', 45, 160, 90), ('ST-003', 30, 280, 12), ('ST-004', 75, -5, 150),
+  ('ST-005', 50, 330, 100), ('ST-006', 20, 140, 60), ('ST-008', 80, 260, 170), ('ST-009', -10, 190, 40),
+  ('ST-010', 65, 350, 140)
+) as d (ref, kbis, rc, urssaf)
+where st.ref = d.ref;
+
+-- -----------------------------------------------------------------------------
+-- 14. Équipe et Ma semaine (phase 7d) : décisions, priorités, revue, qui fait quoi.
+--     Données FICTIVES.
+-- -----------------------------------------------------------------------------
+insert into public.decisions (titre, contexte, operation_id, chantier_id, societe_id, decideur_id, echeance, impact, statut,
+                              decision_prise, decidee_le, created_by)
+select d.titre, d.contexte,
+       (select o.id from public.operations o where o.ref = d.op),
+       (select c.id from public.chantiers c where c.ref = d.ch),
+       (select s.id from public.societes s where s.nom = d.societe),
+       d.decideur::uuid, current_date + d.j, d.impact, d.statut, d.decision,
+       case when d.statut = 'Décidée' then current_date + d.j end,
+       '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('Monter l''offre à 395 000 € sur la villa années 70 ?', 'Le vendeur a refusé 370 000 €. À 395 000 €, la marge reste à 16 %.', 'IM-005', null, null,
+   '11111111-1111-4111-8111-111111111111', 2, 'Fort', 'Ouverte', null),
+  ('Diviser la maison en 3 lots ou revendre en un seul bloc ?', 'La division rapporte 60 000 € de plus mais ajoute 4 mois et un permis.', 'IM-015', null, null,
+   '11111111-1111-4111-8111-111111111111', 6, 'Fort', 'Ouverte', null),
+  ('Changer de plaquiste sur le chantier Girard ?', 'Deux jours de retard cette semaine ; un autre plaquiste est disponible lundi.', null, 'CH-002', null,
+   '11111111-1111-4111-8111-111111111111', 1, 'Moyen', 'Ouverte', null),
+  ('Recruter un second chef de chantier au printemps ?', 'Trois chantiers en cours pour une seule personne.', null, null, 'Société de rénovation',
+   '22222222-2222-4222-8222-222222222222', 20, 'Moyen', 'Ouverte', null),
+  ('Accepter une baisse de 15 000 € sur le 3 pièces rénové ?', 'Un acheteur sérieux, financement accordé.', 'IM-012', null, null,
+   '11111111-1111-4111-8111-111111111111', -5, 'Fort', 'Décidée', 'Accepté à 10 000 € de baisse : la marge reste au-dessus de 15 %.'),
+  ('Ouvrir un second compte bancaire pour les travaux ?', null, null, null, 'AM INVEST',
+   '11111111-1111-4111-8111-111111111111', -12, 'Faible', 'Décidée', 'Oui, à la même banque : compte travaux ouvert.')
+) as d (titre, contexte, op, ch, societe, decideur, j, impact, statut, decision);
+
+insert into public.priorites_semaine (semaine, rang, texte, faite, created_by)
+select date_trunc('week', current_date)::date, p.rang, p.texte, p.faite, '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  (1, 'Lever les conditions suspensives du 2 pièces sur le port', false),
+  (2, 'Rattraper les 2 jours de retard du chantier Girard', false),
+  (3, 'Présenter le dossier au Club Riviera Invest', true)
+) as p (rang, texte, faite);
+
+-- 4 points sur 7 déjà passés en revue cette semaine.
+insert into public.revue_coches (semaine, point_id, fait)
+select date_trunc('week', current_date)::date, r.id, true
+from public.revue_points r
+where r.ordre in (10, 20, 30, 50);
+
+insert into public.qui_fait_quoi (activite_id, profil_id, lettre)
+select a.id, q.profil::uuid, q.lettre
+from (values
+  ('Sourcing et agences', '22222222-2222-4222-8222-222222222222', 'R'), ('Sourcing et agences', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Analyse et offres', '22222222-2222-4222-8222-222222222222', 'R'), ('Analyse et offres', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Financement et banques', '11111111-1111-4111-8111-111111111111', 'R'), ('Financement et banques', '22222222-2222-4222-8222-222222222222', 'C'),
+  ('Relation investisseurs', '11111111-1111-4111-8111-111111111111', 'R'),
+  ('Devis de rénovation', '22222222-2222-4222-8222-222222222222', 'R'), ('Devis de rénovation', '33333333-3333-4333-8333-333333333333', 'C'),
+  ('Devis de rénovation', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Suivi des chantiers', '33333333-3333-4333-8333-333333333333', 'R'), ('Suivi des chantiers', '11111111-1111-4111-8111-111111111111', 'A'),
+  ('Validation des dépenses', '11111111-1111-4111-8111-111111111111', 'A'), ('Validation des dépenses', '33333333-3333-4333-8333-333333333333', 'C'),
+  ('Trésorerie et comptabilité', '11111111-1111-4111-8111-111111111111', 'R'),
+  ('Commercialisation', '22222222-2222-4222-8222-222222222222', 'R'), ('Commercialisation', '11111111-1111-4111-8111-111111111111', 'A')
+) as q (activite, profil, lettre)
+join public.activites_equipe a on a.nom = q.activite;
+
+-- -----------------------------------------------------------------------------
+-- 15. Modèles d'opération (phase 7e) : un SPV investisseurs et un accompagnement Club.
+--     Données FICTIVES.
+-- -----------------------------------------------------------------------------
+-- SPV : l'apport de 160 000 € de la maison avec piscine vient de 3 investisseurs et de l'opérateur.
+update public.operations set modele = 'SPV investisseurs' where ref = 'IM-010';
+insert into public.spv_apports (operation_id, contact_id, montant, verse_le, notes, created_by)
+select o.id, a.contact::uuid, a.montant, current_date - 36, a.notes, '11111111-1111-4111-8111-111111111111'::uuid
+from public.operations o
+cross join (values
+  ('c0000000-0000-4000-8000-0000000000a1', 60000, 'Versé à la signature de l''acte.'),
+  ('c0000000-0000-4000-8000-0000000000a2', 40000, null),
+  ('c0000000-0000-4000-8000-0000000000a3', 30000, null),
+  (null, 30000, 'Apport d''AM INVEST, l''opérateur.')
+) as a (contact, montant, notes)
+where o.ref = 'IM-010';
+
+-- Club : un membre accompagné sur la maison de village (20 % de la marge).
+insert into public.contacts (id, type, societe, nom, prenom, telephone, email, ville, tags) values
+  ('c0000000-0000-4000-8000-0000000000a4', 'client', null, 'Mercier', 'Julien', '06 70 00 00 04', 'julien.mercier@exemple.example', 'Mougins', '{club}');
+update public.operations
+set modele = 'Accompagnement Club', societe_id = (select id from public.societes where nom = 'Club des marchands de biens')
+where ref = 'IM-006';
+update public.accompagnements_club
+set membre_id = 'c0000000-0000-4000-8000-0000000000a4', formule = 'Pourcentage de la marge', pourcentage = 20,
+    notes = 'Premier achat-revente du membre ; il finance seul, nous l''accompagnons de bout en bout.'
+where operation_id = (select id from public.operations where ref = 'IM-006');
+update public.etapes_club e
+set statut = case when e.ordre <= 20 then 'Faite' when e.ordre = 30 then 'En cours' else 'À faire' end,
+    faite_le = case when e.ordre = 10 then current_date - 30 when e.ordre = 20 then current_date - 10 end,
+    date_prevue = case when e.ordre = 30 then current_date + 5 when e.ordre = 40 then current_date + 20 end
+where e.operation_id = (select id from public.operations where ref = 'IM-006');
+
+-- 16. Agenda (phase 7f) : rendez-vous à heure fixe de la semaine et du mois.
+insert into public.rendez_vous (titre, type, debut, fin, lieu, chantier_id, operation_id, participants, created_by)
+select r.titre, r.type,
+       (current_date + r.jours + r.debut::time) at time zone 'Europe/Paris',
+       (current_date + r.jours + r.fin::time) at time zone 'Europe/Paris',
+       r.lieu,
+       (select id from public.chantiers where ref = r.chantier),
+       (select id from public.operations where ref = r.operation),
+       r.participants::uuid[],
+       '11111111-1111-4111-8111-111111111111'::uuid
+from (values
+  ('Appel du notaire : projet d''acte', 'Appel', 0, '17:00', '17:30', null, null, 'IM-005', '{22222222-2222-4222-8222-222222222222}'),
+  ('Réunion de chantier hebdomadaire', 'Réunion', 1, '08:30', '09:30', 'Sur place', 'CH-002', null, '{11111111-1111-4111-8111-111111111111,33333333-3333-4333-8333-333333333333}'),
+  ('Rendez-vous banque : financement du SPV', 'Rendez-vous', 2, '14:30', '15:30', 'Agence bancaire', null, 'IM-010', '{11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222}'),
+  ('Visite avec l''architecte', 'Visite', 8, '10:00', '11:30', null, null, 'IM-015', '{22222222-2222-4222-8222-222222222222}'),
+  ('Point mensuel entre associés', 'Réunion', 15, '11:00', '12:30', 'Bureau', null, null, '{11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222}')
+) as r(titre, type, jours, debut, fin, lieu, chantier, operation, participants);

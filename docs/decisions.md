@@ -480,3 +480,97 @@ Un seul chantier par opération : repasser à « Acheté » n'en crée pas un se
 ### D-068 : liens des emails par défaut (correctif)
 - **Constat** : le projet Supabase gratuit n'autorise pas à modifier les emails (il faudrait un service d'envoi d'emails à soi). Les liens d'invitation passent alors la session après le « # » de l'adresse, que le serveur ne voit pas : sur un téléphone déjà connecté avec un autre compte, la page « Choisissez votre mot de passe » affichait l'ancien compte.
 - **Correctif** : la page installe elle-même la session du lien, en remplaçant celle déjà ouverte, puis se recharge ; un lien « mot de passe oublié » (`?code=`) est vérifié côté serveur ; un lien expiré renvoie vers la connexion avec un message. Les modèles français de `supabase/templates/` restent utilisés en local et le seront en ligne si un service d'envoi d'emails est branché.
+
+## Phase 7
+
+### D-069 : une seule validation des dépenses (validée le 10/12/2026)
+- Les sites de l'associé prévoient une double validation (finance et opérationnel) au-dessus de 1 500 € HT. On garde **une seule** validation (D-014). La personne qui valide sera désignée dans le questionnaire de démarrage (D-075).
+
+### D-070 : les sociétés du groupe (validée le 10/12/2026)
+- AM INVEST, Cargnoni Immobilier, la société de rénovation et le Club des marchands de biens. Chaque opération, chantier, dépense, facture et financement appartient à l'une d'elles ; les comptes ne se compensent jamais entre sociétés.
+
+### D-071 : zone d'activité non bloquante (par défaut)
+- La question de la zone n'est pas prioritaire. La liste des villes reste une aide à la saisie, et n'importe quelle ville (Valbonne, Nice…) peut être ajoutée à la volée.
+
+### D-072 : simplifier et ajouter en même temps (validée en principe le 10/12/2026)
+- On simplifie l'application **et** on ajoute les sections des deux sites de l'associé (groupe, argent, partenaires, décisions, équipe, modèles, SPV, Club), en visant une interface agréable et intuitive. Le plan détaillé est dans `docs/phase7.md`.
+
+### D-073 : 6 étapes pour les opérations (par défaut, à confirmer dans le questionnaire)
+- Opportunité → Analyse → Financement → Travaux → Commercialisation → Clôturée, plus « Abandonnée ». Les 12 statuts actuels deviennent des jalons à cocher. La correspondance est donnée dans `docs/phase7.md`. Le chantier interne est créé quand le jalon « Acte signé » est coché.
+
+### D-074 : les vraies données restent hors du dépôt (par défaut)
+- Les montants, les noms et les coordonnées réels sont saisis directement dans l'application en ligne, jamais dans le code ni dans `supabase/seed.sql`, qui garde des données inventées.
+
+### D-075 : questionnaire de démarrage (par défaut)
+- Un document à remplir à plusieurs rassemble les sociétés, les personnes et leurs droits, les opérations, les chantiers, la trésorerie, les financements, les partenaires, les décisions, le Club et les SPV, les règles et les mentions légales. Les valeurs connues sont pré-remplies depuis les sites de l'associé. Lien : https://claude.ai/artifact/X7tNXna79Lp9xryq6qk4nr
+
+### D-076 : la trésorerie par société, sans compensation (par défaut)
+- Chaque société a ses comptes, ses soldes datés et sa courbe sur 30 jours (`tresorerie_horizon_jours`). On n'additionne jamais les sociétés entre elles : un excédent chez l'une ne couvre pas un découvert chez l'autre. Un solde plus vieux que `tresorerie_actualiser_jours` (7) affiche « À actualiser » ; un point bas sous `tresorerie_seuil_bas` (10 000 €) est signalé. Réservé à la direction.
+
+### D-077 : le registre des financements (par défaut)
+- Apports, comptes courants d'associés, prêts bancaires, prêts d'investisseurs et crédits vendeur, avec taux, dates, ordre de remboursement et statut (À vérifier / Connu / Signé). Intérêts simples au prorata des jours. Le développement voit et prépare les financements de ses opérations ; la trésorerie reste à la direction.
+
+### D-078 : prévu, réel et écart ; résultat figé à la vente (par défaut)
+- La fiche d'une opération compare le prévu (calculateur) et le réel (achat, notaire, travaux du chantier, frais, intérêts, revente). Ce qui ne se calcule pas se saisit. Au passage en « Vendu », le bénéfice et la marge réels sont figés avec la date.
+
+### D-079 : mouvements prévus automatiques (par défaut)
+- La courbe de trésorerie reprend toute seule les factures à encaisser, les dépenses engagées, les versements et remboursements de financements, les actes d'achat et les ventes datées ; on ajoute à la main le reste (salaires, impôts, loyers…).
+
+### D-080 : les investisseurs dans le carnet (par défaut)
+- « Investisseur » devient un type de contact. Dans Partenaires, l'onglet « Investisseurs » suit chaque engagement en trois niveaux : Intention → Accord verbal → Contrat signé, avec le total signé face au total évoqué et la prochaine étape. Direction et développement y ont accès.
+
+### D-081 : un contrat signé devient un financement (par défaut)
+- Quand un engagement visant une opération passe en « Contrat signé », un financement « Prêt investisseur », statut « Signé », est ajouté à la fiche de l'opération (une seule fois). Un engagement qui vise seulement une société reste dans le suivi des investisseurs.
+
+### D-082 : conformité des sous-traitants (par défaut)
+- Quatre documents par sous-traitant : Kbis (valable 3 mois), RC Pro, décennale et attestation URSSAF (6 mois), chacun avec sa date de fin. Vert : valable ; orange : expire dans `assurance_alerte_jours` (30) ; rouge : expiré ou manquant. Chaque document qui expire crée une alerte, sauf pour les sous-traitants « À éviter ». Seule la direction modifie les dates.
+
+### D-083 : registre des décisions (par défaut)
+- Chaque décision a une référence `DC-xxx`, la question, le contexte, qui tranche, l'échéance, l'impact (Faible / Moyen / Fort), la société, et l'opération ou le chantier concerné. Statut : Ouverte → Décidée (avec ce qui a été décidé et la date) ou Abandonnée ; une décision tranchée peut être rouverte. Direction et développement y ont accès.
+
+### D-084 : « Ma semaine » (par défaut)
+- En haut du tableau de bord : les 3 priorités de la semaine (fixées et cochées par la direction, lues par le développement), les décisions à prendre et l'agenda des 7 jours. L'agenda reprend tout seul les visites, relances, fins de tâches, échéances et actes des opérations, décisions, rendez-vous d'investisseurs, échéances de factures et fins de chantier ; chacun n'y voit que son périmètre. La direction voit aussi la revue de la semaine (7 points par défaut, « 4 sur 7 ») et les chiffres de chaque société avec sa trésorerie.
+
+### D-085 : qui fait quoi (par défaut)
+- Une matrice activités × personnes : R réalise, A arbitre, C consulté. Toute l'équipe la lit, la direction la modifie et ajoute des activités. 9 activités proposées au départ.
+
+### D-086 : charge de travail (par défaut)
+- Pour chaque personne : tâches de chantier, opérations et clients suivis, relances à faire, décisions à trancher, et ce qui est en retard. « Chargée » à partir de `charge_seuil_dossiers` (15) dossiers ou de 3 retards ; « Normale » à partir du tiers de ce seuil.
+
+### D-087 : créer une opération à partir d'un modèle (par défaut)
+- « Nouvelle opération » propose trois modèles : Achat-rénovation-revente (comme avant), SPV investisseurs et Accompagnement Club. Le modèle ajoute l'onglet qui lui est propre (« Investisseurs » ou « Accompagnement ») et une pastille « SPV » ou « Club » sur les cartes. Un accompagnement Club se range par défaut dans la société du Club.
+
+### D-088 : partage des gains d'un SPV (par défaut, à confirmer avec le comptable)
+- Cascade à la revente : chacun récupère son apport ; puis le rendement prioritaire (`spv_rendement_prioritaire_pct`, 8 %/an par défaut) est servi au prorata de la durée de chaque apport (du versement à la vente, sinon la durée prévue), au prorata si le bénéfice ne suffit pas ; puis le surplus est partagé : `spv_part_surplus_investisseurs_pct` (50 % par défaut) aux apporteurs au prorata du capital, le reste à l'opérateur. Une perte est supportée au prorata du capital. L'apport de l'opérateur compte comme celui d'un investisseur. Les deux taux se règlent opération par opération.
+- Le calcul se fait sur le bénéfice prévu de la fiche, puis sur le bénéfice réel figé à la vente (D-078). Un compte rendu PDF aux investisseurs est téléchargeable depuis l'onglet.
+
+### D-089 : accompagnement Club (par défaut)
+- La fiche indique le membre accompagné et la formule : honoraires fixes, pourcentage de la marge (jamais négatif) ou participation au capital (qui supporte aussi les pertes). Sept étapes types avec ce qui est remis à chacune : projet et budget, recherche, analyse et offre, financement, compromis et acte, travaux, revente ou location.
+
+### D-090 : la société suit le dossier, même invisible pour la personne qui écrit
+- Le remplissage automatique de la société (financements, mouvements, engagements, décisions) lit la société de l'opération ou du chantier avec les droits du système : le développement, qui ne voit pas tous les chantiers, obtient quand même la bonne société.
+
+### D-091 : provision pour imprévus (par défaut 5 %)
+- Paramètre `provision_imprevus_pct` (Chantiers). Dans un devis, elle s'ajoute au coût interne pour calculer le **prix conseillé** et la « marge après imprévus ». Sur un chantier, elle est réservée sur le budget : « Reste au budget » affiche aussi le reste une fois les imprévus mis de côté.
+- La marge enregistrée du devis, l'alerte sous `reno_marge_min` et la confirmation à l'envoi restent calculées sur la marge brute (sans imprévus), comme avant : les tableaux de bord ne changent pas.
+
+### D-092 : prix conseillé dans l'éditeur de devis
+- Prix conseillé = (coût interne + imprévus) / (1 − `reno_marge_min`). L'écart avec le total HT est affiché. « Appliquer le prix conseillé » multiplie tous les prix unitaires par le même coefficient (les écarts entre lignes sont gardés) ; sans prix de départ, chaque ligne prend le prix de la marge visée sur son coût, imprévus compris.
+
+### D-093 : échéancier de facturation type
+- Quatre tranches par défaut, réglables dans Paramètres (total de 100 %) : acompte à la signature 30 %, démarrage 20 %, avancement à mi-chantier 30 %, réception 20 % (solde). Sur un chantier sans facture et avec un devis HT, « Préparer l'échéancier » crée les factures en **brouillon**, datées selon les dates du chantier (jamais dans le passé), à la TVA du devis accepté. La dernière tranche prend le reste au centime près.
+- Un brouillon ne compte pas dans le facturé. « Émettre » le passe en « Émise » à la date du jour, payable à réception.
+
+### D-094 : agenda à la semaine et au mois
+- Page « Agenda » (Ma semaine) pour la direction, le développement et l'exécution : semaine du lundi au dimanche ou mois en semaines complètes. Elle reprend tout ce qui est daté (visites, relances, tâches, échéances, actes, ventes, décisions, investisseurs, factures, fins de chantier) et les **rendez-vous à heure fixe** (réunion, rendez-vous, visite, appel), qui passent en tête de chaque jour.
+- L'exécution voit les rendez-vous où elle est invitée ou qu'elle a créés ; la direction et le développement voient tous les rendez-vous.
+
+### D-095 : tableau de bord de la direction, une carte par société
+- Les 8 chiffres clés mélangés sont remplacés par une carte par société : son solde en banque, la courbe de sa trésorerie prévue (horizon `tresorerie_horizon_jours`) avec le point bas, puis les chiffres de son activité. Marchand de biens : opérations actives, marge potentielle, capital engagé (et chantiers en cours s'il y en a). Rénovation : devis en attente, marge pondérée, chantiers en cours, reste à encaisser. Club : membres accompagnés, rémunération prévue, marge des projets.
+- Rien n'est additionné d'une société à l'autre. Les leads de rénovation, sans société, vont à la société de rénovation. Avec une société choisie en haut de l'écran, seule sa carte s'affiche.
+
+### D-096 : chaque société dans son périmètre, le chantier comme seul pont
+- Avec une société choisie en haut de l'écran, chaque page ne montre que son périmètre : ses opérations ; les chantiers qu'elle réalise **et** celui qui sert l'une de ses opérations (c'est leur lien, dans les deux sens) ; les clients, devis, factures et sous-traitants pour la rénovation seulement ; les agences pour les marchands de biens seulement. Le Club ne voit que ses accompagnements, et le chantier des travaux d'un membre quand il existe. Vaut pour les alertes, relances, tâches, l'agenda, le fil d'activité, les photos du tableau de bord et la page Rénovation (message « Rien pour… » ailleurs).
+- L'argent reste à la société qui le dépense ou le facture : sur la page Argent et dans « Dépenses à valider », un chantier ne compte que pour la société qui le réalise, même s'il sert l'opération d'une autre.
+- Le carnet de contacts, les sous-traitants, l'équipe, les objectifs, les comptes rendus et la cloche restent communs au groupe. Sans société choisie, tout s'affiche, avec la pastille de la société sur chaque alerte.
+- La fiche chantier indique « Réalisé par » (société) et « Pour IM-xxx » (opération et sa société, vers l'onglet Accompagnement pour le Club) ; l'onglet Chantier d'une opération et l'étape « Travaux » du Club renvoient au chantier.

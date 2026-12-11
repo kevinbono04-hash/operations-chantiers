@@ -20,8 +20,10 @@ export type CleIcone =
   | "chantiers"
   | "taches"
   | "contacts"
+  | "partenaires"
   | "sous-traitants"
   | "finances"
+  | "equipe"
   | "comptes-rendus"
   | "alertes"
   | "relances"
@@ -29,34 +31,98 @@ export type CleIcone =
   | "parametres"
   | "moi";
 
+/** Un onglet d'une section du menu (ex. Chantiers → « Clients et devis »). */
+export type OngletSection = {
+  href: string;
+  libelle: string;
+  roles: readonly Role[];
+};
+
 export type EntreeMenu = {
   href: string;
   libelle: string;
   icone: CleIcone;
   roles: readonly Role[];
+  /** Pages regroupées sous cette entrée, affichées en onglets en haut de la page. */
+  onglets?: readonly OngletSection[];
 };
 
 const TOUS: readonly Role[] = ROLES;
 
-/** Menu principal (barre latérale sur ordinateur, page « Moi » sur téléphone). */
+/**
+ * Menu principal (phase 7, docs/phase7.md) : 7 entrées, les pages proches regroupées en onglets.
+ * Barre latérale sur ordinateur, page « Moi » sur téléphone.
+ */
 export const MENU: readonly EntreeMenu[] = [
-  { href: "/", libelle: "Tableau de bord", icone: "accueil", roles: TOUS },
-  { href: "/immobilier", libelle: "Immobilier", icone: "immobilier", roles: ["direction", "developpement"] },
-  { href: "/renovation", libelle: "Rénovation", icone: "renovation", roles: ["direction", "developpement"] },
-  { href: "/chantiers", libelle: "Chantiers", icone: "chantiers", roles: ["direction", "developpement", "execution"] },
-  { href: "/taches", libelle: "Tâches", icone: "taches", roles: ["direction", "execution", "sous_traitant"] },
-  { href: "/contacts", libelle: "Contacts", icone: "contacts", roles: ["direction", "developpement"] },
-  { href: "/sous-traitants", libelle: "Sous-traitants", icone: "sous-traitants", roles: ["direction", "developpement", "execution"] },
-  { href: "/finances", libelle: "Finances", icone: "finances", roles: ["direction"] },
-  { href: "/comptes-rendus", libelle: "Comptes rendus", icone: "comptes-rendus", roles: ["direction", "developpement", "execution"] },
-  { href: "/parametres", libelle: "Paramètres", icone: "parametres", roles: ["direction"] },
-];
-
-/** Pages du pilotage hors menu : ouvertes par la cloche et les tableaux de bord. */
-export const PAGES_SECONDAIRES: readonly EntreeMenu[] = [
-  { href: "/alertes", libelle: "Alertes", icone: "alertes", roles: ["direction", "developpement", "execution"] },
-  { href: "/relances", libelle: "Relances", icone: "relances", roles: ["direction", "developpement"] },
-  { href: "/objectifs", libelle: "Objectifs", icone: "objectifs", roles: ["direction", "developpement"] },
+  {
+    href: "/",
+    libelle: "Ma semaine",
+    icone: "accueil",
+    roles: TOUS,
+    onglets: [
+      { href: "/", libelle: "Vue d'ensemble", roles: TOUS },
+      { href: "/agenda", libelle: "Agenda", roles: ["direction", "developpement", "execution"] },
+      { href: "/decisions", libelle: "Décisions", roles: ["direction", "developpement"] },
+      { href: "/alertes", libelle: "Alertes", roles: ["direction", "developpement", "execution"] },
+      { href: "/relances", libelle: "Relances", roles: ["direction", "developpement"] },
+    ],
+  },
+  { href: "/immobilier", libelle: "Opérations", icone: "immobilier", roles: ["direction", "developpement"] },
+  {
+    href: "/chantiers",
+    libelle: "Chantiers",
+    icone: "chantiers",
+    roles: TOUS,
+    onglets: [
+      { href: "/chantiers", libelle: "Chantiers", roles: ["direction", "developpement", "execution"] },
+      { href: "/renovation", libelle: "Clients et devis", roles: ["direction", "developpement"] },
+      { href: "/taches", libelle: "Tâches", roles: ["direction", "execution", "sous_traitant"] },
+    ],
+  },
+  {
+    href: "/finances/tresorerie",
+    libelle: "Argent",
+    icone: "finances",
+    roles: ["direction"],
+    onglets: [
+      { href: "/finances/tresorerie", libelle: "Trésorerie", roles: ["direction"] },
+      { href: "/finances/financements", libelle: "Financements", roles: ["direction"] },
+      { href: "/finances", libelle: "Dépenses et factures", roles: ["direction"] },
+    ],
+  },
+  {
+    href: "/contacts",
+    libelle: "Partenaires",
+    icone: "partenaires",
+    roles: ["direction", "developpement", "execution"],
+    onglets: [
+      { href: "/contacts", libelle: "Carnet", roles: ["direction", "developpement"] },
+      { href: "/contacts/investisseurs", libelle: "Investisseurs", roles: ["direction", "developpement"] },
+      { href: "/sous-traitants", libelle: "Sous-traitants", roles: ["direction", "developpement", "execution"] },
+    ],
+  },
+  {
+    href: "/comptes-rendus",
+    libelle: "Équipe",
+    icone: "equipe",
+    roles: ["direction", "developpement", "execution"],
+    onglets: [
+      { href: "/equipe/qui-fait-quoi", libelle: "Qui fait quoi", roles: ["direction", "developpement", "execution"] },
+      { href: "/comptes-rendus", libelle: "Comptes rendus", roles: ["direction", "developpement", "execution"] },
+      { href: "/objectifs", libelle: "Objectifs", roles: ["direction", "developpement"] },
+      { href: "/equipe/charge", libelle: "Charge de travail", roles: ["direction", "developpement"] },
+    ],
+  },
+  {
+    href: "/parametres",
+    libelle: "Paramètres",
+    icone: "parametres",
+    roles: ["direction"],
+    onglets: [
+      { href: "/parametres", libelle: "Règles et accès", roles: ["direction"] },
+      { href: "/parametres/societes", libelle: "Sociétés", roles: ["direction"] },
+    ],
+  },
 ];
 
 /** Barre d'onglets du téléphone : 4 onglets + le bouton central « Ajouter ». */
@@ -69,8 +135,8 @@ const ONGLETS: Record<Role, readonly [EntreeMenu, EntreeMenu, EntreeMenu, Entree
   ],
   developpement: [
     { href: "/", libelle: "Accueil", icone: "accueil", roles: TOUS },
-    { href: "/immobilier", libelle: "Immobilier", icone: "immobilier", roles: TOUS },
-    { href: "/renovation", libelle: "Rénovation", icone: "renovation", roles: TOUS },
+    { href: "/immobilier", libelle: "Opérations", icone: "immobilier", roles: TOUS },
+    { href: "/renovation", libelle: "Devis", icone: "renovation", roles: TOUS },
     { href: "/moi", libelle: "Moi", icone: "moi", roles: TOUS },
   ],
   execution: [
@@ -87,12 +153,34 @@ const ONGLETS: Record<Role, readonly [EntreeMenu, EntreeMenu, EntreeMenu, Entree
   ],
 };
 
+/**
+ * Menu d'un rôle : seulement ses entrées et ses onglets. Une entrée mène au premier
+ * onglet qu'il peut ouvrir (un sous-traitant arrive sur « Tâches » depuis « Chantiers »).
+ */
 export function menuPour(role: Role): EntreeMenu[] {
-  return MENU.filter((e) => e.roles.includes(role));
+  return MENU.filter((e) => e.roles.includes(role)).flatMap((e) => {
+    if (!e.onglets) return [e];
+    const onglets = e.onglets.filter((o) => o.roles.includes(role));
+    if (onglets.length === 0) return [];
+    if (onglets.some((o) => o.href === e.href)) return [{ ...e, onglets }];
+    // Entrée réduite à un seul onglet pour ce rôle : elle prend son nom (« Tâches » pour un sous-traitant).
+    const [premier] = onglets;
+    return [{ ...e, href: premier.href, libelle: onglets.length === 1 ? premier.libelle : e.libelle, onglets }];
+  });
+}
+
+/** Tous les chemins rattachés à une entrée du menu (elle-même et ses onglets). */
+export function cheminsEntree(e: EntreeMenu): string[] {
+  return [e.href, ...(e.onglets ?? []).map((o) => o.href)];
 }
 
 export function ongletsPour(role: Role) {
   return ONGLETS[role];
+}
+
+function correspond(chemin: string, href: string): boolean {
+  if (href === "/") return chemin === "/";
+  return chemin === href || chemin.startsWith(`${href}/`);
 }
 
 export function peutAcceder(role: Role, chemin: string): boolean {
@@ -100,10 +188,14 @@ export function peutAcceder(role: Role, chemin: string): boolean {
   if (role === "sous_traitant" && chemin.startsWith("/sous-traitants/moi")) return true;
   // Dépenses proposées : hors menu, ouvertes par « + » puis « Dépense ».
   if (chemin === "/depenses" || chemin.startsWith("/depenses/")) return ACTIONS_RAPIDES.depense.roles.includes(role);
-  const entree = [...MENU, ...PAGES_SECONDAIRES].filter((e) => e.href !== "/").find(
-    (e) => chemin === e.href || chemin.startsWith(`${e.href}/`),
+  // La page la plus précise décide (« /parametres/societes » plutôt que « /parametres »).
+  // Une entrée à onglets n'ouvre que ses onglets : ce sont eux qui portent les rôles.
+  const pages = MENU.flatMap((e): { href: string; roles: readonly Role[] }[] => [...(e.onglets ?? [e])]).filter(
+    (p) => p.href !== "/" && correspond(chemin, p.href),
   );
-  return entree ? entree.roles.includes(role) : false;
+  if (pages.length === 0) return false;
+  const plusPrecise = pages.reduce((a, b) => (b.href.length > a.href.length ? b : a));
+  return pages.filter((p) => p.href === plusPrecise.href).some((p) => p.roles.includes(role));
 }
 
 export type ActionRapide = "photo" | "note" | "probleme" | "depense" | "contact" | "operation";

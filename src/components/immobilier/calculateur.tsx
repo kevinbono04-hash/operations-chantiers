@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, CircleHelp, Save, TriangleAlert } from "lucide-react";
+import { Check, CircleHelp, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { type ChampsOperation, modifierOperation } from "@/app/actions/operations";
+import { Point } from "@/components/commun/point";
 import { ChampNombre, Curseur, SelectNatif } from "@/components/commun/champs";
 import { Pastille } from "@/components/commun/pastille";
 import { Button } from "@/components/ui/button";
@@ -68,7 +69,7 @@ function PastilleRegle({ regle }: { regle: Regle }) {
     );
   return (
     <Pastille ton={regle.etat === "ok" ? "bon" : "danger"}>
-      {regle.etat === "ok" ? <Check className="size-3" aria-hidden="true" /> : <TriangleAlert className="size-3" aria-hidden="true" />}
+      {regle.etat === "ok" ? <Check className="size-3" aria-hidden="true" /> : <Point className="size-3" />}
       {texte}
       <span className="sr-only">{regle.etat === "ok" ? " : respecté" : " : non respecté"}</span>
     </Pastille>
